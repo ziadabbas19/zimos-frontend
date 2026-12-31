@@ -43,10 +43,10 @@ describe("the pay-per-order card", () => {
     const ppo = card("الدفع لكل طلب");
     expect(within(ppo).getByRole("heading", { level: 2, name: "الدفع لكل طلب" })).toBeTruthy();
     expect(within(ppo).getByText("ادفع لكل طلب فقط، دون اشتراك شهري أو سنوي.")).toBeTruthy();
-    expect(within(ppo).getByText("أول ١٠ طلبات مجانا")).toBeTruthy();
+    expect(within(ppo).getByText("أول 10 طلبات مجانا")).toBeTruthy();
     // 500 piastres: EGP 5, as Intl writes it (with its own spaces and marks).
     expect(ppo.textContent).toContain(`${formatPrice(500, "EGP", "ar")} / لكل طلب`);
-    expect(formatPrice(500, "EGP", "ar")).toMatch(/٥/);
+    expect(formatPrice(500, "EGP", "ar")).toMatch(/5/);
     expect(within(ppo).getByText("رصيدك لا تنتهي صلاحيته")).toBeTruthy();
     // The three plans and this one, in one list, this one last.
     const items = screen.getAllByRole("listitem").filter((li) => li.getAttribute("aria-labelledby"));
@@ -56,7 +56,7 @@ describe("the pay-per-order card", () => {
 
   it("follows the console's free orders when they change", () => {
     const { unmount } = renderCards("ar", { ...PPO, freeOrders: 25 });
-    expect(within(card("الدفع لكل طلب")).getByText("أول ٢٥ طلبا مجانا")).toBeTruthy();
+    expect(within(card("الدفع لكل طلب")).getByText("أول 25 طلبا مجانا")).toBeTruthy();
     unmount();
 
     renderCards("en", { ...PPO, name: "Pay per order", freeOrders: 3 });
@@ -156,7 +156,7 @@ describe("the yearly price", () => {
     renderCards("ar", null, [{ ...plan("a"), monthlyPrice: 31900, yearlyPrice: 319000 }]);
     const { yearly } = blocks(card("Plan a"));
     expect(yearly.querySelector("s")!.textContent).toBe(formatPrice(382800, "EGP", "ar"));
-    expect(formatPrice(382800, "EGP", "ar")).toMatch(/٣٬?٨٢٨/);
+    expect(formatPrice(382800, "EGP", "ar")).toMatch(/3,828/);
     expect(within(yearly).getByText(perMonthText(`= ${formatPrice(26600, "EGP", "ar")} / شهر`))).toBeTruthy();
   });
 
@@ -208,12 +208,12 @@ describe("formatOrderCount", () => {
   it.each([
     [1, "طلب"],
     [2, "طلبين"],
-    [3, "٣ طلبات"],
-    [10, "١٠ طلبات"],
-    [11, "١١ طلبا"],
-    [99, "٩٩ طلبا"],
-    [100, "١٠٠ طلب"],
-    [103, "١٠٣ طلبات"],
+    [3, "3 طلبات"],
+    [10, "10 طلبات"],
+    [11, "11 طلبا"],
+    [99, "99 طلبا"],
+    [100, "100 طلب"],
+    [103, "103 طلبات"],
   ])("%i in Arabic, after أول", (count, text) => {
     expect(formatOrderCount(count, "ar")).toBe(text);
   });

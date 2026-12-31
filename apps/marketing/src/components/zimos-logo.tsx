@@ -2,6 +2,7 @@
    rendered as-is under the `.zimos-logo` rules in app/globals.css; next/image
    would add wrappers that break those rules. */
 import * as React from "react";
+import { asset } from "@/lib/asset";
 
 /**
  * The official ZIMOS logo, rendered from the approved exports only.
@@ -59,20 +60,20 @@ export function ZimosLogo({
       aria-label={alt}
     >
       <picture>
-        <source srcSet={`${basePath}/zimos-logo-light.webp`} type="image/webp" />
+        <source srcSet={asset(`${basePath}/zimos-logo-light.webp`)} type="image/webp" />
         <img
           className="zimos-logo-on-light"
-          src={`${basePath}/zimos-logo-light.png`}
+          src={asset(`${basePath}/zimos-logo-light.png`)}
           alt=""
           draggable={false}
           style={{ height }}
         />
       </picture>
       <picture>
-        <source srcSet={`${basePath}/zimos-logo-dark.webp`} type="image/webp" />
+        <source srcSet={asset(`${basePath}/zimos-logo-dark.webp`)} type="image/webp" />
         <img
           className="zimos-logo-on-dark"
-          src={`${basePath}/zimos-logo-dark.png`}
+          src={asset(`${basePath}/zimos-logo-dark.png`)}
           alt=""
           draggable={false}
           style={{ height }}
@@ -100,7 +101,7 @@ export function ZimosMark({
   const s = Math.max(24, size);
   return (
     <span className={cn("zimos-mark", className)} style={{ width: s, height: s }}>
-      <img src={`${basePath}/zimos-mark-tile.png`} alt={alt} draggable={false} />
+      <img src={asset(`${basePath}/zimos-mark-tile.png`)} alt={alt} draggable={false} />
     </span>
   );
 }

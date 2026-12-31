@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------ *
- * The kit every page shares (`lz-*`): the header and the footer, the
+ * The kit every page but the home page shares (`lz-*`, over kit.css): the header and the footer, the
  * buttons, the section titles, the strip of platforms, the questions,
  * the closing band, the reveal on scroll — and the pieces the features
  * page still draws with (its hero, the cards). The home page's own
@@ -10,72 +10,6 @@
  * Arabic and English; the colours come from the tokens in globals.css,
  * so `.dark` flips them.
  * ------------------------------------------------------------------ */
-
-:root {
-  --lz-bg: var(--color-paper);
-  --lz-card: var(--color-paper-raised);
-  --lz-paper: var(--color-paper);
-  --lz-line: var(--color-line);
-  --lz-ink: var(--color-ink);
-  --lz-text: var(--color-ink-soft);
-  --lz-accent: var(--color-primary);
-  --lz-accent-deep: #0b46cc;
-  --lz-soft: var(--color-primary-soft);
-  --lz-duo: #a3bcff;
-  --lz-pin: #9db8ff;
-  /* Buttons, the selected tab, the step tiles that ZIMOS runs. */
-  --lz-solid: #165dff;
-  --lz-solid-hover: #0b46cc;
-  --lz-on-solid: #ffffff;
-  /* The closing band and the dashboard frame. */
-  --lz-deep: #070b14;
-  --lz-deep-edge: #1c2740;
-  /* The night-blue panels (the home page's stage, its two dark sections,
-     the closing band): the same in both themes. On them the accent is the
-     logo's light blue. */
-  --zx-night: #070b14;
-  --zx-volt: #6fdcff;
-  /* The hairline between a section's parts, a step darker than a card's edge. */
-  --zx-rule: color-mix(in srgb, var(--color-ink) 16%, transparent);
-  /* A warning inside a drawing (an order's high risk). */
-  --zx-warn: #c62b31;
-  --zx-warn-soft: #fdecec;
-  --lz-ok: var(--color-success);
-  --lz-ok-soft: var(--color-success-soft);
-  --lz-ok-duo: #b5dcc4;
-  /* Shadows: navy, as an rgb triplet. */
-  --lz-sh: 13 27 62;
-  --lz-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  /* The blue wash at the top of the page, the tinted bands, the moving ground. */
-  --lz-wash: #e6ecfa;
-  --lz-tint: var(--color-paper);
-  --lz-orb-a: rgb(43 108 255 / 0.2);
-  --lz-orb-b: rgb(0 170 255 / 0.16);
-  --lz-wave-a: #2b6cff;
-  --lz-wave-b: #1fc2ff;
-  --lz-dot: rgb(8 31 92 / 0.09);
-}
-
-.dark {
-  --lz-accent-deep: #8fb1fa;
-  --lz-duo: #2b4378;
-  --lz-pin: #3b5ba0;
-  --lz-solid: #5b8df6;
-  --lz-solid-hover: #7aa3f8;
-  --lz-on-solid: #0b1220;
-  --lz-deep: #070b14;
-  --lz-deep-edge: #2c3a5c;
-  --zx-warn: #ff8a8f;
-  --zx-warn-soft: #3a1518;
-  --lz-ok-duo: #1f4d36;
-  --lz-sh: 0 0 0;
-  --lz-wash: #15213b;
-  --lz-orb-a: rgb(64 120 255 / 0.2);
-  --lz-orb-b: rgb(0 170 255 / 0.12);
-  --lz-wave-a: #6f9bff;
-  --lz-wave-b: #5fd6ff;
-  --lz-dot: rgb(160 190 255 / 0.08);
-}
 
 /* The page is the paper, edge to edge; the cards on it are white. */
 body:has(main.lz-page) {
@@ -102,60 +36,10 @@ body:has(main.lz-page) {
   font-family: var(--font-body);
 }
 
-.ltr {
-  direction: ltr;
-  unicode-bidi: isolate;
-  font-variant-numeric: tabular-nums;
-}
-
 .lz-in {
   max-inline-size: 76rem;
   margin-inline: auto;
   padding-inline: 20px;
-}
-
-.ph {
-  display: block;
-  flex: none;
-}
-
-.ph .ph-duo {
-  fill: var(--duo, var(--lz-duo));
-  opacity: 1;
-}
-
-/* Line icons (components/color-icon.tsx): the icon file is the mask, the fill
-   the blue of the logo's Z, deep to bright. A tile changes the two ends. */
-.ci {
-  display: block;
-  flex: none;
-  background: linear-gradient(135deg, var(--lz-ic-a) 12%, var(--lz-ic-b) 92%);
-  -webkit-mask: var(--ci) center / contain no-repeat;
-  mask: var(--ci) center / contain no-repeat;
-}
-
-/* The illustrated icons (components/icon-3d.tsx): a soft shadow under each, as if it stood on the page. */
-.i3d {
-  display: block;
-  flex: none;
-  object-fit: contain;
-  filter: drop-shadow(0 10px 12px rgb(var(--lz-sh) / 0.16));
-  user-select: none;
-}
-
-/* In the colour of the words around it (the header's switches). */
-.ci--ink {
-  background: currentColor;
-}
-
-:root {
-  --lz-ic-a: #0a3cff;
-  --lz-ic-b: #0a9cff;
-}
-
-.dark {
-  --lz-ic-a: #7ea6ff;
-  --lz-ic-b: #5fd6ff;
 }
 
 /* ══ Header — a floating pill ═══════════════════════════════════════
@@ -306,28 +190,6 @@ html {
   background: var(--lz-solid-hover);
 }
 
-/* Square icon buttons: the theme switch (sheet and footer) and the phone menu. */
-.lz-top__icon,
-.lz-top__menu {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  inline-size: 44px;
-  block-size: 44px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid var(--lz-line);
-  background: var(--lz-card);
-  color: var(--lz-ink);
-  cursor: pointer;
-  transition: border-color 0.2s;
-}
-
-.lz-top__icon:hover,
-.lz-top__menu:hover {
-  border-color: var(--lz-pin);
-}
-
 .lz-top__menu {
   display: none;
 }
@@ -339,49 +201,6 @@ html {
 
 .lz-top.is-open .lz-top__menu .lz-menu-close {
   display: block;
-}
-
-/* AR | EN — the current language filled (in the phone sheet). */
-.lz-lseg {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--lz-line);
-  border-radius: 999px;
-  background: var(--lz-card);
-  white-space: nowrap;
-  direction: ltr;
-}
-
-.lz-lseg a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: 36px;
-  block-size: 30px;
-  padding: 0 8px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  line-height: 1;
-  color: var(--lz-text);
-  text-decoration: none;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.lz-lseg a:hover {
-  color: var(--lz-ink);
-  background: var(--lz-paper);
-}
-
-.lz-lseg a[aria-current="true"] {
-  background: var(--lz-solid);
-  color: var(--lz-on-solid);
 }
 
 /* The phone sheet, inside the card under the bar. */
@@ -432,40 +251,6 @@ html {
   color: var(--lz-ink);
   font-weight: 600;
   text-decoration: none;
-}
-
-/* The language, in the bar: the translate mark and two letters at most. */
-.lz-lang-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  flex: none;
-  min-inline-size: 44px;
-  block-size: 44px;
-  padding: 0 13px;
-  border: 1px solid var(--lz-line);
-  border-radius: 999px;
-  background: var(--lz-card);
-  color: var(--lz-ink);
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1;
-  text-decoration: none;
-  transition:
-    border-color 0.2s,
-    color 0.2s;
-}
-
-.lz-lang-pill:hover,
-.lz-top__theme:hover {
-  border-color: color-mix(in srgb, var(--lz-ink) 45%, transparent);
-}
-
-.lz-lang-pill:focus-visible {
-  outline: 2px solid var(--lz-accent);
-  outline-offset: 3px;
 }
 
 @media (max-width: 1080px) {
@@ -532,15 +317,6 @@ html {
     display: none;
   }
 
-  .lz-lang-pill {
-    min-inline-size: 40px;
-    block-size: 40px;
-    padding: 0 10px;
-  }
-
-  .lz-lang-pill .ci {
-    display: none;
-  }
 }
 
 /* ══ The moving ground (components/backdrop.tsx) ═════════════════════

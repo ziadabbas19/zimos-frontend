@@ -89,7 +89,7 @@ export function HomeHeader() {
     { id: "templates", label: nav.templates },
     { id: "benefits", label: nav.benefits },
     { id: "how", label: nav.howItWorks },
-    { id: "growth", label: nav.growth },
+    { id: "integrations", label: nav.integrations },
     { id: "pricing", label: nav.pricing },
     { id: "faq", label: nav.faq },
   ];

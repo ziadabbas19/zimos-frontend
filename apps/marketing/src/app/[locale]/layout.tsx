@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import "../globals.css";
-import "../landing.css";
+import "../kit.css";
 import { fontVariables } from "../fonts";
 import { directionOf, isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -10,6 +10,7 @@ import { ogImage } from "@/lib/og";
 import { SITE_NAME } from "@/lib/seo";
 import { SITE_URL } from "@/lib/urls";
 import { themeScript } from "@/lib/theme-script";
+import { wholePageScript } from "@/lib/whole-page-script";
 import { SiteAnalytics } from "@/components/site-analytics";
 import { Gtm } from "@/components/gtm";
 
@@ -89,6 +90,8 @@ export default async function LocaleLayout({
       <head>
         {/* The theme class before the first paint — no flash of the wrong theme (lib/theme-script.ts). */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {/* An address or a link that names a section lands on it: the whole page is laid out first (lib/whole-page-script.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: wholePageScript }} />
       </head>
       <body className="min-h-dvh bg-paper text-ink">
         <I18nProvider value={{ locale, dir, dict: { nav: dict.nav } }}>{children}</I18nProvider>

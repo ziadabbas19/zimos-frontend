@@ -99,7 +99,7 @@ export function SiteHeader() {
     { href: `/${locale}#templates`, label: nav.templates },
     { href: `/${locale}#benefits`, label: nav.benefits },
     { href: `/${locale}#how`, label: nav.howItWorks },
-    { href: `/${locale}#growth`, label: nav.growth },
+    { href: `/${locale}#integrations`, label: nav.integrations },
     { href: `/${locale}#pricing`, label: nav.pricing },
     { href: `/${locale}#faq`, label: nav.faq },
   ];

@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- the platforms' own small marks, drawn as-is. */
 import type { Dictionary } from "@/i18n/dictionary";
+import { asset } from "@/lib/asset";
 import type { Icon3DName } from "./icon-3d";
 
 type Platform =
@@ -15,21 +16,23 @@ type Platform =
 
 /**
  * Each platform with its own mark (public/integrations): Simple Icons (CC0)
- * for WhatsApp, Facebook, TikTok and Snapchat, and the official files for
- * Google and InstaPay. `word` marks are the name itself, so no name is
+ * for Meta, TikTok, Snapchat and Claude, and the official files for Google,
+ * Clarity, ChatGPT and InstaPay. `word` marks are the name itself, so no name is
  * written beside them.
  *
  * Shipping companies and payment gateways are named nowhere on the site
- * (the owner's marketing rules, 2026-10-28): the strip says "every shipping
- * company" and "payment gateways" with the site's own pictures
+ * (the owner's marketing rules, 2026-10-28): the strip says "shipping
+ * companies" and "payment gateways" with the site's own pictures
  * (public/icons/3d). InstaPay is a manual transfer the customer sends proof of.
  */
 const PLATFORMS: Platform[] = [
-  { name: "WhatsApp", src: "whatsapp.svg" },
-  { name: "Facebook", src: "facebook.svg" },
+  { name: "Meta", src: "meta.svg" },
   { name: "TikTok", src: "tiktok.svg" },
   { name: "Snapchat", src: "snapchat.svg", kind: "full" },
   { name: "Google", src: "google.png" },
+  { name: "Clarity", src: "clarity.svg" },
+  { name: "Claude", src: "claude.svg" },
+  { name: "ChatGPT", src: "chatgpt.svg" },
   { icon: "truck", label: "shippingCompanies" },
   { icon: "card", label: "paymentGateways" },
   { name: "InstaPay", src: "instapay.png", kind: "word", tag: "manual" },
@@ -49,7 +52,7 @@ export function WorksWith({ copy }: { copy: Dictionary["integrations"] }) {
       if ("icon" in platform) {
         return (
           <li key={`${platform.label}-${lap}`} className="zm-brand" aria-hidden={copyOf}>
-            <img src={`/icons/3d/${platform.icon}.webp`} width={26} height={26} alt="" loading="lazy" decoding="async" />
+            <img src={asset(`/icons/3d/${platform.icon}.webp`)} width={26} height={26} alt="" loading="lazy" decoding="async" />
             <span>{copy[platform.label]}</span>
           </li>
         );
@@ -57,7 +60,7 @@ export function WorksWith({ copy }: { copy: Dictionary["integrations"] }) {
       const { name, src, kind, tag } = platform;
       return (
         <li key={`${name}-${lap}`} className={kind === "word" ? "zm-brand zm-brand--word" : "zm-brand"} aria-hidden={copyOf}>
-          <img src={`/integrations/${src}`} height={26} width={kind === "word" ? 72 : 26} alt={kind === "word" ? name : ""} loading="lazy" decoding="async" />
+          <img src={asset(`/integrations/${src}`)} height={26} width={kind === "word" ? 72 : 26} alt={kind === "word" ? name : ""} loading="lazy" decoding="async" />
           {tag === "manual" ? (
             <span>{copy.manualTransfer}</span>
           ) : kind === "word" ? null : (

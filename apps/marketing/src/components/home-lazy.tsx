@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, lazy, type ComponentType } from "react";
+import { whenQuiet } from "@/lib/when-quiet";
 
 /*
  * The home page's interactive sections below the fold, each in a chunk of
@@ -15,31 +16,15 @@ import { Suspense, lazy, type ComponentType } from "react";
  * too, but a section it renders on the server is fetched with the page's
  * first scripts, since it has to hydrate with them.
  *
- * What works before that is what HTML does by itself: the links, and the
- * pricing's monthly / yearly switch (radio inputs and CSS).
+ * What works before that is what HTML does by itself: the links (a store's
+ * card among them, to its whole page as a picture), and the pricing's monthly / yearly switch (radio inputs and CSS).
  */
 
 let ready: Promise<void> | null = null;
 
 /** Resolves once the page has loaded and gone idle, or at the first scroll, touch or key. */
 function afterLoad(): Promise<void> {
-  ready ??= new Promise<void>((resolve) => {
-    const events = ["scroll", "pointerdown", "keydown", "touchstart"] as const;
-    let done = false;
-    const go = () => {
-      if (done) return;
-      done = true;
-      events.forEach((type) => window.removeEventListener(type, go, true));
-      resolve();
-    };
-    events.forEach((type) => window.addEventListener(type, go, { capture: true, passive: true }));
-    const idle = () => {
-      if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(go, { timeout: 2000 });
-      else window.setTimeout(go, 1200);
-    };
-    if (document.readyState === "complete") idle();
-    else window.addEventListener("load", idle, { once: true });
-  });
+  ready ??= new Promise<void>((resolve) => void whenQuiet(resolve));
   return ready;
 }
 
@@ -58,6 +43,10 @@ function island<P extends object>(load: () => Promise<ComponentType<P>>) {
   return Island;
 }
 
+export const StoreShowcase = island(() => import("./store-showcase").then((m) => m.StoreShowcase));
+export const StoreLab = island(() => import("./store-lab").then((m) => m.StoreLab));
 export const OrderJourney = island(() => import("./order-journey").then((m) => m.OrderJourney));
 export const DashboardShow = island(() => import("./dashboard-show").then((m) => m.DashboardShow));
+export const ConnectTools = island(() => import("./connect-tools").then((m) => m.ConnectTools));
+export const AskStore = island(() => import("./ask-store").then((m) => m.AskStore));
 export const HomePlans = island(() => import("./home-plans").then((m) => m.HomePlans));

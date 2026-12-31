@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- small, already sized and compressed pictures. */
+import { asset } from "@/lib/asset";
 
 /**
  * The site's illustrated icons: Microsoft's Fluent Emoji in their 3D style
@@ -44,7 +45,7 @@ export type Icon3DName =
 export function Icon3D({ name, size = 48, className }: { name: Icon3DName; size?: number; className?: string }) {
   return (
     <img
-      src={`/icons/3d/${name}.webp`}
+      src={asset(`/icons/3d/${name}.webp`)}
       width={size}
       height={size}
       alt=""

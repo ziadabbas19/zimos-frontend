@@ -1,4 +1,5 @@
 import type { PlanFeatureKey } from "@/lib/plans";
+import type { OrderLine } from "@/lib/sample-store";
 import type { StoreKind } from "@/lib/store-shots";
 
 /**
@@ -10,6 +11,9 @@ import type { StoreKind } from "@/lib/store-shots";
  *
  * Copy rules (ZIMOS brand): no invented metrics, customer counts, ratings,
  * testimonials or prices. Illustrations use generic UI labels only.
+ *
+ * A line with `**words**` in it has them drawn in the page's blue
+ * (components/keyed.tsx): one mark to a line, two at most.
  */
 
 export interface Dictionary {
@@ -42,7 +46,7 @@ export interface Dictionary {
     templates: string;
     benefits: string;
     howItWorks: string;
-    growth: string;
+    integrations: string;
     pricing: string;
     faq: string;
     /** Visible label of the footer's language switcher — the name of the OTHER language. */
@@ -62,8 +66,6 @@ export interface Dictionary {
   };
 
   hero: {
-    /** The pill above the title. */
-    badge: string;
     /** The title: these lines in white, then `accent` in the logo's light blue. */
     lines: string[];
     accent: string;
@@ -83,14 +85,15 @@ export interface Dictionary {
     kicker: string;
     heading: string;
     intro: string;
-    /** "Template {n}" beside an imported store's kind (and on the credits page). */
+    /** "Template {n}", on the credits page. */
     templateLabel: string;
     /** The kinds the gallery filters by (lib/store-shots.ts STORE_KINDS), and "all". */
     kinds: Record<StoreKind | "all", string>;
     /** What each store sells, by look number ("01" …): its name on its card. */
     names: Record<string, string>;
-    /** On a look ZIMOS designed itself (lib/store-shots.ts OWN_LOOKS). */
-    ownBadge: string;
+    /** On a merchant's own store (lib/store-shots.ts LIVE_STORES), and the way to it from the viewer. */
+    liveBadge: string;
+    visit: string;
     /** Accessible name of the row of kinds. */
     pickLabel: string;
     /** On each card: opens the store large, to look through (the viewer). */
@@ -122,7 +125,38 @@ export interface Dictionary {
     paymentGateways: string;
   };
 
-  /** "From the ad to the profit": five steps, each with a drawing of its screen. */
+  /** A small store to try: its name, its colour and its layout, then the last step of an order in it. */
+  lab: {
+    kicker: string;
+    heading: string;
+    intro: string;
+    nameLabel: string;
+    /** The store's name until the visitor types one. */
+    namePlaceholder: string;
+    colourLabel: string;
+    colours: Record<ShopColour, string>;
+    flip: string;
+    badge: string;
+    product: string;
+    productAlt: string;
+    /** Turns the store into its checkout. */
+    buy: string;
+    note: string;
+    pay: {
+      heading: string;
+      listLabel: string;
+      methods: Record<PayMethod, { title: string; tag: string; body: string; due: string }>;
+      /** Turns the checkout back into the store. */
+      back: string;
+      note: string;
+    };
+  };
+
+  /**
+   * "From the ad to the profit": five steps, each with a drawing of its
+   * screen, then the order's sum. Every figure is lib/sample-store.ts's, put
+   * where a line has {braces}.
+   */
   journey: {
     kicker: string;
     heading: string;
@@ -132,11 +166,12 @@ export interface Dictionary {
     demo: {
       sponsored: string;
       storeName: string;
+      /** "{price}" */
       adText: string;
       shopNow: string;
       product: string;
-      price: string;
       fields: [string, string, string];
+      /** "{now}", "{was}" */
       bump: string;
       orderNow: string;
       queue: string;
@@ -151,33 +186,22 @@ export interface Dictionary {
       nextOrders: [QueuedOrder, QueuedOrder, QueuedOrder];
       shipment: string;
       courier: Amount;
-      collect: Amount;
+      collect: string;
       deliverTo: Amount;
       tracking: string;
       statuses: [string, string, string];
       /** When each status came, under it. */
       statusTimes: [string, string, string];
-      expected: Amount;
       profitTitle: string;
-      rows: [Amount, Amount, Amount, Amount];
-      net: Amount;
-      currency: string;
       /** Under the week's chart: how the week compares. */
       week: Amount;
     };
+    /** The order's sum, under the steps and on the phone's last screen. */
+    sum: { label: string; lines: Record<OrderLine, string> };
+    /** The same order refused at the door, and what that costs. */
+    back: { title: string; body: string; result: string };
     /** Under the drawings: they are an illustration. */
     note: string;
-  };
-
-  /** Six tools that bring sales and bring customers back, each with a small drawing. */
-  growth: {
-    kicker: string;
-    heading: string;
-    intro: string;
-    tools: [GrowthTool, GrowthTool, GrowthTool, GrowthTool, GrowthTool, GrowthTool];
-    /** What a plan includes differs: the pricing page has it. */
-    note: string;
-    pricingLink: string;
   };
 
   /** Real screens of the dashboard, one at a time. */
@@ -185,10 +209,41 @@ export interface Dictionary {
     kicker: string;
     heading: string;
     intro: string;
-    tabs: [ShotTab, ShotTab, ShotTab];
+    tabs: [ShotTab, ShotTab, ShotTab, ShotTab];
     previous: string;
     next: string;
-    caption: string;
+  };
+
+  /** What a store is joined to: six tools with an example of each, then the store run from a chat. */
+  connect: {
+    kicker: string;
+    heading: string;
+    intro: string;
+    toolsLabel: string;
+    exampleLabel: string;
+    tools: [ConnectedTool, ConnectedTool, ConnectedTool, ConnectedTool, ConnectedTool, ConnectedTool];
+    assistant: {
+      heading: string;
+      intro: string;
+      /** "{plans}": the plans that have it, read from the API. */
+      onPlans: string;
+      tasksLabel: string;
+      /** `ask` may hold a figure of lib/sample-store.ts: "{case}", "{now}", "{was}". */
+      tasks: Record<AssistantTask, { title: string; body: string; ask: string; reply: string }>;
+      /** What a request left in the store, drawn under its answer. */
+      drawn: {
+        case: string;
+        colours: string;
+        charger: string;
+        draft: string;
+        home: string;
+        sections: [string, string, string];
+        orders: string;
+        total: string;
+        profit: string;
+      };
+      facts: [string, string, string];
+    };
   };
 
   /** Three steps to a live store. */
@@ -199,11 +254,9 @@ export interface Dictionary {
     cta: string;
   };
 
-  /** Under the home page's plans: what is paid for, how, and whose data it is. */
+  /** Under the home page's plans: whose data it is, and who opens what. */
   trust: {
     points: [TrustPoint, TrustPoint, TrustPoint, TrustPoint];
-    /** The link in the payment point. */
-    refundLink: string;
   };
 
   /** Plans and prices come from the API (GET /plans/public); these are the words around them. */
@@ -371,29 +424,46 @@ export interface QueuedOrder {
   total: string;
 }
 
+/** The buttons' colours in the small store to try (components/store-lab.tsx). */
+export const SHOP_COLOURS = ["berry", "blue", "green", "navy"] as const;
+export type ShopColour = (typeof SHOP_COLOURS)[number];
+
+/** The ways a customer can pay it, in the order shown. */
+export const PAY_METHODS = ["cash", "card", "instapay", "wallet"] as const;
+export type PayMethod = (typeof PAY_METHODS)[number];
+
+/** What to ask an assistant for (components/ask-store.tsx), in the order shown. */
+export const ASSISTANT_TASKS = ["add", "price", "page", "sales"] as const;
+export type AssistantTask = (typeof ASSISTANT_TASKS)[number];
+
 export interface JourneyStep {
-  id: "ad" | "page" | "confirm" | "ship" | "profit";
-  /** Short, on the step's button. */
+  id: "ad" | "order" | "confirm" | "ship" | "profit";
+  /** When it happens, over its title. */
   label: string;
   title: string;
   body: string;
-}
-
-export interface GrowthTool {
-  id: "coupons" | "loyalty" | "cart" | "bundles" | "email" | "recovery";
-  title: string;
-  body: string;
-  /** The words inside the tool's drawing. */
-  tag: string;
+  /** What it does to the order's money. */
+  money: string;
 }
 
 export interface ShotTab {
-  /** The capture in public/product: `{id}-{locale}.webp`. */
-  id: "home" | "orders" | "profit";
+  /** The capture in public/product: `{id}-desk-{locale}-{theme}-….webp`. */
+  id: "orders" | "home" | "editor" | "analytics";
   label: string;
-  /** One line about the screen, beside its name. */
+  /** What the screen is for, and one line about it, under the frame. */
+  title: string;
   blurb: string;
   alt: string;
+}
+
+export interface ConnectedTool {
+  /** The tool's own name, not translated, and its mark in public/integrations. */
+  name: string;
+  mark: string;
+  title: string;
+  body: string;
+  /** Three steps of an example, one leading to the next. */
+  example: [string, string, string];
 }
 
 export interface TrustPoint {
@@ -406,6 +476,8 @@ export interface TrustPoint {
 export interface FaqItem {
   question: string;
   answer: string;
+  /** Where the answer is told in full: a page, or a section of the home page. */
+  link?: { label: string; href: string };
 }
 
 /**

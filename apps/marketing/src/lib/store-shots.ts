@@ -1,10 +1,13 @@
+import { asset } from "./asset";
+
 /**
  * The stores the site shows are the template library's own, drawn by the
  * storefront itself (see GALLERY below).
  *
  * Looks 23 (Atelier) and 24 (Cradle) are the library's own designs, so they
  * ask for no credit; every other look is an imported design whose licence
- * asks for one (SHOT_CREDITS).
+ * asks for one (SHOT_CREDITS). 25 and 26 are merchants' own stores
+ * (LIVE_STORES): 26 wears 15's header and footer, so its credit is 15's.
  *
  * Looks 07 (Fruitables) and 11 (Swanky) are not shown anywhere: the licence
  * of the pictures inside them is unclear (the owner, 2026-10-23).
@@ -50,8 +53,12 @@ export const SHOT_CREDITS: Record<string, { name: string; author: string; href: 
  * whole store, captured from the storefront itself wearing the template with
  * its own demo catalogue — the home page from top to bottom on a 1280px
  * screen and on a 390px phone, in Arabic and in English (public/stores/full),
- * and the top of each as the gallery's card (public/stores/card). Best first:
- * the first six are what the gallery shows before "show every store".
+ * and the top of each as the gallery's card (public/stores/card). Best first,
+ * a different trade each: the first six are what the gallery shows before
+ * "show every store". Two merchants' own stores (LIVE_STORES) are the second
+ * and the third, each under the name of what it sells. Looks 23 and 24,
+ * ZIMOS's own, are left out (the owner, 2026-12-28); their pictures stay in
+ * public/stores.
  *
  * A store's kind is its template's category in the platform's own list, with
  * the single-product store among electronics (it sells a watch) and the
@@ -61,28 +68,28 @@ export const STORE_KINDS = ["fashion", "home", "food", "electronics", "kids", "o
 export type StoreKind = (typeof STORE_KINDS)[number];
 
 export const GALLERY: readonly { look: string; kind: StoreKind }[] = [
-  { look: "23", kind: "fashion" },
-  { look: "24", kind: "kids" },
-  { look: "13", kind: "electronics" },
+  { look: "19", kind: "food" },
+  { look: "25", kind: "fashion" },
+  { look: "26", kind: "home" },
+  { look: "12", kind: "electronics" },
+  { look: "10", kind: "fashion" },
+  { look: "20", kind: "food" },
   { look: "02", kind: "home" },
   { look: "18", kind: "food" },
-  { look: "05", kind: "fashion" },
-  { look: "04", kind: "fashion" },
-  { look: "15", kind: "electronics" },
-  { look: "09", kind: "home" },
-  { look: "20", kind: "food" },
-  { look: "01", kind: "fashion" },
-  { look: "12", kind: "electronics" },
-  { look: "17", kind: "food" },
-  { look: "10", kind: "fashion" },
   { look: "03", kind: "fashion" },
-  { look: "19", kind: "food" },
-  { look: "08", kind: "fashion" },
+  { look: "13", kind: "electronics" },
+  { look: "17", kind: "food" },
+  { look: "01", kind: "fashion" },
+  { look: "05", kind: "fashion" },
   { look: "14", kind: "fashion" },
+  { look: "15", kind: "electronics" },
+  { look: "04", kind: "fashion" },
   { look: "21", kind: "food" },
-  { look: "06", kind: "fashion" },
-  { look: "16", kind: "fashion" },
+  { look: "08", kind: "fashion" },
   { look: "22", kind: "other" },
+  { look: "16", kind: "fashion" },
+  { look: "06", kind: "fashion" },
+  { look: "09", kind: "home" },
 ];
 
 /** How many stores the gallery shows before it is asked for all of them. */
@@ -96,23 +103,41 @@ export const GALLERY_LOOKS: readonly string[] = GALLERY.map((store) => store.loo
  * computer, 260x520 on a phone), `full` the whole page (1200 and 520 wide).
  */
 export function galleryShot(look: string, locale: string, device: "desk" | "phone", size: "card" | "full"): string {
-  return `/stores/${size}/look-${look}-${locale === "ar" ? "ar" : "en"}-${device}.webp`;
+  return asset(`/stores/${size}/look-${look}-${locale === "ar" ? "ar" : "en"}-${device}.webp`);
 }
 
-/** The stores the hero's laptop cycles through, one after the other. */
-export const HERO_LOOKS = ["23", "13", "02"] as const;
+/**
+ * The looks that are a merchant's own store, open and selling on ZIMOS, and
+ * where it is: its card says so and shows the live page itself
+ * (public/stores/live, one picture for both languages, as a store speaks its
+ * own), and the viewer leads to it. Only a store that runs on ZIMOS belongs
+ * here, and only while its merchant agrees to it.
+ */
+export const LIVE_STORES: Readonly<Record<string, { id: string; host: string }>> = {
+  "25": { id: "nare", host: "www.nare-eg.store" },
+  "26": { id: "khatab", host: "www.khatab-group.shop" },
+};
+
+/** A store's picture on its card and on the hero's devices: the live page of a merchant's own, else the top of the template. */
+export function cardShot(look: string, locale: string, device: "desk" | "phone"): string {
+  const live = LIVE_STORES[look];
+  return live ? asset(`/stores/live/${live.id}-${device}.webp`) : galleryShot(look, locale, device, "card");
+}
+
+/** The stores the hero's laptop cycles through, one after the other: men's fashion, a merchant's own kitchen store, a café. */
+export const HERO_LOOKS = ["05", "26", "19"] as const;
+
+/** The phones beside the hero's laptop: the one on its left (a merchant's own), then the one on its right. */
+export const HERO_PHONES = ["25", "10"] as const;
 
 /**
- * The phones beside the hero's laptop: the first on its left, the last on
- * its right. The middle one shows on a phone screen only, where the laptop
- * steps aside and the three stand as a fan.
+ * A store on the hero's laptop, in two widths: the card's own picture, and
+ * the same view wide enough for a large screen (public/stores/hero, the top
+ * of the whole page). A phone takes the first.
  */
-export const HERO_PHONES = ["24", "23", "18"] as const;
-
-/**
- * The picture in the order's journey (the ad, and the page it opens): the
- * watch store's opening on a computer, an earlier capture kept as it is
- * because the drawing's crop is cut to it (home.css `.zx-ad__media img`).
- */
-export const JOURNEY_LOOK = "13";
-export const JOURNEY_SHOT = "/stores/look-13-desk.webp";
+export function heroShot(look: string, locale: string): { src: string; srcSet: string } {
+  const live = LIVE_STORES[look];
+  const src = cardShot(look, locale, "desk");
+  const large = live ? asset(`/stores/live/${live.id}-desk-large.webp`) : asset(`/stores/hero/look-${look}-${locale === "ar" ? "ar" : "en"}.webp`);
+  return { src, srcSet: `${src} 720w, ${large} ${live ? 1200 : 1120}w` };
+}

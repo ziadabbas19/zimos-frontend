@@ -144,6 +144,14 @@ html:has(.zm) {
   padding-block-start: 2.5rem;
 }
 
+/* What is under the opening is laid out when it is near: the first words wait
+   for the opening alone, and not for the whole page. A link to a section has
+   it all laid out first (lib/whole-page-script.ts). */
+html:not([data-whole]) .zm-hero ~ :is(.zm-sec, .zm-night, .zm-end) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 50rem;
+}
+
 /* The bar across the top that fills as the page is read. */
 .zm-prog {
   position: fixed;
@@ -213,6 +221,7 @@ html:has(.zm) {
 .zm-sh > p:not(.zx-label) {
   max-width: 60ch;
   margin: 1.125rem auto 0;
+  text-wrap: balance;
   color: var(--muted);
   font-size: max(14px, clamp(1rem, 1.3vw, 1.1875rem));
 }
@@ -858,59 +867,9 @@ html:has(.zm) {
   text-align: center;
 }
 
-.zm-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-  padding: 0.5rem 1.125rem;
-  border: 1px solid var(--h-line);
-  border-radius: 999px;
-  background: var(--h-card);
-  font-size: var(--t-small);
-  font-weight: 600;
-  animation: zm-fade 1s 0.05s both;
-}
-
-.dark .zm-pill {
-  border-color: rgb(255 255 255 / 0.2);
-  background: rgb(255 255 255 / 0.08);
-}
-
-.zm-pill i {
-  position: relative;
-  width: 0.5625rem;
-  height: 0.5625rem;
-  flex: none;
-  border-radius: 50%;
-  background: var(--h-accent);
-}
-
-.zm-pill i::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--h-accent);
-  opacity: 0;
-  animation: zm-pulse 2s infinite;
-}
-
-@keyframes zm-pulse {
-  0% {
-    opacity: 0.7;
-    transform: scale(1);
-  }
-  70%,
-  100% {
-    opacity: 0;
-    transform: scale(3.2);
-  }
-}
-
 /* Two lines from 1024px up, in both languages: each line stays whole and
    the size is held to what the narrowest screen of that range can fit. */
 .zm-h1 {
-  margin-block-start: 1.375rem;
   font-size: clamp(2.25rem, 7.6vw, 3.5rem);
   line-height: 1.04;
 }
@@ -927,15 +886,19 @@ html:has(.zm) {
   font-size: 1.12em;
 }
 
-/* Room under the line for the dots of ي, which hang below it; the margin above gives the space back. */
+/* Room for what stands out of the line, or its box cuts it: the hamza over أ, the dots under ي. The margins give the space back. */
+.zm:is([dir="rtl"] *) .zm-h1 .ln {
+  margin-block-start: -0.25em;
+}
+
 .zm:is([dir="rtl"] *) .zm-h1 .ln > span {
-  padding-block-end: 0.3em;
+  padding-block: 0.25em 0.3em;
 }
 
 .zm-h1 .ln > span {
   display: inline-block;
   animation: zm-up 1s var(--ease) both;
-  animation-delay: calc(var(--i, 0) * 0.14s + 0.15s);
+  animation-delay: calc(var(--i, 0) * 0.1s);
 }
 
 @keyframes zm-up {
@@ -952,11 +915,12 @@ html:has(.zm) {
 }
 
 .zm-hero-sub {
-  max-width: 62ch;
-  margin: 1.25rem auto 0;
+  max-width: 54ch;
+  margin: 1.5rem auto 0;
+  text-wrap: balance;
   color: var(--h-soft);
-  font-size: max(14px, clamp(0.9375rem, 1.25vw, 1.125rem));
-  animation: zm-fade 1s 0.7s both;
+  font-size: max(15px, clamp(1rem, 1.35vw, 1.3125rem));
+  animation: zm-fade 0.8s 0.1s both;
 }
 
 @keyframes zm-fade {
@@ -967,8 +931,8 @@ html:has(.zm) {
 }
 
 .zm-hero .zm-ctas {
-  margin-block-start: 1.75rem;
-  animation: zm-fade 1s 0.85s both;
+  margin-block-start: 2.5rem;
+  animation: zm-fade 0.8s 0.2s both;
 }
 
 /* By day the glass button is white glass on the light; by night as in the closing band. */
@@ -988,10 +952,10 @@ html:has(.zm) {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.375rem 1.375rem;
-  margin-block-start: 1.375rem;
+  margin-block-start: 1.75rem;
   color: var(--h-soft);
   font-size: var(--t-small);
-  animation: zm-fade 1s 1s both;
+  animation: zm-fade 0.8s 0.3s both;
 }
 
 .zm-ticks li {
@@ -1006,14 +970,14 @@ html:has(.zm) {
 }
 
 @media (min-width: 1024px) {
-  /* Clear of the header (14px from the top, 78px tall). */
+  /* Clear of the header (14px from the top, 78px tall), with more air on a taller screen. */
   .zm-hero-copy {
-    padding-block-start: 116px;
+    padding-block-start: clamp(118px, 13svh, 144px);
   }
 
   .zm-h1 {
     /* Arabic line one is the widest: about 20em of the bold Arabic. */
-    font-size: min(4.6rem, 4.3vw);
+    font-size: min(5.125rem, 4.7vw);
   }
 
   .zm-h1 .ln {
@@ -1051,13 +1015,14 @@ html:has(.zm) {
   z-index: 2;
   width: var(--lap);
   translate: calc(-50% + var(--mx, 0) * 10px) calc(var(--my, 0) * 6px);
-  animation: zm-rise 1.4s 0.5s var(--ease) both;
+  animation: zm-rise 1.2s var(--ease) both;
 }
 
+/* The devices come up into their place, seen from the first frame: a store
+   that faded in was the last thing a phone showed. */
 @keyframes zm-rise {
   from {
-    opacity: 0;
-    transform: translateY(7.5rem);
+    transform: translateY(4rem);
   }
 }
 
@@ -1154,13 +1119,13 @@ html:has(.zm) {
 .zm-ph--l {
   --rot: -5deg;
   inset-inline-end: calc(50% + var(--half) - var(--ph) * 0.35);
-  animation: zm-rise 1.4s 0.7s var(--ease) both;
+  animation: zm-rise 1.2s 0.1s var(--ease) both;
 }
 
 .zm-ph--r {
   --rot: 5deg;
   inset-inline-start: calc(50% + var(--half) - var(--ph) * 0.35);
-  animation: zm-rise 1.4s 0.9s var(--ease) both;
+  animation: zm-rise 1.2s 0.2s var(--ease) both;
 }
 
 .zm:is([dir="rtl"] *) .zm-ph--l {
@@ -1282,16 +1247,8 @@ html:has(.zm) {
     padding: 100px 18px 0;
   }
 
-  .zm-pill {
-    gap: 8px;
-    padding: 7px 14px;
-    font-size: 12.5px;
-    white-space: nowrap;
-  }
-
   .zm-h1 {
-    margin-block-start: 16px;
-    font-size: clamp(1.75rem, 7.4vw, 2.6rem);
+    font-size: clamp(2rem, 9.4vw, 3rem);
   }
 
   .zm-hero-sub {
@@ -1303,14 +1260,19 @@ html:has(.zm) {
   /* The two ways in side by side, on one row. */
   .zm-hero .zm-ctas {
     flex-direction: row;
-    flex-wrap: nowrap;
+    gap: 10px;
     margin-block-start: 20px;
+  }
+
+  /* Side by side where both fit; the arrow gives its room to the words. */
+  .zm-hero .zm-ctas .zm-arr {
+    display: none;
   }
 
   .zm-hero .zm-ctas > .zm-btn {
     width: auto;
     min-width: 0;
-    padding: 13px 16px;
+    padding: 13px 14px;
     font-size: 15px;
   }
 
@@ -1321,10 +1283,32 @@ html:has(.zm) {
   }
 }
 
+/* The room the words take in their own font, kept from the start: they first
+   show in the phone's, whose lines break elsewhere, and the stores under them
+   would jump.
+   And the hero's own height, from its first piece: what floats over it is
+   placed by a share of that height. */
+@media (max-width: 479.98px) {
+  .zm-hero {
+    min-height: calc(18.7rem + 117vw);
+  }
+
+  .zm:is([dir="rtl"] *) .zm-hero {
+    min-height: calc(21.3rem + 117vw);
+  }
+
+  .zm-hero-sub {
+    min-height: 2lh;
+  }
+
+  .zm-ticks {
+    min-height: calc(2lh + 6px);
+  }
+}
+
 @media (max-width: 639.98px) {
-  /* Clear of the WhatsApp button at the start corner. */
   .zm-hero-foot {
-    padding-inline: 4.75rem 1rem;
+    padding-inline: 1rem;
   }
 }
 
@@ -1900,7 +1884,6 @@ html:has(.zm-viewer[open]) {
 }
 
 .zm-fc p,
-.zm-gc p,
 .zm-step p {
   color: var(--muted);
   font-size: var(--t-small);
@@ -1932,8 +1915,7 @@ html:has(.zm-viewer[open]) {
   transform: translateX(-0.25rem) scaleX(-1);
 }
 
-.zm-fgrid + .zm-ctas,
-.zm-ggrid + .zm-ctas {
+.zm-fgrid + .zm-ctas {
   margin-block-start: 2.75rem;
 }
 
@@ -2007,6 +1989,11 @@ html:has(.zm-viewer[open]) {
     opacity 0.4s;
 }
 
+/* The number reads left to right on its own: its far side is told by the page. */
+.zm:is([dir="rtl"] *) .zm-step .n {
+  inset-inline: 1.125rem auto;
+}
+
 .zm-step:hover .n {
   opacity: 0.16;
   transform: translateY(0.5rem) scale(1.06);
@@ -2031,6 +2018,21 @@ html:has(.zm-viewer[open]) {
   margin: 1.625rem 0 0.5rem;
   font-size: max(16px, 1.375rem);
   font-weight: 700;
+}
+
+/* No short line leaves one word alone under it. */
+.zm-step p,
+.zm-fq p,
+.zm-hub-say p {
+  text-wrap: pretty;
+}
+
+.zm-more p,
+.zm-pnote,
+.zm-cap,
+.zm-dcap b,
+.zm-fq summary > span:first-child {
+  text-wrap: balance;
 }
 
 /* ══ Night panels (the order's journey, the dashboard) ═══════════════
@@ -2164,7 +2166,7 @@ html:has(.zm-viewer[open]) {
   font-weight: 600;
 }
 
-.zm-js b {
+.zm-js > button b {
   display: block;
   font-family: var(--font-display);
   font-size: max(17px, clamp(1.25rem, 2vw, 1.75rem));
@@ -2173,7 +2175,7 @@ html:has(.zm-viewer[open]) {
   line-height: 1.2;
 }
 
-.zm:is([dir="rtl"] *) .zm-js b {
+.zm:is([dir="rtl"] *) .zm-js > button b {
   letter-spacing: 0;
 }
 
@@ -2348,9 +2350,8 @@ html:has(.zm-viewer[open]) {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  /* The store's own page is left to right: its headline stays in view. */
-  object-position: left top;
+  padding: 0.5em;
+  object-fit: contain;
 }
 
 .zm-jin .cta {
@@ -2774,6 +2775,111 @@ html:has(.zm-viewer[open]) {
   height: 1.4em;
 }
 
+/* What the step does to the order's money. */
+.zm-js p em {
+  display: block;
+  margin-block-start: 0.5rem;
+  color: var(--n-ink);
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* The order's sum, under the road and the phone (components/order-sum.tsx). */
+.zm-osum {
+  display: grid;
+  margin-block-start: 3rem;
+  overflow: hidden;
+  border: 1px solid var(--n-stage-line);
+  border-radius: 1.5rem;
+  background: var(--n-stage);
+}
+
+.zm-osum > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+}
+
+.zm-osum > div + div {
+  border-block-start: 1px solid var(--n-line);
+}
+
+.zm-osum dt {
+  color: var(--n-soft);
+  font-size: var(--t-small);
+}
+
+.zm-osum dd {
+  font-size: max(15px, 1.25rem);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.zm-osum .profit {
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+}
+
+.zm-osum .profit dd {
+  color: var(--ok);
+  font-size: max(18px, 1.625rem);
+}
+
+/* The same order refused at the door. */
+.zm-oback {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-block-start: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--n-stage-line);
+  border-radius: 1.5rem;
+}
+
+.zm-oback h3 {
+  font-size: max(15px, 1.1875rem);
+}
+
+.zm-oback p {
+  margin-block-start: 0.25rem;
+  color: var(--n-soft);
+  font-size: var(--t-small);
+}
+
+.zm-oback > b {
+  grid-column: 1 / -1;
+  font-size: max(15px, 1.125rem);
+}
+
+@media (min-width: 1024px) {
+  .zm-osum {
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+  }
+
+  .zm-osum > div {
+    display: grid;
+    gap: 0.375rem;
+    padding: 1.375rem 1.5rem;
+  }
+
+  .zm-osum > div + div {
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--n-line);
+  }
+
+  .zm-oback {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 1.375rem 1.75rem;
+  }
+
+  .zm-oback > b {
+    grid-column: auto;
+  }
+}
+
 /* ── The dashboard ── */
 .zm-dhead {
   display: flex;
@@ -2785,15 +2891,16 @@ html:has(.zm-viewer[open]) {
 }
 
 .zm-dhead h2 {
-  max-width: 15ch;
-  margin-block-start: 0.875rem;
-  font-size: clamp(2rem, 4.2vw, 3.5rem);
+  max-width: 18ch;
+  margin-block-start: 1rem;
+  font-size: clamp(2rem, 4.2vw, 3.625rem);
 }
 
 .zm-dhead > div > p:not(.zx-label) {
-  max-width: 46ch;
-  margin-block-start: 1rem;
+  max-width: 60ch;
+  margin-block-start: 1.125rem;
   color: var(--n-soft);
+  font-size: max(14px, clamp(1rem, 1.3vw, 1.1875rem));
 }
 
 .zm-dnav {
@@ -2915,6 +3022,16 @@ html:has(.zm-viewer[open]) {
   transform: none;
 }
 
+/* Each screen in both themes: the page's own shows, the other is never fetched. */
+.zm-dview .is-dark,
+.dark .zm-dview .is-light {
+  display: none;
+}
+
+.dark .zm-dview .is-dark {
+  display: block;
+}
+
 /* The timer of the tabs' own turn: an invisible line that runs out. */
 .zm-dclock {
   position: absolute;
@@ -2963,168 +3080,841 @@ html:has(.zm-viewer[open]) {
   animation: zm-fade 0.5s both;
 }
 
-/* ══ Growth tools ════════════════════════════════════════════════════ */
-.zm-ggrid {
+/* ══ The words that carry a line (components/keyed.tsx) ═══════════════ */
+.zm .zm-key {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.dark .zm .zm-key {
+  color: #8db1ff;
+}
+
+.zm .zm-hero .zm-key,
+.dark .zm .zm-hero .zm-key {
+  color: inherit;
+}
+
+.zm .zm-night .zm-key,
+.dark .zm .zm-night .zm-key {
+  color: var(--n-accent);
+}
+
+/* Answers that take turns in one place, as tall as the longest of them: the
+   page does not move as one takes over, and those behind are out of reach. */
+.zm [data-shown] {
+  grid-area: 1 / 1;
+}
+
+.zm [data-shown="false"] {
+  visibility: hidden;
+}
+
+/* ══ A small store to try (components/store-lab.tsx) ══════════════════ */
+.zm-lab {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
+  gap: 2.25rem;
 }
 
-.zm-gc {
-  position: relative;
-  height: 100%;
-  padding: 0.875rem 0.875rem 1.75rem;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 1.625rem;
-  background: var(--card);
-  transition:
-    transform 0.4s var(--ease),
-    box-shadow 0.4s;
+.zm-lab > * {
+  min-width: 0;
 }
 
-.zm-gc:hover {
-  box-shadow: 0 36px 50px -28px var(--shadow);
-  transform: translateY(-0.5rem);
+.zm-lab-l h2 {
+  max-width: 14ch;
+  margin-block-start: 1rem;
+  font-size: clamp(2rem, 4.2vw, 3.625rem);
 }
 
-.zm-gpic {
-  position: relative;
+.zm-lab-l .lead {
+  max-width: 46ch;
+  margin-block-start: 1.125rem;
+  color: var(--muted);
+  font-size: max(14px, clamp(1rem, 1.3vw, 1.1875rem));
+}
+
+.zm-lab-name {
   display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 0.875rem;
-  height: 11.875rem;
-  overflow: hidden;
-  border-radius: 1.125rem;
-  background:
-    radial-gradient(70% 90% at 50% 20%, var(--soft), transparent 80%),
-    var(--soft);
-}
-
-.zm-gpic .zm-i3 {
-  width: 4.875rem;
-  height: 4.875rem;
-}
-
-.zm-gc:hover .zm-gpic .zm-i3 {
-  transform: scale(1.2) rotate(-8deg);
-}
-
-.zm-tag {
-  position: relative;
-  padding: 0.4375rem 1rem;
-  border-radius: 999px;
-  background: var(--card);
-  box-shadow: 0 8px 18px -8px var(--shadow);
+  gap: 0.5rem;
+  max-width: 27rem;
+  margin-block-start: 2rem;
   font-size: var(--t-small);
   font-weight: 700;
+}
+
+.zm-lab-name input {
+  min-height: max(46px, 3.25rem);
+  padding-inline: 1.125rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: max(14px, 1rem);
+  font-weight: 500;
+}
+
+.zm-lab-name input::placeholder {
+  color: var(--muted);
+}
+
+.zm-lab-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 2rem;
+  margin-block-start: 1.5rem;
+}
+
+/* As tall as a colour's target, so the row reads on one line. */
+.zm-lab-ways > button {
+  min-height: 44px;
+}
+
+.zm-lab fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.zm-lab-ways fieldset {
+  display: flex;
+}
+
+.zm-lab-ways legend {
+  padding: 0;
+  font-size: var(--t-small);
+  font-weight: 700;
+}
+
+/* A finger's target around each colour. */
+.zm-lab-ways label {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  cursor: pointer;
+}
+
+.zm-lab-ways label:first-of-type {
+  margin-inline-start: -7px;
+}
+
+.zm-lab-ways input {
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  appearance: none;
+  border: 3px solid var(--bg);
+  border-radius: 50%;
+  background: var(--shop);
+  box-shadow: 0 0 0 1px var(--line);
+  cursor: pointer;
+  transition: box-shadow 0.25s;
+}
+
+.zm-lab-ways input:checked {
+  box-shadow: 0 0 0 2px var(--blue);
+}
+
+/* The store stands on a breath of its own colour. */
+.zm-lab-r {
+  padding: clamp(1rem, 4vw, 3rem);
+  border: 1px solid var(--line);
+  border-radius: 1.75rem;
+  background: color-mix(in srgb, var(--shop) 12%, var(--card));
+}
+
+/* It is a store, not a part of the page: white in both themes, as the phone is. */
+.zm-shop {
+  overflow: hidden;
+  border-radius: 1.375rem;
+  background: #fff;
+  box-shadow: 0 36px 50px -28px var(--shadow);
+  color: #0d1b3e;
+}
+
+.zm-shop-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 1.5rem;
+  background: var(--shop);
+  color: #fff;
+  transition: background-color 0.3s;
+}
+
+.zm-shop-bar b {
+  min-width: 0;
+  overflow: hidden;
+  font-size: max(15px, 1.25rem);
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.zm-gc h3 {
-  margin: 1.375rem 0.625rem 0.5rem;
-  font-size: max(15px, 1.1875rem);
+/* The shop's menu, as three dots. */
+.zm-shop-bar .dots {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow:
+    -8px 0 0,
+    8px 0 0;
+}
+
+.zm-shop-in {
+  display: grid;
+  align-items: center;
+  padding: 1.5rem;
+}
+
+.zm-shop-in > * {
+  min-width: 0;
+  transition:
+    opacity 0.35s,
+    transform 0.45s var(--ease);
+}
+
+.zm-shop-in > [data-shown="false"] {
+  opacity: 0;
+  transform: translateY(1rem);
+}
+
+.zm-shop-item {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 2.5rem);
+}
+
+.zm-shop-item.is-flipped {
+  flex-direction: row-reverse;
+}
+
+.zm-shop-item img {
+  width: 42%;
+  height: auto;
+  max-height: 21rem;
+  object-fit: contain;
+}
+
+.zm-shop-item > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.zm-shop-item small {
+  color: var(--shop);
+  font-size: var(--t-tiny);
   font-weight: 700;
 }
 
-.zm-gc p {
-  margin-inline: 0.625rem;
+.zm-shop-item h3 {
+  margin-block-start: 0.25rem;
+  font-size: max(18px, 1.625rem);
 }
 
-.zm-gpic .prog {
+.zm-shop-item p {
+  margin-block-start: 0.375rem;
+  font-size: max(15px, 1.125rem);
+  font-weight: 700;
+}
+
+.zm-shop button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  border: 0;
+  border-radius: 0.875rem;
+  font-size: var(--t-small);
+  font-weight: 700;
+}
+
+.zm-shop-item button {
+  width: 100%;
+  margin-block-start: 1.125rem;
+  background: var(--shop);
+  color: #fff;
+  transition:
+    background-color 0.3s,
+    transform 0.25s var(--ease);
+}
+
+.zm-shop-item button:hover {
+  transform: translateY(-2px);
+}
+
+.zm-shop-pay h3 {
+  margin-block-end: 0.75rem;
+  font-size: max(16px, 1.25rem);
+}
+
+.zm-shop-pay fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.zm-shop-pay label {
   position: relative;
-  width: 9.375rem;
-  height: 0.4375rem;
-  overflow: hidden;
-  border-radius: 0.5625rem;
-  background: rgb(13 27 62 / 0.12);
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 52px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d8e0ee;
+  border-radius: 0.875rem;
+  cursor: pointer;
+  transition:
+    border-color 0.25s,
+    background-color 0.25s;
 }
 
-.dark .zm-gpic .prog {
-  background: rgb(255 255 255 / 0.12);
+.zm-shop-pay label:has(:checked) {
+  border-color: var(--shop);
+  background: color-mix(in srgb, var(--shop) 6%, #fff);
 }
 
-.zm-gpic .prog i {
+.zm-shop-pay input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--shop);
+}
+
+.zm-shop-pay label > span {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.zm-shop-pay label small {
+  display: block;
+  color: #56627e;
+  font-size: var(--t-tiny);
+  font-weight: 500;
+}
+
+.zm-shop-pay .i3d {
+  filter: none;
+}
+
+.zm-paylogos {
+  display: flex;
+  flex: none;
+  gap: 3px;
+}
+
+.zm-paylogos img {
+  width: auto;
+  height: 22px;
+}
+
+.zm-shop-pay .how {
+  display: grid;
+  margin-block: 0.875rem;
+  color: #56627e;
+  font-size: var(--t-small);
+}
+
+.zm-shop-pay .due {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.75rem;
+  border-block-start: 1px dashed #d8e0ee;
+  font-size: var(--t-small);
+}
+
+.zm-shop-pay button {
+  padding: 0;
+  background: none;
+  color: var(--shop);
+}
+
+/* The way back points back. */
+.zm .zm-arr--back {
+  transform: scaleX(-1);
+}
+
+.zm:is([dir="rtl"] *) .zm-arr--back {
+  transform: none;
+}
+
+@media (min-width: 1024px) {
+  .zm-lab {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: center;
+    gap: 5rem;
+  }
+}
+
+/* ══ What a store is joined to (components/connect-show.tsx) ══════════ */
+/* Three tools down each side, and the mark they are joined to between them. */
+.zm-hub {
+  display: grid;
+  align-items: center;
+  gap: 2rem 4rem;
+}
+
+.zm-hub-pick {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 3vw, 2rem) clamp(5.5rem, 24vw, 16rem);
+}
+
+.zm-hub-pick svg {
   position: absolute;
   inset: 0;
-  border-radius: 0.5625rem;
-  background: linear-gradient(90deg, var(--blue), var(--cyan));
-  transform: scaleX(0.75);
-  transform-origin: left;
-  transition: transform 1.4s var(--ease);
+  width: 100%;
+  height: 100%;
 }
 
-.zm:is([dir="rtl"] *) .zm-gpic .prog i {
-  transform-origin: right;
+/* Drawn from the left: turned round, they follow the buttons' order in Arabic. */
+.zm:is([dir="rtl"] *) .zm-hub-pick svg {
+  transform: scaleX(-1);
 }
 
-.zm-fx .zm-gc:not(.is-in) .prog i {
-  transform: scaleX(0.3);
+.zm-hub-pick path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
 }
 
-.zm-gc:hover .prog i {
-  transform: scaleX(0.9);
+.zm-hub-pick .on path {
+  stroke: var(--blue);
+  stroke-width: 2;
 }
 
-.a-ring {
-  transform-origin: 50% 0;
-  animation: zm-ringb 2.6s ease-in-out infinite;
+.zm-hub-pick .mark {
+  position: absolute;
+  inset: 0;
+  width: clamp(4.25rem, 15vw, 7.5rem);
+  height: auto;
+  aspect-ratio: 1;
+  margin: auto;
+  padding: clamp(0.875rem, 3vw, 1.625rem);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5rem color-mix(in srgb, var(--blue) 16%, var(--bg)),
+    0 0 0 1.125rem color-mix(in srgb, var(--blue) 7%, var(--bg));
 }
 
-@keyframes zm-ringb {
-  0%,
-  60%,
-  100% {
-    transform: rotate(0);
+.zm-hub-pick button {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 7rem;
+  place-items: center;
+  align-content: center;
+  gap: 0.625rem;
+  padding: 0.75rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1.375rem;
+  background: var(--card);
+  color: var(--text);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.35;
+  transition:
+    transform 0.35s var(--ease),
+    border-color 0.25s,
+    box-shadow 0.35s;
+}
+
+.zm-hub-pick button:hover {
+  border-color: var(--blue);
+  transform: translateY(-3px);
+}
+
+.zm-hub-pick button[aria-pressed="true"] {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 16%, transparent);
+}
+
+/* A mark is drawn for a white ground, in either theme. */
+.zm-hub-pick button img,
+.zm-ask-chat .who img {
+  width: max(38px, 2.75rem);
+  height: max(38px, 2.75rem);
+  padding: 7px;
+  border-radius: 0.75rem;
+  background: #fff;
+  object-fit: contain;
+}
+
+.zm-hub-say {
+  display: grid;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border: 1px solid var(--line);
+  border-radius: 1.625rem;
+  background: var(--card);
+}
+
+.zm-hub-say h3 {
+  font-size: max(19px, 1.75rem);
+}
+
+.zm-hub-say p {
+  margin-block-start: 0.5rem;
+  color: var(--muted);
+}
+
+.zm-hub-say small {
+  display: block;
+  margin-block: 1.25rem 0.75rem;
+  color: var(--muted);
+  font-size: var(--t-tiny);
+  font-weight: 600;
+}
+
+/* The example's steps, one under the other on a line; where they lead stands out. */
+.zm-hub-say ol {
+  display: grid;
+  gap: 0.75rem;
+  font-size: var(--t-small);
+}
+
+.zm-hub-say li {
+  position: relative;
+  padding-inline-start: 1.75rem;
+}
+
+.zm-hub-say li::before,
+.zm-hub-say li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  background: var(--line);
+}
+
+.zm-hub-say li::before {
+  inset-block-start: calc(0.5lh - 5px);
+  inset-inline-start: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.zm-hub-say li:not(:last-child)::after {
+  inset-block: calc(0.5lh + 8px) calc(-0.5lh - 0.75rem + 8px);
+  inset-inline-start: 4px;
+  width: 2px;
+}
+
+.zm-hub-say li:last-child {
+  font-weight: 700;
+}
+
+.zm-hub-say li:last-child::before {
+  background: var(--blue);
+}
+
+/* The store run from a chat. */
+.zm-chatbox {
+  margin-block-start: 5rem;
+  scroll-margin-block-start: 7rem;
+}
+
+.zm-chatbox > header {
+  margin-block-end: 2.25rem;
+  text-align: center;
+}
+
+.zm-chatbox > header h3 {
+  max-width: 26ch;
+  margin-inline: auto;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.zm-chatbox > header small {
+  display: inline-block;
+  margin-block-start: 0.875rem;
+  padding: 0.25rem 0.875rem;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--blue);
+  font-size: var(--t-tiny);
+  font-weight: 700;
+}
+
+.dark .zm-chatbox > header small {
+  color: #8db1ff;
+}
+
+.zm-chatbox > header p {
+  max-width: 60ch;
+  margin: 0.875rem auto 0;
+  color: var(--muted);
+}
+
+.zm-ask {
+  display: grid;
+  gap: 1.25rem 1.75rem;
+}
+
+.zm-ask-pick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.zm-ask-pick button {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 0.625rem;
+  padding: 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--card);
+  color: var(--text);
+  text-align: start;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.35s,
+    transform 0.35s var(--ease);
+}
+
+.zm-ask-pick button:hover {
+  border-color: var(--blue);
+  transform: translateY(-3px);
+}
+
+.zm-ask-pick button[aria-pressed="true"] {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 16%, transparent);
+}
+
+.zm-ask-pick b {
+  display: block;
+  font-size: max(14px, 1.0625rem);
+  line-height: 1.45;
+}
+
+.zm-ask-pick small {
+  color: var(--muted);
+  font-size: var(--t-small);
+}
+
+.zm-ask-chat {
+  padding: clamp(1rem, 3vw, 2.25rem);
+  border: 1px solid var(--line);
+  border-radius: 1.625rem;
+  background: var(--soft);
+}
+
+.zm-ask-chat .who {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 1.25rem;
+}
+
+.zm-ask-chat .who small {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: var(--t-tiny);
+  font-weight: 600;
+}
+
+.zm-ask-chat .talks {
+  display: grid;
+}
+
+.zm-ask-chat .talks > div {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.zm-ask-chat .said,
+.zm-ask-chat .reply {
+  max-width: min(100%, max(26rem, 340px));
+  padding: 0.875rem 1.125rem;
+  border-radius: 1.25rem;
+}
+
+.zm-ask-chat .said {
+  justify-self: start;
+  border-start-start-radius: 0.375rem;
+  background: #165dff;
+  color: #fff;
+}
+
+.zm-ask-chat .reply {
+  display: grid;
+  gap: 0.75rem;
+  justify-self: end;
+  width: 100%;
+  border-end-end-radius: 0.375rem;
+  background: var(--card);
+}
+
+.zm-ask-chat .made {
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.875rem;
+  font-size: var(--t-small);
+}
+
+.zm-ask-chat .made small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--t-tiny);
+  font-weight: 500;
+}
+
+.zm-ask-chat .made--good {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.zm-ask-chat .made--good img {
+  flex: none;
+  width: 72px;
+  height: 80px;
+  padding: 6px;
+  border-radius: 0.625rem;
+  background: #fff;
+  object-fit: contain;
+}
+
+.zm-ask-chat .made--good p {
+  font-weight: 700;
+}
+
+.zm-ask-chat .made--good span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+  margin-block-start: 0.25rem;
+}
+
+.zm-ask-chat .made s {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Not in front of customers yet. */
+.zm-ask-chat .made em {
+  padding: 1px 0.625rem;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--blue);
+  font-size: var(--t-tiny);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.dark .zm-ask-chat .made em {
+  color: #8db1ff;
+}
+
+.zm-ask-chat .made ol {
+  display: grid;
+  gap: 6px;
+  margin-block-start: 0.5rem;
+}
+
+.zm-ask-chat .made li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--soft);
+}
+
+.zm-ask-chat .made li:last-child {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--blue);
+  font-weight: 700;
+}
+
+.zm-ask-chat .made > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 6px;
+}
+
+.zm-ask-chat .made > div + div {
+  border-block-start: 1px solid var(--line);
+}
+
+.zm-ask-chat dt {
+  color: var(--muted);
+}
+
+.zm-ask-chat dd {
+  font-weight: 700;
+}
+
+.zm-ask-chat .made > div:last-child dd {
+  color: var(--ok);
+}
+
+/* What that chat is kept from. */
+.zm-facts {
+  display: grid;
+  gap: 0.625rem 2rem;
+  margin-block-start: 2rem;
+  color: var(--muted);
+  font-size: var(--t-small);
+}
+
+.zm-facts li {
+  display: flex;
+  gap: 0.625rem;
+}
+
+.zm-facts svg {
+  margin-block-start: calc((1lh - 16px) / 2);
+  color: var(--blue);
+}
+
+@media (min-width: 1024px) {
+  .zm-hub {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
-  10% {
-    transform: rotate(14deg);
+
+  .zm-ask {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
-  20% {
-    transform: rotate(-12deg);
+
+  .zm-ask-pick {
+    grid-template-columns: minmax(0, 1fr);
   }
-  30% {
-    transform: rotate(9deg);
+
+  .zm-ask-pick button {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    gap: 1.125rem;
+    padding: 0.875rem 1.25rem;
   }
-  40% {
-    transform: rotate(-6deg);
+
+  .zm-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-.a-float {
-  animation: zm-bob 4s ease-in-out infinite;
-}
-
-.a-tick {
-  animation: zm-tk 3s ease-in-out infinite;
-}
-
-@keyframes zm-tk {
-  0%,
-  100% {
-    transform: rotate(-6deg) scale(1);
-  }
-  50% {
-    transform: rotate(6deg) scale(1.08);
-  }
-}
-
-.a-roll {
-  animation: zm-roll 5s ease-in-out infinite;
-}
-
-@keyframes zm-roll {
-  0%,
-  100% {
-    transform: translateX(-0.625rem);
-  }
-  50% {
-    transform: translateX(0.625rem);
-  }
-}
-
-.zm-gnote,
+/* The line under the features and under the plans. */
 .zm-pnote {
   margin-block-start: 2.125rem;
   color: var(--muted);
@@ -3132,14 +3922,13 @@ html:has(.zm-viewer[open]) {
   text-align: center;
 }
 
-.zm-gnote a,
 .zm-pnote a,
 .zm-tp a {
   color: var(--blue);
   font-weight: 600;
 }
 
-.dark :is(.zm-gnote, .zm-pnote, .zm-tp) a {
+.dark :is(.zm-pnote, .zm-tp) a {
   color: #8db1ff;
 }
 
@@ -3309,8 +4098,8 @@ html:has(.zm-viewer[open]) {
 
 .zm-faqg h2 {
   max-width: 11ch;
-  margin-block-start: 0.875rem;
-  font-size: clamp(2rem, 4vw, 3.25rem);
+  margin-block-start: 1rem;
+  font-size: clamp(2rem, 4.2vw, 3.625rem);
 }
 
 .zm-faqg .t {
@@ -3561,12 +4350,186 @@ html:has(.zm-viewer[open]) {
    leaves these alone: three stores of about 376px with a larger preview,
    four features of about 281px with more room and larger type, and three
    plans of about 378px that are wider than tall-ish instead of thin
-   strips. The headings above them keep their readable widths (.zm-sh).
+   strips. The first steps, the order's journey, the dashboard and the
+   questions stand on the same edges, and the footer too, so no section
+   narrows between two wide ones. The headings above them keep their readable widths (.zm-sh).
    Phones and tablets are untouched. */
 @media (min-width: 1024px) {
-  :where(#templates, #benefits, #pricing) > .zm-in {
+  :is(.zm-sec, .zm-night, .zm-ft) > .zm-in {
     max-width: 1240px;
     padding-inline: 28px;
+  }
+
+  /* From a section's title to what it is about: the same step in each. */
+  .zm-sh {
+    margin-block-end: 36px;
+  }
+
+  /* The first steps */
+  .zm-steps {
+    gap: 22px;
+  }
+
+  .zm-step {
+    min-height: 0;
+    padding: 26px 26px 28px;
+    border-radius: 22px;
+  }
+
+  .zm-step .zm-i3 {
+    width: 56px;
+    height: 56px;
+  }
+
+  .zm-step h3 {
+    margin: 20px 0 8px;
+    font-size: 18px;
+  }
+
+  .zm-step p {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .zm-stepline {
+    inset-block-start: 54px;
+  }
+
+  /* The order's journey */
+  .zm-jgrid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 56px;
+  }
+
+  .zm-js > button {
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 4px 10px;
+    padding: 18px 4px;
+  }
+
+  .zm-js .n {
+    padding-block-start: 3px;
+    font-size: 13px;
+  }
+
+  .zm-js small {
+    font-size: 13px;
+  }
+
+  .zm-js > button b {
+    font-size: 20px;
+  }
+
+  .zm-js p {
+    max-width: 58ch;
+    margin-inline-start: 44px;
+    padding: 8px 4px 20px;
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+
+  .zm-jph {
+    width: 272px;
+  }
+
+  .zm-osum {
+    margin-block-start: 36px;
+    border-radius: 22px;
+  }
+
+  .zm-osum > div {
+    padding: 18px 24px;
+  }
+
+  .zm-osum dt,
+  .zm-oback p {
+    font-size: 13.5px;
+  }
+
+  .zm-osum dd,
+  .zm-oback > b {
+    font-size: 17px;
+  }
+
+  .zm-osum .profit dd {
+    font-size: 20px;
+  }
+
+  .zm-oback {
+    margin-block-start: 16px;
+    padding: 18px 24px;
+    border-radius: 22px;
+  }
+
+  .zm-oback h3 {
+    font-size: 16px;
+  }
+
+  /* The dashboard: a wide screen, not a tall one, so the picture and the
+     line under it are seen together. */
+  .zm-dhead {
+    margin-block-end: 24px;
+  }
+
+  .zm-dtabs {
+    margin-block-end: 20px;
+  }
+
+  .zm-dtab {
+    min-height: 40px;
+    padding: 9px 20px;
+    font-size: 14px;
+  }
+
+  .zm-dview {
+    aspect-ratio: 16 / 9;
+  }
+
+  .zm-dcap {
+    gap: 16px;
+    margin-block-start: 20px;
+  }
+
+  .zm-dcap b {
+    font-size: 17px;
+  }
+
+  .zm-dcap > div > span {
+    font-size: 14px;
+  }
+
+  /* The questions */
+  .zm-faqg {
+    gap: 56px;
+  }
+
+  .zm-faqg .t {
+    margin-block-start: 18px;
+    font-size: 14.5px;
+  }
+
+  .zm-fq summary {
+    padding: 17px 0;
+    font-size: 16.5px;
+  }
+
+  .zm-fq p {
+    padding-block-end: 20px;
+    font-size: 14.5px;
+    line-height: 1.65;
+  }
+
+  /* The store run from a chat: a part of its section, not one more section. */
+  .zm-chatbox {
+    margin-block-start: 56px;
+  }
+
+  .zm-chatbox > header {
+    margin-block-end: 28px;
+  }
+
+  .zm-chatbox > header p {
+    font-size: 14px;
   }
 
   /* Stores */
@@ -3634,7 +4597,7 @@ html:has(.zm-viewer[open]) {
 
   .zm-fc {
     gap: 12px;
-    min-height: 236px;
+    min-height: 0;
     padding: 26px 26px 28px;
     border-radius: 22px;
   }
@@ -3644,7 +4607,9 @@ html:has(.zm-viewer[open]) {
     height: 60px;
   }
 
+  /* Under the picture, so the names of a row stand on one line. */
   .zm-fc h3 {
+    margin-block-start: 12px;
     font-size: 19px;
   }
 
@@ -3825,7 +4790,6 @@ html:has(.zm-viewer[open]) {
 /* ══ Narrower screens ════════════════════════════════════════════════ */
 @media (max-width: 1023.98px) {
   .zm-sgrid,
-  .zm-ggrid,
   .zm-fgrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -3873,7 +4837,7 @@ html:has(.zm-viewer[open]) {
 /* Phones: a page that reads in a few screens, not twenty. Less air between
    the sections; rows to swipe for the store kinds, the stores and the
    dashboard's screens, the next one peeking in; the features in two
-   columns; the steps, the growth tools and the reassurances as compact
+   columns; the steps and the reassurances as compact
    rows with the picture beside the words (the owner's phone pass of
    2026-11-15, brought to this page). */
 @media (max-width: 639.98px) {
@@ -3890,11 +4854,14 @@ html:has(.zm-viewer[open]) {
   }
 
   .zm-sh h2,
-  .zm-dhead h2 {
+  .zm-lab-l h2,
+  .zm-dhead h2,
+  .zm-faqg h2 {
     font-size: clamp(1.75rem, 8vw, 2rem);
   }
 
   .zm-sh > p:not(.zx-label),
+  .zm-lab-l .lead,
   .zm-dhead > div > p:not(.zx-label) {
     font-size: 0.9375rem;
   }
@@ -3951,6 +4918,12 @@ html:has(.zm-viewer[open]) {
     padding: 0.875rem 1rem 1rem;
   }
 
+  /* The row above ends with its cards' shadow, so the button stands nearer. */
+  .zm-more {
+    gap: 1rem;
+    margin-block-start: 0.75rem;
+  }
+
   /* What a merchant gets: two columns, the picture on top. */
   .zm-fgrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3985,8 +4958,7 @@ html:has(.zm-viewer[open]) {
     inset-inline-end: 0.75rem;
   }
 
-  .zm-fgrid + .zm-ctas,
-  .zm-ggrid + .zm-ctas {
+  .zm-fgrid + .zm-ctas {
     margin-block-start: 1.75rem;
   }
 
@@ -4028,48 +5000,55 @@ html:has(.zm-viewer[open]) {
     font-size: 3.5rem;
   }
 
-  /* The growth tools: the picture on a small tile beside the words. */
-  .zm-ggrid {
-    gap: 0.625rem;
+  /* The tools: smaller, with room for the mark between them; what to ask for by name alone. */
+  .zm-hub-pick button {
+    min-height: 5.5rem;
+    border-radius: 1.125rem;
   }
 
-  .zm-gc {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    column-gap: 0.875rem;
-    padding: 0.875rem;
-    border-radius: 1.25rem;
+  .zm-chatbox {
+    margin-block-start: 3.25rem;
   }
 
-  .zm-gpic {
-    grid-row: span 2;
-    width: 4rem;
-    height: 4rem;
-    border-radius: 1rem;
-  }
-
-  .zm-gpic .zm-i3 {
-    width: 2.5rem;
-    height: 2.5rem;
-  }
-
-  .zm-gpic :is(.zm-tag, .prog) {
+  .zm-ask-pick small {
     display: none;
   }
 
-  .zm-gc h3 {
-    margin: 0.125rem 0 0.25rem;
-    font-size: 1.0625rem;
+  /* The store as a phone shows it: the picture over the words, and the switch turns them over. */
+  .zm-shop-item {
+    flex-direction: column;
+    gap: 1.25rem;
+    text-align: center;
   }
 
-  .zm-gc p {
-    margin: 0;
-    font-size: 0.875rem;
-    line-height: 1.65;
+  .zm-shop-item.is-flipped {
+    flex-direction: column-reverse;
   }
 
-  .zm-gnote {
+  .zm-shop-item img {
+    width: auto;
+    height: 17rem;
+  }
+
+  .zm-shop-item > div {
+    flex: none;
+    width: 100%;
+  }
+
+  /* The checkout's four ways one under the other, clear of their logos. */
+  .zm-shop-pay fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .zm-shop-in {
+    padding: 1.125rem;
+  }
+
+  .zm-osum {
+    margin-block-start: 1.75rem;
+  }
+
+  .zm-pnote {
     margin-block-start: 1.5rem;
   }
 
@@ -4161,7 +5140,6 @@ html:has(.zm-viewer[open]) {
     border-radius: 1.75rem;
   }
 
-  .zm-ggrid,
   .zm-trust {
     grid-template-columns: minmax(0, 1fr);
   }

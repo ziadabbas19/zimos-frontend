@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- the photograph is already sized and compressed for the page. */
 import type { Dictionary } from "@/i18n/dictionary";
+import { asset } from "@/lib/asset";
 import { LOGIN_URL, REGISTER_URL } from "@/lib/urls";
 import { Backdrop } from "./backdrop";
 import { Arrow } from "./duo-icons";
@@ -19,8 +20,8 @@ export function FinalCta({ copy, photo = false }: { copy: Dictionary["finalCta"]
           {photo ? (
             <img
               className="lz-end__photo"
-              src="/photos/parcel-handover-1600.webp"
-              srcSet="/photos/parcel-handover-800.webp 800w, /photos/parcel-handover-1600.webp 1600w"
+              src={asset("/photos/parcel-handover-1600.webp")}
+              srcSet={`${asset("/photos/parcel-handover-800.webp")} 800w, ${asset("/photos/parcel-handover-1600.webp")} 1600w`}
               sizes="(min-width: 1280px) 1216px, 100vw"
               width={1600}
               height={800}

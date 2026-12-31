@@ -5,7 +5,7 @@ import { yearlyBreakdown, yearlySaves } from "@store-builder/ui/plan-pricing";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
 import { formatDays, formatNumber, formatOrderCount, formatPrice, priceParts } from "@/lib/format";
-import { feeTiming, type PublicOffer } from "@/lib/plan-offer";
+import { feeTiming, type PlanFeatureKey, type PublicOffer } from "@/lib/plan-offer";
 import type { PublicPlan } from "@/lib/plans";
 import { REGISTER_URL, registerUrlFor, registerUrlForPayPerOrder } from "@/lib/urls";
 import { Arrow, Check } from "./duo-icons";
@@ -13,6 +13,9 @@ import { useLiveOffer } from "./use-live-offer";
 
 type Copy = Dictionary["pricing"];
 type Cycle = "monthly" | "yearly";
+
+/** Kept off the home page (the owner, 2026-12-29): the pricing page has it among what each plan includes. */
+const NOT_AT_HOME: PlanFeatureKey = "whatsapp_confirmation";
 
 /**
  * A number that counts to its value when its cycle is switched on (`turn`
@@ -165,7 +168,7 @@ function PlanCard({
   const month = priceParts(plan.monthlyPrice, plan.currency, locale);
   const year = priceParts(plan.yearlyPrice, plan.currency, locale);
   const limit = (value: number | null) => (value === null ? copy.unlimited : formatNumber(value, locale));
-  const features = plan.features.filter((key): key is keyof Copy["features"] => key in copy.features);
+  const features = plan.features.filter((key) => key in copy.features && key !== NOT_AT_HOME);
   const button = hot ? "zp-btn zp-btn--hot" : "zp-btn";
 
   const price = (parts: typeof month, from: number, on: boolean, per: string) => (

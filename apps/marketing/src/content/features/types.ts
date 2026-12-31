@@ -29,17 +29,8 @@ export const FEATURE_SECTION_IDS = [
 
 export type FeatureSectionId = (typeof FEATURE_SECTION_IDS)[number];
 
-/** The home page's eight cards, each opening its section of /features. */
-export const HOME_CARD_IDS = [
-  "orders",
-  "shipping",
-  "payments",
-  "fraud",
-  "marketing",
-  "store",
-  "reports",
-  "loyalty",
-] as const;
+/** The home page's eight cards, in the order a store is built and sells, each opening its section of /features. */
+export const HOME_CARD_IDS = ["build", "sell", "offers", "recover", "confirm", "manage", "grow", "analyze"] as const;
 
 export type HomeCardId = (typeof HOME_CARD_IDS)[number];
 
@@ -105,8 +96,10 @@ export interface FeaturesCopy {
   home: {
     kicker: string;
     heading: string;
-    intro: string;
     cards: Record<HomeCardId, FeatureItem>;
     cta: string;
+    /** What a plan includes differs: the pricing page has it. */
+    note: string;
+    pricingLink: string;
   };
 }

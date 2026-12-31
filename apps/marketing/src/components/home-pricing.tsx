@@ -3,13 +3,15 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
+import { asset } from "@/lib/asset";
 import { getPublicOffer } from "@/lib/plans";
 import { HomePlans } from "./home-lazy";
 import type { Icon3DName } from "./icon-3d";
+import { Keyed } from "./keyed";
 import { SectionLabel } from "./section-label";
 
-/** A clear subscription, build before you pay, your data, the payment — in that order. */
-const POINT_ICON: Icon3DName[] = ["receipt", "tools", "lock", "bank"];
+/** The data kept private, taken along, the account, the team — in that order. */
+const POINT_ICON: Icon3DName[] = ["lock", "memo", "shield", "team"];
 
 /**
  * What it costs, on the home page itself: the plans on offer with their
@@ -17,22 +19,22 @@ const POINT_ICON: Icon3DName[] = ["receipt", "tools", "lock", "bank"];
  * them and read again in the browser on every visit (home-plans.tsx, its
  * own chunk) — so every figure is the platform's own — and a line under
  * them: how payment works, the refund policy and the way to the whole
- * pricing page. Under that, what should reassure a merchant about
- * paying: what is paid for, that the store is built before it is paid for,
- * whose data it is, and how payment works; the last point ends with the
- * refund policy link.
+ * pricing page. Under that, what should reassure a merchant about putting a
+ * business here: whose data it is, that it can be taken along, how the
+ * account is protected, and what each person of the team may open.
  */
 export async function HomePricing({ copy, trust, locale }: { copy: Dictionary["pricing"]; trust: Dictionary["trust"]; locale: Locale }) {
   const offer = await getPublicOffer();
-  const last = trust.points.length - 1;
 
   return (
     <section className="zm-sec zm-sec--tight zm-pricing" id="pricing" aria-labelledby="zm-pricing" data-section="pricing">
       <div className="zm-in">
         <header className="zm-sh rv">
-          <SectionLabel n="07" text={copy.kicker} />
+          <SectionLabel n="08" text={copy.kicker} />
           <h2 id="zm-pricing">{copy.heading}</h2>
-          <p>{copy.intro}</p>
+          <p>
+            <Keyed text={copy.intro} />
+          </p>
         </header>
 
         <div className="zm-pwrap zp rv">
@@ -48,16 +50,10 @@ export async function HomePricing({ copy, trust, locale }: { copy: Dictionary["p
         <div className="zm-trust">
           {trust.points.map((point, i) => (
             <article key={point.title} className="zm-tp rv" style={{ "--d": i } as CSSProperties}>
-              <img className="zm-i3" src={`/icons/3d/${POINT_ICON[i]}.webp`} width={48} height={48} alt="" loading="lazy" decoding="async" />
+              <img className="zm-i3" src={asset(`/icons/3d/${POINT_ICON[i]}.webp`)} width={48} height={48} alt="" loading="lazy" decoding="async" />
               <h3>{point.title}</h3>
               <p>
-                {point.body}
-                {i === last ? (
-                  <>
-                    {" "}
-                    <Link href={`/${locale}/refund-policy`}>{trust.refundLink}</Link>.
-                  </>
-                ) : null}
+                <Keyed text={point.body} />
               </p>
             </article>
           ))}

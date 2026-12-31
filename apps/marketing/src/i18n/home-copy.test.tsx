@@ -63,26 +63,42 @@ describe("the home page's words", () => {
     ["en", en],
   ])("name Zimos in its title and description, and call it no cash-on-delivery platform there or in the hero (%s)", (_, dict) => {
     for (const text of [dict.meta.title, dict.meta.description]) expect(text).toMatch(/^Zimos /);
-    const hero = [dict.meta.title, dict.meta.description, dict.hero.badge, ...dict.hero.lines, dict.hero.accent, dict.hero.body];
+    const hero = [dict.meta.title, dict.meta.description, ...dict.hero.lines, dict.hero.accent, dict.hero.body];
     expect(hero.filter((text) => /عند الاستلام|cash.on.delivery/i.test(text))).toEqual([]);
   });
 
   // The 7-day free trial is gone (the owner, 2026-11-14): the home page says
   // what the dashboard does — build the store, subscribe when it is ready to
   // publish. What a plan itself offers is written from the API on /pricing.
-  // Since 2026-11-16 the hero's first button says "Start free" ("ابدأ
-  // مجانا"), with no length, card or price beside it: those two words, on
-  // that button only.
+  // The hero's first button names what is free, building the store ("أنشئ
+  // متجرك مجانا"), and nothing on the page gives a length or calls it a trial.
   it.each([
-    ["ar", ar, "ابدأ مجانا"],
-    ["en", en, "Start free"],
-  ])("promise no free trial on the home page (%s)", (_, dict, startFree) => {
-    expect(dict.hero.primaryCta).toBe(startFree);
+    ["ar", ar, "أنشئ متجرك مجانا"],
+    ["en", en, "Create your store"],
+  ])("promise no free trial on the home page (%s)", (_, dict, create) => {
+    expect(dict.hero.primaryCta).toBe(create);
     const { primaryCta, ...hero } = dict.hero;
-    const home = [dict.nav, hero, dict.templates, dict.journey, dict.growth, dict.dashboard, dict.start, dict.trust, dict.faq, dict.finalCta];
+    const home = [dict.nav, hero, dict.templates, dict.lab, dict.journey, dict.dashboard, dict.connect, dict.start, dict.trust, dict.faq, dict.finalCta];
     const trial = /تجرب\S* مجاني|free trial|\b7 أيام|7[- ]days?\b|start (for )?free|try (it )?free|ابدأ مجان|جرب\S* مجان/i;
     expect(strings(home).filter((text) => trial.test(text))).toEqual([]);
-    expect(trial.test(primaryCta.replace(startFree, ""))).toBe(false);
+    expect(trial.test(primaryCta)).toBe(false);
+  });
+
+  // The owner, 2026-12-29: what the home page says stands without WhatsApp. The plans' lists keep its name for /pricing.
+  it.each([
+    ["ar", ar],
+    ["en", en],
+  ])("leave WhatsApp out (%s)", (_, dict) => {
+    const { pricing, ...home } = dict;
+    expect(hits(strings(home), [/واتس|whats ?app/i])).toEqual([]);
+    expect(pricing.features.whatsapp_confirmation).toBeTruthy();
+  });
+
+  it.each([
+    ["ar", ar],
+    ["en", en],
+  ])("mark a line's own words in pairs, so none is left with its stars showing (%s)", (_, dict) => {
+    expect(strings(dict).filter((text) => text.split("**").length % 2 === 0)).toEqual([]);
   });
 
   it("describe the platform as a complete store in 5 minutes", () => {

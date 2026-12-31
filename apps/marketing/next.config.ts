@@ -1,5 +1,8 @@
+import { join } from "node:path";
 import type { NextConfig } from "next";
-import { publicAssetHeaders } from "./src/lib/asset-cache";
+import { PAGE_HEADERS, assetVersions, publicAssetHeaders } from "./src/lib/asset-cache";
+
+const versions = assetVersions(join(__dirname, "public"));
 
 const nextConfig: NextConfig = {
   // The site imports `@store-builder/ui` subpaths only — the footer's and
@@ -8,10 +11,14 @@ const nextConfig: NextConfig = {
   // package ships TypeScript source, so Next compiles it, as apps/storefront does.
   transpilePackages: ["@store-builder/ui"],
 
-  // A week of cache for the files of public/ (src/lib/asset-cache.ts); pages and
-  // /_next/static keep Next's own Cache-Control.
+  // What the pages ask for the files of public/ with (src/lib/asset.ts).
+  env: { ASSET_VERSIONS: JSON.stringify(versions) },
+
+  // A year of cache for those files, a week without their version, and a page
+  // shown at once to whoever comes back (src/lib/asset-cache.ts);
+  // /_next/static keeps Next's own Cache-Control.
   async headers() {
-    return publicAssetHeaders();
+    return [...PAGE_HEADERS, ...publicAssetHeaders(versions)];
   },
 };
 

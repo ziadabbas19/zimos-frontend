@@ -194,9 +194,9 @@ describe("the home page on a phone and a tablet (home.css)", () => {
     expect(at(phone, ".zm-sgrid > li")).toMatch(/flex:\s*0 0 84%/);
   });
 
-  it("puts the features in two columns and the steps, growth tools and reassurances in compact rows", () => {
+  it("puts the features in two columns and the steps and reassurances in compact rows", () => {
     expect(at(phone, ".zm-fgrid")).toMatch(/grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/);
-    for (const selector of [".zm-step", ".zm-gc", ".zm-tp"]) expect(at(phone, selector)).toMatch(/grid-template-columns:\s*auto minmax\(0, 1fr\)/);
+    for (const selector of [".zm-step", ".zm-tp"]) expect(at(phone, selector)).toMatch(/grid-template-columns:\s*auto minmax\(0, 1fr\)/);
     expect(at(phone, ".zm-sec")).toMatch(/padding-block:\s*3\.25rem/);
   });
 

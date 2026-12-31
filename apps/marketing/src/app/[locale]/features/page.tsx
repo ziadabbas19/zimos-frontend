@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import "../../landing.css";
 import "./features.css";
 import { FEATURE_SECTION_IDS, getFeatures } from "@/content/features";
 import { isLocale } from "@/i18n/config";

@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionary";
 import { REGISTER_URL } from "@/lib/urls";
-import { GALLERY, OWN_LOOKS, galleryShot } from "@/lib/store-shots";
+import { GALLERY, LIVE_STORES, galleryShot } from "@/lib/store-shots";
 import { Arrow, X } from "./duo-icons";
 
 type Device = "desk" | "phone";
@@ -69,7 +69,7 @@ export function StoreViewer({
     step(document.documentElement.dir === "rtl" ? -by : by);
   };
 
-  const label = (look: string) => (OWN_LOOKS.includes(look) ? copy.ownBadge : copy.templateLabel.replace("{n}", look));
+  const live = store ? LIVE_STORES[store.look] : undefined;
 
   return (
     <dialog
@@ -90,9 +90,7 @@ export function StoreViewer({
           <div className="zm-mtop">
             <h3 id={titleId}>
               {copy.names[store.look]}
-              <small>
-                {copy.kinds[store.kind]} · {label(store.look)}
-              </small>
+              <small>{live ? copy.liveBadge : copy.kinds[store.kind]}</small>
             </h3>
             <div className="zm-seg" role="group" aria-label={copy.viewerLabel}>
               <button type="button" aria-pressed={device === "desk"} onClick={() => setDevice("desk")}>
@@ -128,8 +126,13 @@ export function StoreViewer({
               </button>
               <span>{copy.scrollHint}</span>
             </div>
+            {live ? (
+              <a href={`https://${live.host}`} className="zm-btn zm-btn--line zm-btn--sm" target="_blank" rel="noopener">
+                {copy.visit}
+              </a>
+            ) : null}
             <a href={REGISTER_URL} className="zm-btn zm-btn--blue zm-btn--sm">
-              {copy.useTemplate}
+              {live ? copy.cta : copy.useTemplate}
               <Arrow size={15} className="zm-arr" />
             </a>
           </div>
