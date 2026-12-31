@@ -1,6 +1,6 @@
 import { textIn } from "@/i18n/LocaleContext";
 import type { PageElement, PageElementType } from "@store-builder/api-client";
-import { apiClient } from "@/lib/apiClient";
+import { listAllProducts } from "@/lib/allProducts";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { Field } from "@/components/Field";
@@ -178,8 +178,7 @@ export function PageProductField({ value, onChange }: { value: string; onChange:
   // A role without catalogue access still edits the page; it just sees no list.
   const products = useAsync(
     () =>
-      apiClient
-        .listProducts(workspaceId, { status: "active", limit: 100 })
+      listAllProducts(workspaceId, { status: "active" })
         .then((r) => r.products)
         .catch(() => []),
     [workspaceId]
@@ -192,7 +191,7 @@ export function PageProductField({ value, onChange }: { value: string; onChange:
         {({ id }) => (
           <Select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
             <option value="">{t.newest}</option>
-            {/* Keeps a chosen product visible even when it is not in the first page of the list. */}
+            {/* Keeps a chosen product visible even when it is no longer on sale. */}
             {value && !list.some((p) => p.id === value) && <option value={value}>{value}</option>}
             {list.map((p) => (
               <option key={p.id} value={p.id}>

@@ -108,6 +108,26 @@ describe("the orders report", () => {
     expect(last.path).not.toContain("governorate");
   });
 
+  it("shows the orders of the filter chosen last, whichever answer comes in last", async () => {
+    const answers: Array<{ path: string; answer: (v: unknown) => void }> = [];
+    fakeBackend({
+      [`GET ${BASE}/orders-overview`]: { report: ordersReport() },
+      [`GET ${BASE}/orders-overview/orders`]: ({ path }: { path: string }) => new Promise((answer) => answers.push({ path, answer })),
+    });
+    renderWithProviders(<OrdersReportPage />, { route: "/analytics/orders" });
+    fireEvent.click(await screen.findByRole("button", { name: /^Giza/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Cairo/ }));
+    await waitFor(() => expect(answers).toHaveLength(3));
+    const only = (number: string) => ({ ...ORDERS, orders: [{ ...ORDERS.orders[0], id: `o${number}`, orderNumber: number }] });
+    answers[2].answer(only("3003"));
+    expect(await screen.findByRole("link", { name: "#3003" })).toBeInTheDocument();
+    answers[1].answer(only("2002"));
+    answers[0].answer(only("1001"));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.getByRole("link", { name: "#3003" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "#2002" })).not.toBeInTheDocument();
+  });
+
   it("says when there were no orders, and offers the way to the Orders page", async () => {
     fakeBackend({
       [`GET ${BASE}/orders-overview`]: {

@@ -104,7 +104,6 @@ export function CommandPaletteWindow({ open, onClose }: { open: boolean; onClose
   const leave = useGuardedLeave();
   const { currentWorkspace } = useWorkspace();
   const workspaceId = currentWorkspace?.id;
-  const role = currentWorkspace?.role;
   const permissions = currentWorkspace?.permissions;
 
   const [query, setQuery] = useState("");
@@ -155,7 +154,7 @@ export function CommandPaletteWindow({ open, onClose }: { open: boolean; onClose
     };
   }, [open, workspaceId, term]);
 
-  const shown = useMemo(() => SEARCH_INDEX.filter((entry) => isEntryShown(entry, role, permissions)), [role, permissions]);
+  const shown = useMemo(() => SEARCH_INDEX.filter((entry) => isEntryShown(entry, permissions)), [permissions]);
   // Read when the window opens: what was opened since the last time is in it.
   const recent = useMemo(() => (open && workspaceId ? readRecent(workspaceId) : null), [open, workspaceId]);
 
@@ -164,7 +163,7 @@ export function CommandPaletteWindow({ open, onClose }: { open: boolean; onClose
     const placeRow = (entry: SearchEntry, group: string): Row => {
       const held = locked(entry);
       // Held back by the plan: to the plans, for a role that sees them; otherwise the page says it itself.
-      const plans = held && plansPage !== undefined && isEntryShown(plansPage, role, permissions);
+      const plans = held && plansPage !== undefined && isEntryShown(plansPage, permissions);
       return {
         id: entry.id,
         group,
@@ -187,7 +186,7 @@ export function CommandPaletteWindow({ open, onClose }: { open: boolean; onClose
       const places: Row[] = (recent?.places ?? [])
         .filter((id) => id !== here?.id)
         .map((id) => findEntry(id))
-        .filter((entry): entry is SearchEntry => entry !== undefined && isEntryShown(entry, role, permissions))
+        .filter((entry): entry is SearchEntry => entry !== undefined && isEntryShown(entry, permissions))
         .slice(0, 5)
         .map((entry) => placeRow(entry, ui.recentPages));
       const actions = shown.filter((entry) => entry.kind === "action").map((entry) => placeRow(entry, ui.actions));
@@ -255,7 +254,7 @@ export function CommandPaletteWindow({ open, onClose }: { open: boolean; onClose
     ];
 
     return [...places, ...records.map((row) => ({ ...row, record: true }))];
-  }, [term, results, t, ui, locale, language, shown, recent, here, locked, role, permissions]);
+  }, [term, results, t, ui, locale, language, shown, recent, here, locked, permissions]);
 
   useEffect(() => {
     setActive(0);

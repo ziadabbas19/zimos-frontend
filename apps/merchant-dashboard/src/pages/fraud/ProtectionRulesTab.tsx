@@ -24,9 +24,9 @@ import { apiClient } from "@/lib/apiClient";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { pluralOf } from "@/lib/plural";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { hasPermission } from "@/lib/permissions";
 import { CountriesField, RuleChip, RuleRow, SwitchRow } from "./rules/RuleFields";
 import {
-  EDITOR_ROLES,
   GROUPS,
   NUMBER_BOUNDS,
   deadRuleReason,
@@ -91,7 +91,7 @@ export function ProtectionRulesTab() {
     };
   }, [workspaceId]);
 
-  const editable = EDITOR_ROLES.has(currentWorkspace?.role ?? "") && !forbidden;
+  const editable = hasPermission(currentWorkspace?.permissions, "website.edit") && hasPermission(currentWorkspace?.permissions, "workspace.manage") && !forbidden;
   const disabled = !editable || saving;
 
   const rangeProblems = PROTECTION_NUMBER_RULES.filter((key) => rangeProblem(key, draft));
@@ -139,7 +139,7 @@ export function ProtectionRulesTab() {
       void refresh({ silent: true });
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
-        // Whatever the role key suggested, the server says no — stop offering
+        // Whatever the permissions said, the server says no — stop offering
         // edits and put the stored rules back.
         setForbidden(true);
         setDraft(saved);

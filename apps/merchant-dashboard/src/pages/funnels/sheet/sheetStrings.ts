@@ -114,6 +114,7 @@ export const SHEET_STRINGS = {
     pageTitle: "Version {key}'s page",
     savePage: "Save {key}'s page",
     savedPage: "{key}'s page saved. It is live for visitors in {key} at once.",
+    newerThere: "This test was changed somewhere else. Save again to put this page over the newer one.",
     stepGone: "This step is no longer in the funnel, so its versions cannot be edited.",
 
     // geo
@@ -247,6 +248,7 @@ export const SHEET_STRINGS = {
     pageTitle: "صفحة النسخة {key}",
     savePage: "حفظ صفحة {key}",
     savedPage: "تم حفظ صفحة {key}. تظهر فورًا للزوار الموجودين في {key}.",
+    newerThere: "تغيّر هذا الاختبار في مكان آخر. احفظ مرة أخرى لوضع هذه الصفحة مكان النسخة الأحدث.",
     stepGone: "هذه الخطوة لم تعد في مسار البيع، فلا يمكن تعديل نسخها.",
 
     geoIntro: "وجّه زوار دول معيّنة إلى مسار بيع آخر، للغة أو عملة أو شحن مختلف. والباقون يرون هذا المسار.",

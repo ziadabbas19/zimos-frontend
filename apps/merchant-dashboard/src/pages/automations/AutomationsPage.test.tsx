@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import type { AutomationFlowRule, AutomationFlowRun, AutomationFlowTemplate, AutomationStepType } from "@store-builder/api-client";
 import { api, fake } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
@@ -175,5 +175,42 @@ describe("AutomationsPage", () => {
       },
     });
     expect(await screen.findByText("Automation created.")).toBeInTheDocument();
+  });
+
+  it("keeps the smallest total in the unit orders are counted in, and refuses one that is not a number", async () => {
+    api.getWhatsappIntegration.mockResolvedValue(fake({ connected: true, status: "connected" }));
+    const big = fake<AutomationFlowRule>({ ...rule, name: "Big orders", conditions: { minTotalAmount: 50000 } });
+    serve({ ...lists([big], [], []), "GET /workspaces/ws_1/whatsapp/templates": { templates: [], syncedAt: null }, "PATCH /workspaces/ws_1/automations/rule_1": { rule: big } });
+    const { user } = renderWithProviders(<AutomationsPage />, { route: "/automations" });
+    await user.click((await screen.findAllByRole("button", { name: /^Edit/ }))[0]);
+    const box = await screen.findByLabelText("Order total at least");
+    expect(box).toHaveValue("500");
+
+    await user.clear(box);
+    await user.type(box, "abc");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText("Enter an amount, or leave it empty for any total.")).toBeInTheDocument();
+
+    await user.clear(box);
+    await user.type(box, "٩٩.٥");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      const sent = api.request.mock.calls.filter(([, init]) => (init as { method?: string } | undefined)?.method === "PATCH");
+      expect(sent).toHaveLength(1);
+      expect(sent[0][1]).toMatchObject({ body: { conditions: { minTotalAmount: 9950 } } });
+    });
+  });
+
+  it("asks for an empty template variable instead of moving the next one into its place", async () => {
+    api.getWhatsappIntegration.mockResolvedValue(fake({ connected: true, status: "connected" }));
+    const two = fake<AutomationFlowRule>({ ...rule, actions: [{ type: "whatsapp_template", template: "order_shipped", language: "ar", params: ["{{customer_name}}", "{{order_number}}"] }] });
+    serve({ ...lists([two], [], []), "GET /workspaces/ws_1/whatsapp/templates": { templates: [], syncedAt: null }, "PATCH /workspaces/ws_1/automations/rule_1": { rule: two } });
+    const { user } = renderWithProviders(<AutomationsPage />, { route: "/automations" });
+    await user.click((await screen.findAllByRole("button", { name: /^Edit/ }))[0]);
+    await user.clear(await screen.findByRole("textbox", { name: "Variable 1" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(await screen.findByText(/Fill in every variable/)).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Variable 1" })).toBeInvalid();
+    expect(api.request.mock.calls.some(([, init]) => (init as { method?: string } | undefined)?.method === "PATCH")).toBe(false);
   });
 });

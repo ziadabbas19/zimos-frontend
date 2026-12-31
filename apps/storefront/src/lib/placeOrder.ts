@@ -8,9 +8,7 @@ import {
   type CustomizationInput,
   type Order,
 } from "@store-builder/api-client";
-import { botGuardFields } from "./botGuard";
-import { adMatchFields } from "./adMatch";
-import { withCheckoutOtp } from "./checkoutOtp";
+import { OrderAnswerLostError, sendOrder, type OrderAttemptRef } from "./orderAttempt";
 import { saveOrderSnapshot, snapshotFromOrder } from "./commerce";
 import { purchaseLimitMessage } from "./buyInfo";
 import { couponRefusalOfError, type CouponMessageContext } from "./couponRefusals";
@@ -29,8 +27,7 @@ export interface OrderLine {
 }
 
 /**
- * Places a COD order through the real storefront checkout (which attaches a
- * fresh Idempotency-Key per request).
+ * Places a COD order through the real storefront checkout.
  *
  *  - `cartToken`  → order from the shopper's cart (the /checkout page).
  *  - no token     → Buy Now: `payload.item` is the single line.
@@ -39,28 +36,36 @@ export interface OrderLine {
  * server adds it to the same order from the merchant's offer.
  */
 export async function placeCodOrder({
+  attempt,
   client,
   workspaceId,
   payload,
   cartToken,
+  cart,
   visitorId,
   shopperToken,
 }: {
+  /** The form's, so pressing again after a lost answer is the same order (lib/orderAttempt). */
+  attempt: OrderAttemptRef;
   client: ApiClient;
   workspaceId: string;
   payload: CheckoutPayload;
   cartToken?: string;
+  /** With `cartToken`: the cart's lines, which tell a changed cart from the same one. */
+  cart?: unknown;
   /** The shopper's visitor id — it owns any photo answering a custom field. */
   visitorId?: string;
   /** The signed-in shopper's token, when the order uses their points, credit, level or invite; nothing is sent without one. */
   shopperToken?: string | null;
 }): Promise<Order> {
-  // The bot guard's token and honeypot ride along with every order (lib/botGuard).
-  const guarded = { ...payload, ...(await botGuardFields(client, workspaceId)), ...adMatchFields(workspaceId) };
-  // A store that verifies phones answers OTP_REQUIRED first; the code is asked for and the order sent again.
-  return withCheckoutOtp(workspaceId, payload.contact.phone, (otp) =>
-    client.checkout(workspaceId, { ...guarded, ...otp }, cartToken, { visitorId, shopperToken })
-  );
+  return sendOrder({
+    attempt,
+    client,
+    workspaceId,
+    payload,
+    cart: [cartToken, cart],
+    send: (body, idempotencyKey) => client.checkout(workspaceId, body, cartToken, { visitorId, shopperToken, idempotencyKey }),
+  });
 }
 
 /**
@@ -186,6 +191,8 @@ export function cartErrorMessage(err: unknown, copy: OrderErrorCopy, fallback: s
 const ORDER_REFUSALS: Record<string, keyof OrderErrorCopy> = {
   PAYMENT_METHOD_UNAVAILABLE: "methodUnavailable",
   CART_NOT_FOUND: "cartGone",
+  // A product, an offer or an option the merchant took down: the cart shows which line.
+  CART_ITEM_UNAVAILABLE: "cartItemGone",
   FUNNEL_PAUSED: "offerPageClosed",
   FUNNEL_NOT_AVAILABLE: "offerPageClosed",
   FUNNEL_ITEM_NOT_OFFERED: "offerItemGone",
@@ -200,6 +207,8 @@ const ORDER_REFUSALS: Record<string, keyof OrderErrorCopy> = {
 function orderRefusal(err: unknown, copy: OrderErrorCopy): string | null {
   const key = err instanceof ApiError && err.code ? ORDER_REFUSALS[err.code] : undefined;
   if (key) return copy[key] as string;
+  // The same outside a cart: "ProductVariant not found", which is no message for a shopper.
+  if (isApiErrorCode(err, "NOT_FOUND") && /^(ProductVariant|Offer|Combo)\b/.test((err as ApiError).message)) return copy.cartItemGone;
   // The option was switched off while the shopper was filling the form in: the picker shows the ones left.
   if (apiFieldProblems(err).some((problem) => problem.field === "shippingOption")) return copy.shippingOptionGone;
   return null;
@@ -216,6 +225,7 @@ export function orderErrorMessage(
   /** The shopper's language and money: with them, a checkout refused for its coupon says why (lib/couponRefusals). */
   coupon?: CouponMessageContext
 ): string {
+  if (err instanceof OrderAnswerLostError) return copy.answerLost;
   if (isApiErrorCode(err, "ORDER_REJECTED")) return copy.rejected;
   // A custom-field answer that no longer holds (a photo past its 48 hours, a field the merchant changed).
   if (isApiErrorCode(err, "CUSTOM_FIELDS_INVALID")) return copy.customFields;

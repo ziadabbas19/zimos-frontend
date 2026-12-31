@@ -33,6 +33,7 @@ import {
 import { THEME_SETTINGS_MAX_CHARS } from "../storeShell";
 import { isCodeClashed, isCodeWaiting, leaveWaitingCode, storeWaitingCode, useCodeClashed, useCodeWaiting } from "../waitingCode";
 import { lookDraftOf, ownLookPatch, wholeLookDraft, withLookDraft } from "./lookDraft";
+import { mergeDraft } from "./mergeDraft";
 import { useAutosave, type SaveState } from "./useAutosave";
 
 /**
@@ -143,7 +144,7 @@ export function useEditorDocument(workspaceId: string, websiteId: string, startP
   // last loaded or saved — the dirty checks compare against them rather than
   // tracking every mutation.
   const history = useEditHistory<EditorDoc>({ sections: [], look: readStoreLook(null) });
-  const { set: historySet, reset: historyReset, undo, redo } = history;
+  const { set: historySet, reset: historyReset, rewrite: historyRewrite, undo, redo } = history;
   const { sections, look } = history.value;
   const [baseline, setBaseline] = useState<string>("[]");
   // The rest of the tree (named styles, the page product) is saved with the page too.
@@ -305,8 +306,12 @@ export function useEditorDocument(workspaceId: string, websiteId: string, startP
     setChanged(changedRef.current);
   }, []);
 
+  /** A publish on its way: it may write in the open page, so a save waits for it rather than be refused as an older one. */
+  const publishing = useRef<Promise<unknown> | null>(null);
+
   /** The same PATCH the Save button made: `{ draftData }` for the open page. Resolves to whether it was stored. */
   const savePage = useCallback(async (): Promise<boolean> => {
+    if (publishing.current) await publishing.current;
     const now = live.current;
     const target = now.page;
     if (!target) return true;
@@ -631,6 +636,25 @@ export function useEditorDocument(workspaceId: string, websiteId: string, startP
   );
 
   /**
+   * What a publish wrote in the open page (a countdown's hours became a date): put under what is on the canvas,
+   * typed since or not, and in every undo step, or the next save would take the date out and start it over.
+   */
+  const takePublished = useCallback(
+    (fresh: Pick<WebsitePage, "draftData" | "draftVersion">) => {
+      const theirs = normalizeTree(fresh.draftData).sections;
+      const before = new Map((JSON.parse(baselineRef.current || "[]") as PageSection[]).map((s) => [s.id, s]));
+      const written = new Map(theirs.filter((s) => before.has(s.id) && JSON.stringify(before.get(s.id)) !== JSON.stringify(s)).map((s) => [s.id, s]));
+      const withWritten = (list: PageSection[]) =>
+        list.some((s) => written.has(s.id)) ? list.map((s) => (written.has(s.id) ? mergeDraft(before.get(s.id)!, s, written.get(s.id)!).value : s)) : list;
+      const now = withWritten(live.current.sections);
+      live.current = { ...live.current, sections: now, sectionsJson: JSON.stringify(now) };
+      rebasePage(JSON.stringify(theirs), metaBaselineRef.current, fresh.draftVersion);
+      historyRewrite((doc) => ({ ...doc, sections: withWritten(doc.sections) }));
+    },
+    [historyRewrite, rebasePage]
+  );
+
+  /**
    * Publishes the whole site. The server snapshots `draftData` as it is
    * stored, so whatever is still waiting to save goes out first — publishing
    * with unsaved edits would ship the previous content.
@@ -638,8 +662,13 @@ export function useEditorDocument(workspaceId: string, websiteId: string, startP
   const publish = useCallback(async (): Promise<PublishResult> => {
     const stored = await flush();
     if (!stored) return { ok: false, reason: changedRef.current.page || changedRef.current.look || isCodeClashed() ? "changed" : "save" };
+    let done: () => void = () => undefined;
+    publishing.current = new Promise<void>((resolve) => (done = resolve));
     try {
-      const { website: published, revision } = await apiClient.publishWebsite(workspaceId, websiteId);
+      const { website: published, revision, pages: written = [] } = await apiClient.publishWebsite(workspaceId, websiteId);
+      const drafts = new Map(written.map(({ id, draftData, draftVersion }) => [id, { draftData, draftVersion }]));
+      const open = drafts.get(live.current.page?.id ?? "");
+      if (open && open.draftVersion !== pageVersionRef.current) takePublished(open);
       // The server copies every draft into its live mirror; do the same here so
       // "what changed since the last publish" is right without a reload.
       patchSite((detail) => ({
@@ -647,7 +676,10 @@ export function useEditorDocument(workspaceId: string, websiteId: string, startP
         // Not every API sends the look's draft back with the publish: what is known of it stays.
         website: { ...detail.website, ...published },
         publishedRevision: revision,
-        pages: detail.pages.map((p) => ({ ...p, publishedData: p.draftData, isLive: true })),
+        pages: detail.pages.map((p) => {
+          const now = { ...p, ...drafts.get(p.id) };
+          return { ...now, publishedData: now.draftData, isLive: true };
+        }),
       }));
       return { ok: true, revision };
     } catch (err) {
@@ -655,8 +687,11 @@ export function useEditorDocument(workspaceId: string, websiteId: string, startP
       // by page rather than by form field, so getFieldErrors can't flatten it.
       const problems = publishProblemsOf(err);
       return { ok: false, reason: "refused", problems, error: problems.length > 0 ? null : getErrorMessage(err) };
+    } finally {
+      publishing.current = null;
+      done();
     }
-  }, [workspaceId, websiteId, flush, patchSite]);
+  }, [workspaceId, websiteId, flush, patchSite, takePublished]);
 
   const refreshSite = site.refresh;
   /** After a rollback: what is live changed on the server, the drafts did not. */

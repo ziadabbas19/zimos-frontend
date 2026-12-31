@@ -9,6 +9,7 @@ import { useSlugCheck } from "@/lib/useSlugCheck";
 import { HelpMark } from "@/components/HelpMark";
 import { suggestSlug, storeHost, storeUrl } from "@/lib/storeAddress";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { StoresUnavailable } from "@/routes/RequireWorkspace";
 import { apiClient } from "@/lib/apiClient";
 import { MULTI_ACCOUNT_ENABLED } from "@/lib/features";
 import { StoreAddressField } from "@/components/StoreAddressField";
@@ -91,7 +92,7 @@ export function WorkspacePickerPage() {
   const t = useT(STRINGS);
   const { locale } = useLocale();
   const { user } = useAuth();
-  const { workspaces, loading, selectWorkspace, createWorkspace } = useWorkspace();
+  const { workspaces, loading, error: listError, selectWorkspace, createWorkspace } = useWorkspace();
   const navigate = useNavigate();
   const errorMessage = useErrorMessage();
   const addressId = useId();
@@ -205,6 +206,9 @@ export function WorkspacePickerPage() {
   if (created) {
     return <StoreCreated {...created} onOpenDashboard={() => goToDashboard(created.workspace.id)} />;
   }
+
+  // Not read is not "none yet": the first-store form is only for an account without stores.
+  if (listError && !hasStores && !loading) return <StoresUnavailable />;
 
   return (
     <AuthShell size={formOpen ? "lg" : "md"}>

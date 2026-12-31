@@ -35,6 +35,7 @@ import {
 import { P, isCreator } from "@/lib/permissions";
 import { codeToEdit, consoleReviewHint, neverApproved } from "@/lib/referrals";
 import { REFERRAL_STRINGS, counted, isolate, rangeArrow, referralStrings, statusLabel } from "@/lib/referralStrings";
+import { Pager } from "./BlocklistPage";
 import { STATE_TONE } from "./ReferralCodesPage";
 
 /**
@@ -340,7 +341,11 @@ function CodeRedemptions({ codeId }: { codeId: string }) {
   const [status, setStatus] = useState<StatusFilter>("all");
   const [kind, setKind] = useState<"" | "new" | "existing">("");
   const params: AdminRedemptionParams = { q: q || undefined, status: status === "all" ? undefined : status, merchantKind: kind || undefined };
-  const { data, loading, error, refresh } = useAsync(() => adminApi.listCodeRedemptions(codeId, params), [codeId, q, status, kind]);
+  // The page belongs to the filters it was chosen under: any change starts from the first.
+  const filterKey = [q, status, kind].join("|");
+  const [page, setPage] = useState({ key: filterKey, offset: 0 });
+  const offset = page.key === filterKey ? page.offset : 0;
+  const { data, loading, error, refresh } = useAsync(() => adminApi.listCodeRedemptions(codeId, { ...params, offset }), [codeId, q, status, kind, offset]);
 
   return (
     <div>
@@ -359,6 +364,7 @@ function CodeRedemptions({ codeId }: { codeId: string }) {
         ) : (
           <RedemptionTable rows={data.redemptions} show="store" />
         )}
+        {data && <Pager total={data.total} limit={data.limit} offset={offset} onOffset={(next) => setPage({ key: filterKey, offset: next })} />}
       </DataState>
     </div>
   );

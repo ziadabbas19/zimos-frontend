@@ -55,6 +55,19 @@ afterEach(() => {
   cleanup();
 });
 
+describe("a price typed on an Arabic keypad", () => {
+  it("filters by it", () => {
+    show(<CatalogFilters state={readCatalogState({})} filters={FILTERS} facets={FACETS} collections={COLLECTIONS} idPrefix="side" />);
+    const from = screen.getByLabelText("From") as HTMLInputElement;
+    // A number field gives the page an empty value for these in some browsers.
+    expect(from.type).toBe("text");
+    fireEvent.change(from, { target: { value: "١٥٠" } });
+    fireEvent.change(screen.getByLabelText("To"), { target: { value: "٣٠٠٫٥ ج" } });
+    fireEvent.submit(from.closest("form")!);
+    expect(push.mock.calls[0][0]).toBe("/products?min=150&max=300.5");
+  });
+});
+
 describe("the filter column", () => {
   const url = { collection: "men", tag: "summer", "option[Size]": "M", min: "100", max: "450", page: "3" };
 

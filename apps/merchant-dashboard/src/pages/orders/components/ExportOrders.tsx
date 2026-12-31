@@ -186,7 +186,8 @@ export function ExportOrdersDialog({ filters, onClose }: { filters: ExportOrders
     }
   }
 
-  const filtered = Boolean(filters.q || filters.from || filters.to || filters.stage);
+  // Every filter of the list comes along (a product, a tag, a city…), not only the ones named in the type.
+  const filtered = Object.entries(filters).some(([key, value]) => key !== "sort" && key !== "ids" && Boolean(value));
   const picked = filters.ids ? filters.ids.split(",").length : 0;
   const chosen = visible.filter((c) => selected.includes(c.key)).length;
 

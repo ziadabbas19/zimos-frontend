@@ -14,6 +14,7 @@ import {
   type AiStoreBuilderOutput,
   type Product,
 } from "@store-builder/api-client";
+import { listAllProducts } from "@/lib/allProducts";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -341,7 +342,7 @@ export function AdCreativesTool({ onDone }: { onDone: () => void }) {
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const gen = useGeneration("ad_creatives", onDone);
-  const products = useAsync(() => apiClient.listProducts(workspaceId, { limit: 100 }).then((r) => r.products), [workspaceId]);
+  const products = useAsync(() => listAllProducts(workspaceId).then((r) => r.products), [workspaceId]);
   const [productId, setProductId] = useState("");
   const [platform, setPlatform] = useState<"facebook" | "instagram" | "tiktok">("facebook");
   const [angle, setAngle] = useState("");

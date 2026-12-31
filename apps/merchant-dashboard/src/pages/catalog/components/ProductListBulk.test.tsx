@@ -22,6 +22,9 @@ function List({ hasMore = true, onDone = vi.fn() }: { hasMore?: boolean; onDone?
       <button type="button" onClick={() => setScope("active|{}")}>
         Active tab
       </button>
+      <button type="button" onClick={() => setScope("archived|{}")}>
+        Archived tab
+      </button>
       <SelectAllCheckbox selection={selection} products={products} />
       {products.map((product) => (
         <SelectRowCheckbox key={product.id} selection={selection} product={product} />
@@ -34,7 +37,7 @@ function List({ hasMore = true, onDone = vi.fn() }: { hasMore?: boolean; onDone?
         filters={filters}
         filtersKey={scope}
         narrowed={false}
-        archivedTab={false}
+        archivedTab={scope.startsWith("archived")}
       />
     </div>
   );
@@ -76,7 +79,7 @@ describe("ProductBulkBar — select all", () => {
     expect(api.request).not.toHaveBeenCalled();
   });
 
-  it("goes back to ticked rows when a row is unticked or the tab or filters change", async () => {
+  it("goes back to ticked rows when a row is unticked, and to nothing when the tab or filters change", async () => {
     answerCount(120);
     renderWithProviders(<List />);
     fireEvent.click(screen.getByRole("checkbox", { name: "Select all products on this page" }));
@@ -89,6 +92,20 @@ describe("ProductBulkBar — select all", () => {
     expect(screen.getByText("All 120 selected")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Active tab" }));
     expect(screen.queryByText("All 120 selected")).not.toBeInTheDocument();
-    expect(screen.getByText("3 selected")).toBeInTheDocument();
+    expect(screen.queryByText(/selected$/)).not.toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Select Product 1" })).not.toBeChecked();
+  });
+
+  it("deletes for good only what was ticked on the Archived tab, not live products ticked before it", () => {
+    answerCount(3);
+    renderWithProviders(<List hasMore={false} />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Product 1" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Product 2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Archived tab" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Product 3" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete 1 products permanently" }));
+    const bulk = api.request.mock.calls.find(([path]) => String(path).endsWith("/products/bulk-delete"));
+    expect(bulk?.[1]).toMatchObject({ body: { mode: "permanent", productIds: ["p3"] } });
   });
 });

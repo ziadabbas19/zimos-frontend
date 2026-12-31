@@ -5,6 +5,7 @@ import type { StorefrontVariant } from "@store-builder/api-client";
 import { useStore } from "@/lib/StoreContext";
 import { findVariant, optionGroups } from "@/lib/product";
 import { readPick, writePick } from "@/lib/pagePicks";
+import { StoreLink } from "../StoreRoute";
 import { focusRing } from "../ui";
 
 /** A big picture and its thumbnails; a thumbnail shows its picture. */
@@ -231,9 +232,9 @@ export function PopupBlock({
       {title.trim() && <h3 className="text-xl font-bold text-ink">{title}</h3>}
       {text.trim() && <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink-soft">{text}</p>}
       {buttonLabel.trim() && buttonHref && (
-        <a href={buttonHref} onClick={() => setOpen(false)} className={`mt-4 inline-flex min-h-11 items-center rounded-xl bg-primary px-5 text-sm font-semibold text-on-primary ${focusRing}`}>
+        <StoreLink href={buttonHref} onClick={() => setOpen(false)} className={`mt-4 inline-flex min-h-11 items-center rounded-xl bg-primary px-5 text-sm font-semibold text-on-primary ${focusRing}`}>
           {buttonLabel}
-        </a>
+        </StoreLink>
       )}
     </>
   );

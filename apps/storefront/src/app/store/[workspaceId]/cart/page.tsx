@@ -131,6 +131,7 @@ export default function CartPage() {
                           {!combo && product && options && <p className="mt-0.5 text-xs text-ink-soft">{options}</p>}
                           <LineOptions options={line.options} />
                           <LineCustomizations customizations={line.customizations} />
+                          {!combo && line.unavailable && <p className="mt-1 text-xs font-medium text-danger">{t.cart.lineUnavailable}</p>}
                         </div>
                         <button
                           type="button"
@@ -142,7 +143,7 @@ export default function CartPage() {
                         </button>
                       </div>
 
-                      {/* A combo that can no longer be bought counts nothing: only the way to remove it. */}
+                      {/* A line that can no longer be bought counts nothing: only the way to remove it. */}
                       {!line.unavailable && (
                         <>
                           <span className="text-xs text-ink-soft">{t.cart.perUnit(money(line.currentUnitPrice, currency))}</span>

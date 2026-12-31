@@ -188,6 +188,24 @@ describe("paying an invoice", () => {
     await waitFor(() => expect(assign).toHaveBeenCalledWith("https://staging.fawaterk.com/link/x"));
   });
 
+  it("confirms a charge a code brought to nothing, with no transfer to send and no payment page", async () => {
+    const zero = { ...openInvoice, discountAmount: 29900, amountDue: 0 };
+    const { user } = setup({ methods: [instapay], invoices: [zero] });
+    api.openBillingInvoice.mockResolvedValue({ invoice: zero, created: false, written: true });
+    api.startOnlinePayment.mockResolvedValue({ payment: null, reused: false, invoice: { ...zero, status: "paid", amountPaid: 0 } });
+    await user.click(await screen.findByRole("button", { name: "Pay" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(await within(dialog).findByRole("button", { name: "Confirm" }));
+    expect(within(dialog).queryByLabelText("Screenshot of the transfer")).not.toBeInTheDocument();
+    expect(api.startOnlinePayment).toHaveBeenCalledWith("ws_1", "en", undefined);
+
+    expect(await screen.findByText("Done. This invoice is settled.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    // The plans and the invoices are read again.
+    expect(api.getSubscriptionPlans.mock.calls.length).toBeGreaterThan(1);
+    expect(api.listBillingInvoices.mock.calls.length).toBeGreaterThan(1);
+  });
+
   it("shows a transfer under review instead of Pay, and a rejection with its reason", async () => {
     setup({ proofs: [proof()] });
     expect(await screen.findAllByText("Transfer under review")).not.toHaveLength(0);

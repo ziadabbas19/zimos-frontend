@@ -7,6 +7,7 @@ import { useWorkspace } from "@/context/WorkspaceContext";
 import { useCursorList } from "@/lib/useCursorList";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { formatDateTime } from "@/lib/format";
+import { hasPermission } from "@/lib/permissions";
 import { fmt, useT } from "@/i18n/LocaleContext";
 import { IconEmail } from "@/components/icons";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -19,7 +20,7 @@ import { ListSheet, ListToolbar, type ChipItem } from "@/components/list";
 import { LoadMore } from "@/components/LoadMore";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
-import { TABLE_SHEET, canManageCustomers } from "../crm/crmAccess";
+import { TABLE_SHEET } from "../crm/crmAccess";
 import { SUPPRESSION_STRINGS, suppressionReason } from "./suppressionStrings";
 
 export const SUPPRESSED_TAB = "suppressed";
@@ -48,7 +49,7 @@ export function EmailSuppressionsTab() {
   const t = useT(SUPPRESSION_STRINGS);
   const workspaceId = useWorkspaceId();
   const { currentWorkspace } = useWorkspace();
-  const manager = canManageCustomers(currentWorkspace?.role);
+  const manager = hasPermission(currentWorkspace?.permissions, "customers.manage");
   const toast = useToast();
   const errorMessage = useErrorMessage();
 

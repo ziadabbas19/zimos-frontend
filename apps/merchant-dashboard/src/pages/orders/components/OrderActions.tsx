@@ -7,10 +7,11 @@ import { NotifyCustomerToggle } from "./NotifyCustomerToggle";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { getFieldErrors } from "@/lib/errors";
+import { openPdf } from "../list/orderDocuments";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
-import { Modal } from "@/components/Modal";
+import { FormModal } from "@/components/FormModal";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { TextField, Field } from "@/components/Field";
 import { Textarea } from "@/components/Textarea";
@@ -18,6 +19,7 @@ import { Select } from "@/components/Select";
 import { isCarrierBooked } from "@/pages/shipping/carriers";
 import { useManualCancelPrompt } from "@/pages/shipping/useManualCancelPrompt";
 import { formValue, isLockedOrder } from "@/components/OrdersLock";
+import { usePermission } from "@/lib/usePermission";
 
 const SHIPPED_STATES = ["fulfilled", "partially_fulfilled", "returned"];
 
@@ -151,9 +153,11 @@ export function OrderActions({ order, onChanged, children, papers }: Props) {
 
   const isCancelled = Boolean(order.cancelledAt);
   const isShipped = SHIPPED_STATES.includes(order.fulfillmentState);
-  const canCancel = canCancelOrder(order);
+  const canManage = usePermission("orders.manage");
+  const canRefund = usePermission("refunds.manage");
+  const canCancel = canManage && canCancelOrder(order);
   // A locked order's details come hidden: no form that would write "••••" over them.
-  const canEdit = !isCancelled && !isShipped && !isLockedOrder(order);
+  const canEdit = canManage && !isCancelled && !isShipped && !isLockedOrder(order);
   // The backend cancels 'created' and 'failed' courier deliveries at the
   // courier first (cancelCarrierShipmentsForOrder), all-or-nothing.
   const courierToCancel = (order.shipments ?? []).some(
@@ -220,10 +224,7 @@ export function OrderActions({ order, onChanged, children, papers }: Props) {
   async function downloadWaybill() {
     setWaybillBusy(true);
     try {
-      const blob = await apiClient.getWaybillPdf(workspaceId, order.id);
-      const url = URL.createObjectURL(blob);
-      window.open(url, "_blank", "noopener");
-      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      await openPdf(() => apiClient.getWaybillPdf(workspaceId, order.id));
     } catch (err) {
       toast.error(errorMessage(err));
     } finally {
@@ -299,7 +300,7 @@ export function OrderActions({ order, onChanged, children, papers }: Props) {
           onChange={(e) => setReason(e.target.value)}
           placeholder={t.reasonPlaceholder}
         />
-        {refundable > 0 && (
+        {canRefund && refundable > 0 && (
           <div className="mt-3">
             <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
               <input type="checkbox" className="size-4 accent-primary" checked={giveBack} onChange={(e) => setGiveBack(e.target.checked)} />
@@ -316,7 +317,7 @@ export function OrderActions({ order, onChanged, children, papers }: Props) {
 
       {manualCancelPrompt.dialog}
 
-      <Modal
+      <FormModal
         open={editing}
         onClose={() => setEditing(false)}
         title={fmt(t.editTitle, { number: order.orderNumber })}
@@ -330,7 +331,7 @@ export function OrderActions({ order, onChanged, children, papers }: Props) {
             onChanged();
           }}
         />
-      </Modal>
+      </FormModal>
     </div>
   );
 }

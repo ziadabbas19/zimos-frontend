@@ -8,6 +8,7 @@ import {
   type StorefrontVariant,
 } from "@store-builder/api-client";
 import { lineImage } from "./variantImage";
+import { pricedLineExtras } from "./pricedExtras";
 import type { QuoteLine } from "./useShippingQuote";
 
 /**
@@ -144,7 +145,7 @@ export function cartQuoteLines(items: CartLine[]): QuoteLine[] {
     .map((line) =>
       line.comboId
         ? { comboId: line.comboId, comboSelection: line.comboSelection ?? [], quantity: line.quantity }
-        : { variantId: line.variantId, offerId: line.offerId, quantity: line.quantity }
+        : { variantId: line.variantId, offerId: line.offerId, quantity: line.quantity, ...pricedLineExtras(line) }
     );
 }
 

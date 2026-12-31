@@ -86,12 +86,13 @@ export function ProductVideoSection({ productId, media, onChanged }: { productId
   const [busy, setBusy] = useState(false);
   const [link, setLink] = useState("");
   // The linked video whose cover is being chosen.
-  const [covering, setCovering] = useState<number | null>(null);
-  const images = media.filter((m) => !isVideoMedia(m));
+  const [covering, setCovering] = useState<string | null>(null);
   const videos = media.filter(isVideoMedia);
 
-  async function save(next: ProductMedia[], message: string) {
-    await apiClient.updateProduct(workspaceId, productId, { media: [...images, ...next] });
+  /** Pictures and videos are one list on the server: it is read again first, so what was saved meanwhile stays. */
+  async function save(edit: (videos: ProductMedia[]) => ProductMedia[], message: string) {
+    const stored = (await apiClient.getProduct(workspaceId, productId)).media ?? [];
+    await apiClient.updateProduct(workspaceId, productId, { media: [...stored.filter((m) => !isVideoMedia(m)), ...edit(stored.filter(isVideoMedia))] });
     toast.success(message);
     onChanged();
   }
@@ -103,7 +104,7 @@ export function ProductVideoSection({ productId, media, onChanged }: { productId
     setBusy(true);
     try {
       const uploaded = await apiClient.uploadMedia(workspaceId, file);
-      await save([...videos, uploaded as ProductMedia], t.saved);
+      await save((now) => [...now, uploaded as ProductMedia], t.saved);
       void hevcNotice(file);
     } catch (err) {
       toast.error(errorMessage(err));
@@ -112,10 +113,10 @@ export function ProductVideoSection({ productId, media, onChanged }: { productId
     }
   }
 
-  async function change(next: ProductMedia[], message: string) {
+  async function change(edit: (videos: ProductMedia[]) => ProductMedia[], message: string) {
     setBusy(true);
     try {
-      await save(next, message);
+      await save(edit, message);
       return true;
     } catch (err) {
       toast.error(errorMessage(err));
@@ -124,14 +125,14 @@ export function ProductVideoSection({ productId, media, onChanged }: { productId
       setBusy(false);
     }
   }
-  const remove = (index: number) => change(videos.filter((_, i) => i !== index), t.removed);
+  const remove = (url: string) => change((now) => now.filter((v) => v.url !== url), t.removed);
 
   async function addLink() {
     const video = parseVideoSource(link);
     if (!video.ok) return;
     if (videos.some((v) => v.url === video.src)) return toast.error(t.already);
     const entry: ProductMedia = { url: video.src, path: "", mimeType: video.kind === "file" ? "video/mp4" : VIDEO_EMBED_MIME, size: 0 };
-    if (await change([...videos, entry], t.saved)) setLink("");
+    if (await change((now) => [...now, entry], t.saved)) setLink("");
   }
 
   return (
@@ -148,14 +149,14 @@ export function ProductVideoSection({ productId, media, onChanged }: { productId
           <p className="text-sm text-ink-soft">{t.empty}</p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2">
-            {videos.map((v, i) => (
+            {videos.map((v) => (
               <li key={v.url} className="space-y-2">
                 {v.mimeType === VIDEO_EMBED_MIME ? (
-                  <LinkedVideo media={v} disabled={busy} onCover={() => setCovering(i)} />
+                  <LinkedVideo media={v} disabled={busy} onCover={() => setCovering(v.url)} />
                 ) : (
                   <video src={v.url} controls preload="metadata" className="aspect-video w-full rounded-[0.5rem] border border-line bg-black" />
                 )}
-                <IconButton icon={IconDelete} label={t.remove} className="hover:bg-danger-soft hover:text-danger" disabled={busy} onClick={() => void remove(i)} />
+                <IconButton icon={IconDelete} label={t.remove} className="hover:bg-danger-soft hover:text-danger" disabled={busy} onClick={() => void remove(v.url)} />
               </li>
             ))}
           </ul>
@@ -192,9 +193,9 @@ export function ProductVideoSection({ productId, media, onChanged }: { productId
           accept="image"
           title={t.cover}
           onPick={(file) => {
-            const at = covering;
+            const url = covering;
             setCovering(null);
-            if (at !== null) void change(videos.map((v, i) => (i === at ? { ...v, posterUrl: file.url } : v)), t.coverSaved);
+            if (url !== null) void change((now) => now.map((v) => (v.url === url ? { ...v, posterUrl: file.url } : v)), t.coverSaved);
           }}
         />
       </CardContent>

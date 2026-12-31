@@ -7,14 +7,6 @@ import {
 } from "@store-builder/api-client";
 import type { ContextMenuItem } from "@/components/ContextMenu";
 
-/**
- * System role keys carrying orders.manage, which every action here needs
- * (the list itself only needs orders.view). The dashboard sees only the role
- * key, so a custom role with the permission doesn't get the buttons; one
- * without it that slips through gets the 403 toast.
- */
-export const MANAGE_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager", "order_operator"]);
-
 export function isTab(value: unknown): value is LostOrderTab {
   return typeof value === "string" && (LOST_ORDER_TABS as readonly string[]).includes(value);
 }
@@ -26,14 +18,6 @@ export const reachable = (phone: string | null | undefined): boolean =>
   Boolean(phone && (/\d{6,}/.test(phone) || isMasked(phone)));
 /** A whole number: one that can be dialled, messaged or copied as it is. */
 export const dialable = (phone: string | null | undefined): boolean => reachable(phone) && !isMasked(phone);
-
-/** Digits with the country code, for a wa.me link. Egyptian local numbers get 20. */
-export function whatsappNumber(phone: string): string {
-  const digits = phone.replace(/\D/g, "");
-  if (digits.startsWith("00")) return digits.slice(2);
-  if (digits.startsWith("0")) return `20${digits.slice(1)}`;
-  return digits;
-}
 
 export const RECOVERY_TONE: Record<LostOrderRecoveryStatus, "neutral" | "info" | "success" | "warning"> = {
   not_contacted: "warning",
@@ -61,8 +45,8 @@ export interface LostOrderRowActions {
   peek: (session: LostOrder) => void;
   /** Send the store's recovery template from its WhatsApp number (asks the first time in the session). */
   sendWhatsapp: (session: LostOrder) => void;
-  /** The wa.me link with the recovery message, for a store without a connected number. */
-  whatsappHref: (session: LostOrder) => string;
+  /** The wa.me link with the recovery message, for a store without a connected number; null when the number's country cannot be told. */
+  whatsappHref: (session: LostOrder) => string | null;
   /** After that link was followed: a manager's untouched row becomes "contacted". */
   whatsappOpened: (session: LostOrder) => void;
   /** The audited reveal of a masked number. Resolves to the number, or null. */

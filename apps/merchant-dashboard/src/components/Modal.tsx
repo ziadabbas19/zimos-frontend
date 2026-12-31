@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@store-builder/ui";
+import { useT, type Messages } from "@/i18n/LocaleContext";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { overlayTarget } from "./overlayRoot";
+
+const STRINGS = {
+  en: { title: "Discard changes?", body: "What you changed here isn't saved yet.", leave: "Discard", stay: "Keep editing" },
+  ar: { title: "هل تريد ترك التعديلات؟", body: "ما غيّرته هنا لم يُحفظ بعد.", leave: "ترك التعديلات", stay: "مواصلة التعديل" },
+} satisfies Messages;
 
 interface ModalProps {
   open: boolean;
@@ -15,6 +22,8 @@ interface ModalProps {
   className?: string;
   /** A click beside the dialog leaves it open: something typed in it would be lost. */
   holdOpen?: boolean;
+  /** Something in it is not saved: Escape and a click beside it ask before it goes. The dialog's own Cancel does not. */
+  dirty?: boolean;
 }
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]';
@@ -53,7 +62,8 @@ function keepFocusInside(event: ReactKeyboardEvent<HTMLDivElement>) {
  * when it opens, stays there, and goes back where it was when it closes.
  * Of two dialogs one over the other, Escape closes the one on top.
  */
-export function Modal({ open, onClose, title, header, description, children, footer, className, holdOpen = false }: ModalProps) {
+export function Modal({ open, onClose, title, header, description, children, footer, className, holdOpen = false, dirty = false }: ModalProps) {
+  const [asking, setAsking] = useState(false);
   const target = useRef<HTMLElement | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   // Read while rendering: by the time an effect runs, a field with autoFocus has taken the focus.
@@ -66,6 +76,7 @@ export function Modal({ open, onClose, title, header, description, children, foo
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
+    setAsking(false);
     if (open) setOpener(focused());
   }
   useEffect(() => {
@@ -84,19 +95,20 @@ export function Modal({ open, onClose, title, header, description, children, foo
       if (dialogs[dialogs.length - 1] !== panel.current) return;
       // Closed at once, it would leave the dialog under it on top for the same key press.
       e.stopImmediatePropagation();
-      onClose();
+      if (dirty) setAsking(true);
+      else onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, onClose, dirty]);
 
   if (!open) return null;
   target.current ??= overlayTarget();
 
-  return createPortal(
+  const dialog = createPortal(
     <div
       className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-scrim p-4 py-12"
-      onMouseDown={holdOpen ? undefined : onClose}
+      onMouseDown={holdOpen ? undefined : dirty ? () => setAsking(true) : onClose}
     >
       <div
         ref={panel}
@@ -127,4 +139,24 @@ export function Modal({ open, onClose, title, header, description, children, foo
     </div>,
     target.current
   );
+  return (
+    <>
+      {dialog}
+      {dirty && (
+        <AskDiscard
+          open={asking}
+          onStay={() => setAsking(false)}
+          onLeave={() => {
+            setAsking(false);
+            onClose();
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function AskDiscard({ open, onStay, onLeave }: { open: boolean; onStay: () => void; onLeave: () => void }) {
+  const t = useT(STRINGS);
+  return <ConfirmDialog open={open} title={t.title} description={t.body} confirmLabel={t.leave} cancelLabel={t.stay} destructive onCancel={onStay} onConfirm={onLeave} />;
 }

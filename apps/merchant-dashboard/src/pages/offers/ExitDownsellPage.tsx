@@ -13,6 +13,7 @@ import { Select } from "@/components/Select";
 import { SettingsGroup, SettingsRow, SettingsSwitch } from "@/components/settings";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
+import { WholeNumberInput } from "@/components/WholeNumberInput";
 import { OfferNumbers, useOfferStats } from "./OfferNumbers";
 import { FormProblem, OfferPage, OfferPreview, TOUCH_FIELD } from "./OfferKit";
 
@@ -184,16 +185,14 @@ export function ExitDownsellPage() {
                   note={t.delayHint}
                   htmlFor={`${ids}-delay`}
                   control={
-                    <Input
+                    <WholeNumberInput
                       id={`${ids}-delay`}
-                      type="number"
-                      inputMode="numeric"
                       min={3}
                       max={600}
                       dir="ltr"
-                      value={String(draft.delaySeconds)}
+                      value={draft.delaySeconds}
                       disabled={off}
-                      onChange={(e) => set("delaySeconds", Math.min(600, Math.max(3, Number.parseInt(e.target.value, 10) || 3)))}
+                      onChange={(delay) => set("delaySeconds", delay)}
                       className="h-11 w-28 text-center text-base tabular-nums md:h-10 md:text-sm"
                     />
                   }

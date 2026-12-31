@@ -7,6 +7,7 @@ import { useWorkspace } from "@/context/WorkspaceContext";
 import { FilterChoice, FilterGroup, FilterSheet } from "@/components/list";
 import { useToast } from "@/components/Toast";
 import { fmt, getIntlLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { useErrorMessage } from "@/lib/errorMessages";
 import { countOf } from "@/lib/plural";
 import { useRiskLevelLabel, type RiskLevel } from "@/pages/fraud/RiskBadge";
 import {
@@ -240,27 +241,43 @@ export function OrdersFilterSheet({
 function SavedViewsGroup({ query, saved, t }: { query: OrdersQuery; saved: SavedViews; t: Strings }) {
   const toast = useToast();
   const nameId = useId();
+  const errorMessage = useErrorMessage();
   const [naming, setNaming] = useState(false);
   const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const currentQuery = query.params.toString();
   const current = saved.views.find((view) => view.query === currentQuery) ?? null;
 
-  function save(e: FormEvent) {
+  async function save(e: FormEvent) {
     e.preventDefault();
     const chosen = name.trim();
     if (!chosen) return;
-    saved.save(chosen, currentQuery);
-    setNaming(false);
-    toast.success(fmt(t.viewSaved, { name: chosen }));
+    setBusy(true);
+    try {
+      await saved.save(chosen, currentQuery);
+      setNaming(false);
+      toast.success(fmt(t.viewSaved, { name: chosen }));
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
   }
 
-  function removeCurrent() {
+  async function removeCurrent() {
     if (!current) return;
     const { name: gone, query: goneQuery } = current;
-    saved.remove(gone);
-    // A view is only a name and a query: saving it again brings it back whole.
-    toast.undo(fmt(t.viewDeleted, { name: gone }), () => saved.save(gone, goneQuery));
+    setBusy(true);
+    try {
+      await saved.remove(gone);
+      // A view is only a name and a query: saving it again brings it back whole.
+      toast.undo(fmt(t.viewDeleted, { name: gone }), () => saved.save(gone, goneQuery));
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -292,7 +309,7 @@ function SavedViewsGroup({ query, saved, t }: { query: OrdersQuery; saved: Saved
               className="h-11"
             />
           </div>
-          <Button type="submit" className="h-11 rounded-full px-5" disabled={!name.trim()}>
+          <Button type="submit" className="h-11 rounded-full px-5" disabled={busy || !name.trim()}>
             {t.save}
           </Button>
           <Button type="button" variant="ghost" className="h-11 rounded-full px-4" onClick={() => setNaming(false)}>
@@ -318,7 +335,8 @@ function SavedViewsGroup({ query, saved, t }: { query: OrdersQuery; saved: Saved
               type="button"
               variant="ghost"
               className="h-11 max-w-full gap-2 rounded-full px-4 text-danger hover:bg-danger-soft hover:text-danger"
-              onClick={removeCurrent}
+              disabled={busy}
+              onClick={() => void removeCurrent()}
             >
               <IconDelete className="size-4 shrink-0" aria-hidden />
               <span className="min-w-0 truncate">{fmt(t.deleteView, { name: current.name })}</span>

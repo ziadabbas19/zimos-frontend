@@ -12,6 +12,7 @@ import { btnPrimary, btnSecondary, card, container } from "@/components/ui";
 import { whatsappNumber } from "@/lib/egypt";
 import {
   getOrderSnapshot,
+  purchaseOf,
   type OrderSnapshot,
 } from "@/lib/commerce";
 import { useStore } from "@/lib/StoreContext";
@@ -54,12 +55,7 @@ function Confirmation() {
   useEffect(() => {
     if (!snapshot || purchaseTracked.current === snapshot.id) return;
     purchaseTracked.current = snapshot.id;
-    trackPurchaseOnce(snapshot.id, {
-      valueMinor: snapshot.totalAmount,
-      currency: snapshot.currency,
-      contentIds: snapshot.contentIds ?? snapshot.productIds,
-      numItems: snapshot.items.reduce((sum, item) => sum + item.quantity, 0),
-    });
+    trackPurchaseOnce(snapshot.id, purchaseOf(snapshot));
   }, [snapshot]);
 
   const orderNumber = snapshot?.orderNumber ?? search.get("number");
@@ -89,6 +85,27 @@ function Confirmation() {
     } catch {
       /* dismissed */
     }
+  }
+
+  // Neither saved on this phone nor named by the address: nothing says such an order was placed.
+  if (!orderNumber) {
+    if (!isClient) return <StorePageLoader />;
+    return (
+      <main className={`${container} flex-1 py-10 sm:py-14`}>
+        <div className={`${card} mx-auto max-w-md p-6 text-center`}>
+          <h1 className="font-display text-xl font-bold text-ink">{t.thankYou.notFoundTitle}</h1>
+          <p className="mt-2 text-sm text-ink-soft">{t.thankYou.notFoundBody}</p>
+          <div className="mt-6 grid gap-3">
+            <StoreLink href="/track" className={btnPrimary}>
+              {t.thankYou.track}
+            </StoreLink>
+            <StoreLink href="/" className={btnSecondary}>
+              {t.thankYou.backToStore}
+            </StoreLink>
+          </div>
+        </div>
+      </main>
+    );
   }
 
   return (

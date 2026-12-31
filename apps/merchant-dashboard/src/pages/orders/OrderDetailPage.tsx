@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { OrderDigitalSection } from "@/pages/digital/OrderDigitalSection";
+import type { Order } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -66,14 +67,15 @@ export function OrderDetailPage() {
     [workspaceId, orderId]
   );
   const data = order.data;
-  // Bumped on every reload: notes and seen do not move the order's updatedAt.
+  // Bumped on every reload: notes do not move the order's updatedAt.
   const [refreshCount, setRefreshCount] = useState(0);
   const reload = () => {
     setRefreshCount((n) => n + 1);
     return order.refresh({ silent: true });
   };
   // Opening the page is what "seen" means.
-  useMarkSeen(data, reload);
+  // The next order may be on screen by the time the answer comes: it is not the one that was seen.
+  useMarkSeen(data, (seen) => order.setData((prev) => (prev?.id === seen.id ? { ...prev, ...seen } : prev) as Order));
   // Session details, the customer's order count and the last action (SPEC §4.4).
   const session = useOrderSessionDetails(data?.id, `${data?.updatedAt}:${refreshCount}`);
   const lastAction = useLastActionText()(session.data?.lastAction);

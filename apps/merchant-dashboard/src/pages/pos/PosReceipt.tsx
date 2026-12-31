@@ -6,6 +6,7 @@ import { IconPrint, IconReceipt } from "@/components/icons";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { formatDateTime, formatMoney, formatOptions } from "@/lib/format";
+import { openPdf } from "@/pages/orders/list/orderDocuments";
 import { formatCount } from "@/lib/analytics";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { fmt, useT } from "@/i18n/LocaleContext";
@@ -31,10 +32,7 @@ export function PosReceipt({ sale, onNewSale }: { sale: PosSale; onNewSale: () =
   async function openInvoice() {
     setInvoiceBusy(true);
     try {
-      const blob = await ordersInvoicePdf(apiClient, workspaceId, sale.orderId);
-      const url = URL.createObjectURL(blob);
-      window.open(url, "_blank", "noopener");
-      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      await openPdf(() => ordersInvoicePdf(apiClient, workspaceId, sale.orderId));
     } catch (err) {
       toast.error(errorMessage(err));
     } finally {

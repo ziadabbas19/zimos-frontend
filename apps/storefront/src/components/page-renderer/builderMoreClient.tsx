@@ -237,12 +237,13 @@ export function FormPhotoInput({
   function pick(file: File | undefined) {
     if (!file || disabled) return;
     const typeOk = ACCEPTED.includes(file.type) || (!file.type && /\.(jpe?g|png|webp)$/i.test(file.name));
+    if (preview.current) URL.revokeObjectURL(preview.current);
+    preview.current = null;
     if (!typeOk) {
       setState({ status: "error", message: t.custom.wrongType });
       onChange(null, false);
       return;
     }
-    if (preview.current) URL.revokeObjectURL(preview.current);
     const url = URL.createObjectURL(file);
     preview.current = url;
     setState({ status: "uploading", preview: url });
@@ -252,9 +253,12 @@ export function FormPhotoInput({
         const prepared = await compressImageIfNeeded(file, COMPRESS);
         if (prepared.size > RAW_LIMIT) throw new ApiError("too large", 413, "FILE_TOO_LARGE", null);
         const upload = await createStorefrontApiClient().uploadCustomerPhoto(workspaceId, prepared, { visitorId: getVisitorId(workspaceId) });
+        // Another photo was picked while this one was on its way: the answer is the one on screen.
+        if (preview.current !== url) return;
         setState({ status: "done", preview: url, uploadId: upload.uploadId });
         onChange(upload.uploadId, false);
       } catch (err) {
+        if (preview.current !== url) return;
         setState({ status: "error", message: message(err) });
         onChange(null, false);
       }

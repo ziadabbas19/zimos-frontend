@@ -2,11 +2,11 @@
 
 import { CartGlyph } from "@/components/Icons";
 import { StoreLink } from "@/components/StoreRoute";
-import { btnSecondary, card } from "@/components/ui";
+import { btnPrimary, btnSecondary, card } from "@/components/ui";
 import { useStore } from "@/lib/StoreContext";
 
-/** An empty cart, on the cart page and on a checkout opened with nothing to buy. */
-export function EmptyCart() {
+/** An empty cart, on the cart page and on a checkout opened with nothing to buy: there, `unpaidOrder` is the order the cart became. */
+export function EmptyCart({ unpaidOrder = null }: { unpaidOrder?: string | null }) {
   const { t } = useStore();
   return (
     <div className={`${card} mt-8 flex flex-col items-center px-6 py-16 text-center`}>
@@ -15,9 +15,16 @@ export function EmptyCart() {
       </span>
       <p className="mt-4 text-lg font-semibold text-ink">{t.cart.empty}</p>
       <p className="mt-1 text-sm text-ink-soft">{t.cart.emptyHint}</p>
-      <StoreLink href="/" className={`${btnSecondary} mt-6`}>
-        {t.common.continueShopping}
-      </StoreLink>
+      <div className="mt-6 flex flex-wrap justify-center gap-2">
+        {unpaidOrder && (
+          <StoreLink href={`/pay/${unpaidOrder}`} className={btnPrimary}>
+            {t.payment.resume}
+          </StoreLink>
+        )}
+        <StoreLink href="/" className={btnSecondary}>
+          {t.common.continueShopping}
+        </StoreLink>
+      </div>
     </div>
   );
 }

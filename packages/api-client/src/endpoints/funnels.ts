@@ -70,6 +70,8 @@ export interface FunnelStepDto {
   name: string;
   /** Page tree (section -> row -> column -> element). */
   builderData: unknown;
+  /** Which stored page this is: given back with the next save of it. Absent on an API that keeps none. */
+  draftVersion?: string;
   offerId: string | null;
   /** Checkout steps only: the order bump offered on the step's form. */
   bumpOfferId?: string | null;
@@ -148,6 +150,8 @@ export interface FunnelStepUpdatePayload {
   stepType?: FunnelStepTypeDto;
   name?: string;
   builderData?: unknown;
+  /** The version `builderData` was made over: 409 when a newer one is stored. Left out, nothing is checked. */
+  draftVersion?: string;
   offerId?: string | null;
   /** 422 on a step that is not a checkout, or with an offer that cannot be a bump. */
   bumpOfferId?: string | null;

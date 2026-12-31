@@ -10,6 +10,7 @@ import {
 } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { majorToMinor, minorToMajorInput } from "@/lib/format";
@@ -64,6 +65,7 @@ const STRINGS = {
 } satisfies Messages;
 
 type Draft = Omit<ShippingOptionExtra, "amount"> & { amount: string };
+const draftsOf = (saved: ShippingOptionsSettings): Draft[] => saved.extra.map((o) => ({ ...o, amount: minorToMajorInput(o.amount) }));
 const toNumber = (v: string) => (v.trim() === "" ? null : Math.max(0, Math.min(90, Math.round(Number(v)) || 0)));
 
 /** SPEC §12.1 shipping options: standard plus up to five more the shopper can pick. */
@@ -81,8 +83,11 @@ export function ShippingOptionsSection({ currency = "EGP" }: { currency?: string
   useEffect(() => {
     if (!loaded.data) return;
     setStandard(loaded.data.standard);
-    setExtra(loaded.data.extra.map((o) => ({ ...o, amount: minorToMajorInput(o.amount) })));
+    setExtra(draftsOf(loaded.data));
   }, [loaded.data]);
+  useReportDirty(
+    standard !== null && loaded.data !== null && JSON.stringify([standard, extra]) !== JSON.stringify([loaded.data.standard, draftsOf(loaded.data)])
+  );
 
   const patch = (i: number, change: Partial<Draft>) => setExtra((list) => list.map((o, j) => (j === i ? { ...o, ...change } : o)));
 

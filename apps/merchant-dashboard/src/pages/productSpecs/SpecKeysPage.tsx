@@ -7,7 +7,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { canManageProducts } from "@/lib/productAccess";
+import { hasPermission } from "@/lib/permissions";
 import { fmt, useT } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
@@ -46,7 +46,7 @@ export function SpecKeysPage() {
   const t = useT(SPEC_STRINGS);
   const workspaceId = useWorkspaceId();
   const { currentWorkspace } = useWorkspace();
-  const canManage = canManageProducts(currentWorkspace?.role);
+  const canManage = hasPermission(currentWorkspace?.permissions, "products.manage");
   const toast = useToast();
   const errorMessage = useErrorMessage();
 

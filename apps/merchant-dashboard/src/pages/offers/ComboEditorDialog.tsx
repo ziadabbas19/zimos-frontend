@@ -14,6 +14,7 @@ import {
   type ComboStatus,
   type Product,
 } from "@store-builder/api-client";
+import { listAllProducts } from "@/lib/allProducts";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -257,14 +258,14 @@ function comboRefusal(
 }
 
 /**
- * The store's products for the pickers (drafts and active, the first 200),
- * plus any product of the combo beyond them, read one by one, so every item
+ * The store's products for the pickers (drafts and active),
+ * plus any product of the combo not among them, read one by one, so every item
  * shows its product and options.
  */
 function useComboProducts(combo: ComboDto | undefined) {
   const workspaceId = useWorkspaceId();
   return useAsync(async () => {
-    const { products } = await apiClient.listProducts(workspaceId, { status: ["draft", "active"], limit: 200 });
+    const { products } = await listAllProducts(workspaceId, { status: ["draft", "active"] });
     const known = new Set(products.map((product) => product.id));
     const missing = [...new Set((combo?.items ?? []).map((item) => item.productId))].filter(
       (id): id is string => typeof id === "string" && !known.has(id)

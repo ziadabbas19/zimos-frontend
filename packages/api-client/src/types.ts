@@ -639,6 +639,8 @@ export interface WebsiteDetail {
 export interface PublishWebsiteResult {
   website: Website;
   revision: WebsiteRevision;
+  /** The drafts the publish itself changed (a countdown's hours became a date), or every one. Absent on an older API. */
+  pages?: Array<Pick<WebsitePage, "id" | "draftData" | "draftVersion">>;
 }
 
 /**
@@ -969,6 +971,9 @@ export interface TrackResult {
   shippingAmount: string;
   /** The store had no price for the delivery and the confirmation call has not settled it yet. */
   shippingPending?: boolean;
+  /** The tax added to the prices, and how the order is paid; absent from an older API. */
+  taxAmount?: string;
+  paymentMethod?: PaymentMethod;
   totalAmount: string;
   currency: string;
 }
@@ -1263,7 +1268,7 @@ export interface Offer {
 }
 
 /** Why an offer can't be an order bump (GET /catalog/offers → bumpProblem). */
-export type OrderBumpProblem = "not_found" | "inactive" | "no_price" | "no_lines" | "custom_fields";
+export type OrderBumpProblem = "not_found" | "inactive" | "no_price" | "no_lines" | "custom_fields" | "menu_options";
 
 /** One active offer of the store, for pickers (GET /catalog/offers). */
 export interface WorkspaceOfferOption {
@@ -2596,11 +2601,20 @@ export interface ShippingQuotePayload {
   /** The same province string the checkout sends in shippingAddress.province. */
   governorate?: string | null;
   /** A combo line sends `comboId` + `comboSelection` instead of a variant (endpoints/combos.ts). */
-  items?: Array<{ variantId?: string; offerId?: string; quantity?: number; comboId?: string; comboSelection?: Array<{ itemId: string; variantId: string }> }>;
+  items?: Array<{
+    variantId?: string;
+    offerId?: string;
+    quantity?: number;
+    comboId?: string;
+    comboSelection?: Array<{ itemId: string; variantId: string }>;
+    /** Priced menu options and priced custom fields: they count in the subtotal and the tax. */
+    options?: import("./endpoints/menuOptions").MenuOptionsInput;
+    customizations?: CustomizationInput;
+  }>;
   /*
-   * The checkout's choices, read only while cart rewards are on for the store
-   * (endpoints/cartRewards.ts): the code the reward is weighed against, and
-   * what the delivery costs (pickup, a zone, an option). An older server drops them.
+   * The checkout's choices, for the tax (ShippingQuote.tax) and the store's cart
+   * rewards (endpoints/cartRewards.ts): the code, and what the delivery costs
+   * (pickup, a zone, an option). An older server drops them.
    */
   discountCode?: string | null;
   deliveryMethod?: "delivery" | "pickup" | null;
@@ -2642,6 +2656,8 @@ export interface ShippingQuote {
   configured?: boolean;
   /** The variants these items ask more pieces of than can be sold ([] = none); never how many are left. */
   shortVariantIds?: string[];
+  /** What the order will add for tax, in minor units: 0 when the store adds none or its prices include it. Older servers leave it out. */
+  tax?: { amount: number; inclusive: boolean } | null;
   /** Cart rewards (endpoints/cartRewards.ts): absent while off for the store; read with storefrontQuoteRewards. */
   rewards?: import("./endpoints/cartRewards").CartRewardsQuote | null;
 }
@@ -3281,7 +3297,7 @@ export type SubscriptionStatus =
   | "trialing"
   | "active"
   | "past_due"
-  | "canceled"
+  | "cancelled"
   | "expired"
   | "paused"
   | "draft";
@@ -5670,7 +5686,16 @@ export interface CaptureCheckoutSessionPayload {
   /** A name or a phone, at least one. A save without a phone keeps the one already saved. */
   contact: { phone?: string; fullName?: string; email?: string };
   /** 1–20 lines, quantity 1–100. Priced server-side. */
-  items: Array<{ variantId: string; offerId?: string; quantity: number }>;
+  items: Array<{
+    variantId: string;
+    offerId?: string;
+    quantity: number;
+    /** As the cart takes them (AddCartItemPayload), so a recovery link brings the line back whole. */
+    options?: import("./endpoints/menuOptions").MenuOptionsInput;
+    customizations?: CustomizationInput;
+    comboId?: string;
+    comboSelection?: Array<{ itemId: string; variantId: string }>;
+  }>;
   source?: "store" | "funnel";
   /** 8–64 chars; the upsert key — one open session per visitor. */
   visitorId: string;

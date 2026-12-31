@@ -10,7 +10,7 @@ describe("the discount code an order carries", () => {
     expect(codeToSend(preview({ valid: false }), "save10")).toEqual({});
   });
 
-  it("is the one typed, while its answer has not come; a link's waits for it", () => {
+  it("is the one shown, typed or a link's, while its answer has not come", () => {
     expect(codeToSend(null, "save10")).toEqual({ discountCode: "save10" });
     expect(codeToSend(null, null)).toEqual({});
     expect(codeToSend(null, "")).toEqual({});

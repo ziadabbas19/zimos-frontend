@@ -7,10 +7,12 @@ import type {
   WeightTier,
   WeightTierSettings,
   Workspace,
+  ZoneTierPrice,
 } from "@store-builder/api-client";
 import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { currencyLabel, majorToMinor, minorToMajorInput } from "@/lib/format";
@@ -152,16 +154,8 @@ type Strings = (typeof STRINGS)["en"];
 
 const cellKey = (zoneId: string, tierId: string) => `${zoneId}:${tierId}`;
 
-// The forms below seed their state from the server once; a new key after any
-// saved change re-seeds them all from the fresh read.
-function bodyKey(data: WeightTierSettings): string {
-  return JSON.stringify([
-    data.pricingMode,
-    data.defaultItemWeightGrams,
-    data.tiers.map((tier) => [tier.id, tier.upToGrams]),
-    data.prices.map((p) => [p.zoneId, p.tierId, p.amount]),
-  ]);
-}
+/** The tier editor starts over when the saved tiers change, and only then: what is typed in the forms beside it is not its business. */
+const tiersKey = (data: WeightTierSettings) => JSON.stringify(data.tiers.map((tier) => [tier.id, tier.upToGrams]));
 
 /** Grid of major-unit strings keyed zone:tier, from stored prices. */
 function gridFrom(prices: Array<{ zoneId: string; tierId: string; amount: number }>): Record<string, string> {
@@ -198,16 +192,20 @@ export function WeightTiersSection({ zones, workspace, currency, onWorkspaceChan
           <HelpMark>{t.intro}</HelpMark>
         </div>
       </div>
-      <DataState loading={settings.loading} error={settings.error} onRetry={() => settings.refresh()}>
+      {/* The forms stay up when only the read after a save fails: one of them may hold typed work. */}
+      <DataState loading={settings.loading} error={settings.data ? null : settings.error} onRetry={() => settings.refresh()}>
         {settings.data && (
           <WeightTiersBody
-            key={bodyKey(settings.data)}
             data={settings.data}
             zones={zones}
             workspace={workspace}
             currency={currency}
             t={t}
             onChanged={reload}
+            onPricesSaved={(prices) => {
+              settings.setData((prev) => ({ ...prev!, prices }));
+              void reload();
+            }}
             onWorkspaceChanged={onWorkspaceChanged}
           />
         )}
@@ -223,6 +221,7 @@ function WeightTiersBody({
   currency,
   t,
   onChanged,
+  onPricesSaved,
   onWorkspaceChanged,
 }: {
   data: WeightTierSettings;
@@ -231,6 +230,7 @@ function WeightTiersBody({
   currency: string;
   t: Strings;
   onChanged: () => void;
+  onPricesSaved: (prices: ZoneTierPrice[]) => void;
   onWorkspaceChanged: () => Promise<void> | void;
 }) {
   const workspaceId = useWorkspaceId();
@@ -281,11 +281,11 @@ function WeightTiersBody({
         )}
       </div>
 
-      <DefaultWeightForm data={data} t={t} onSaved={onChanged} />
+      <DefaultWeightForm key={data.defaultItemWeightGrams ?? "none"} data={data} t={t} onSaved={onChanged} />
 
-      <TierEditor data={data} t={t} onSaved={onChanged} />
+      <TierEditor key={tiersKey(data)} data={data} t={t} onSaved={onChanged} />
 
-      <TierPriceGrid data={data} zones={zones} currency={currency} t={t} onSaved={onChanged} />
+      <TierPriceGrid key={data.pricingMode} data={data} zones={zones} currency={currency} t={t} onSaved={onPricesSaved} />
 
       {wizardOpen && (
         <PricingModeWizard
@@ -325,6 +325,7 @@ function DefaultWeightForm({ data, t, onSaved }: { data: WeightTierSettings; t: 
   const [value, setValue] = useState(gramsToKgInput(data.defaultItemWeightGrams));
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  useReportDirty(kgInputToGrams(value) !== data.defaultItemWeightGrams);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -381,6 +382,8 @@ function TierEditor({ data, t, onSaved }: { data: WeightTierSettings; t: Strings
   const [errors, setErrors] = useState<Record<number, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const typed = rows.map((row, i) => [row.id, row.open && i === rows.length - 1 ? null : kgInputToGrams(row.upTo)]);
+  useReportDirty(JSON.stringify(typed) !== tiersKey(data));
 
   const update = (i: number, patch: Partial<TierRow>) =>
     setRows((prev) => prev.map((row, j) => (j === i ? { ...row, ...patch } : row)));
@@ -597,16 +600,20 @@ function samePrices(a: Array<{ tierId: string; amount: number }>, b: Array<{ tie
   return b.every((p) => m.get(p.tierId) === p.amount);
 }
 
-/** PUTs the zones whose prices changed. */
+/** PUTs the zones whose prices changed, and answers with every price as it now stands. */
 async function saveZonePrices(
   workspaceId: string,
   byZone: Map<string, Array<{ tierId: string; amount: number }>>,
   stored: WeightTierSettings["prices"]
-) {
+): Promise<ZoneTierPrice[]> {
   for (const [zoneId, prices] of byZone) {
     const before = stored.filter((p) => p.zoneId === zoneId).map((p) => ({ tierId: p.tierId, amount: p.amount }));
     if (!samePrices(before, prices)) await apiClient.replaceZoneTierPrices(workspaceId, zoneId, prices);
   }
+  return [
+    ...stored.filter((p) => !byZone.has(p.zoneId)),
+    ...[...byZone].flatMap(([zoneId, prices]) => prices.map((p) => ({ zoneId, ...p }))),
+  ];
 }
 
 function TierPriceGrid({
@@ -620,12 +627,16 @@ function TierPriceGrid({
   zones: ShippingZone[];
   currency: string;
   t: Strings;
-  onSaved: () => void;
+  onSaved: (prices: ZoneTierPrice[]) => void;
 }) {
   const workspaceId = useWorkspaceId();
   const toast = useToast();
   const errorMessage = useErrorMessage();
-  const [values, setValues] = useState<Record<string, string>>(() => gridFrom(data.prices));
+  // Only what was typed is kept here, over the saved prices: a tier or a weight saved above leaves it be.
+  const [typed, setTyped] = useState<Record<string, string>>({});
+  const saved = useMemo(() => gridFrom(data.prices), [data.prices]);
+  const values = { ...saved, ...typed };
+  useReportDirty(Object.keys(typed).some((key) => typed[key] !== (saved[key] ?? "")));
   const [invalid, setInvalid] = useState<ReadonlySet<string>>(new Set());
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -640,9 +651,10 @@ function TierPriceGrid({
     setFormError(null);
     setSaving(true);
     try {
-      await saveZonePrices(workspaceId, byZone, data.prices);
+      const prices = await saveZonePrices(workspaceId, byZone, data.prices);
       toast.success(t.pricesSaved);
-      onSaved();
+      setTyped({});
+      onSaved(prices);
     } catch (err) {
       setFormError(errorMessage(err));
     } finally {
@@ -672,7 +684,7 @@ function TierPriceGrid({
               tiers={data.tiers}
               zones={zones}
               values={values}
-              onChange={(key, value) => setValues((prev) => ({ ...prev, [key]: value }))}
+              onChange={(key, value) => setTyped((prev) => ({ ...prev, [key]: value }))}
               currency={currency}
               t={t}
               invalid={invalid}

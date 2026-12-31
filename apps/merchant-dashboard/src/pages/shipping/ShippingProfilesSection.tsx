@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { IconButton } from "@/components/IconButton";
 import { IconDelete, IconEdit } from "@/components/icons";
 import { Alert, Button } from "@store-builder/ui";
@@ -22,8 +22,9 @@ import { fmt, useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DataState } from "@/components/DataState";
 import { TextField } from "@/components/Field";
-import { Modal } from "@/components/Modal";
+import { FormModal } from "@/components/FormModal";
 import { MoneyInput } from "@/components/MoneyInput";
+import { ProductChecklist } from "@/components/ProductChecklist";
 import { useToast } from "@/components/Toast";
 
 const STRINGS = {
@@ -52,6 +53,7 @@ const STRINGS = {
     perGovHint: "Blank = the price anywhere.",
     pick: "Products in this group",
     pickHint: "A product is in one group at most; ticking it here moves it.",
+    errPrice: "Enter a valid amount, or leave it blank.",
     save: "Save",
     saving: "Saving…",
     saved: "Shipping group saved.",
@@ -82,6 +84,7 @@ const STRINGS = {
     perGovHint: "فارغ = السعر لأي مكان.",
     pick: "منتجات المجموعة",
     pickHint: "المنتج في مجموعة واحدة فقط؛ تحديده هنا ينقله إليها.",
+    errPrice: "أدخل مبلغًا صحيحًا، أو اتركه فارغًا.",
     save: "حفظ",
     saving: "جارٍ الحفظ…",
     saved: "تم حفظ مجموعة الشحن.",
@@ -208,11 +211,12 @@ function ProfileDialog({
   const [rates, setRates] = useState<Record<string, string>>(() =>
     Object.fromEntries(Object.entries(profile?.governorateAmounts ?? {}).map(([code, v]) => [code, minorToMajorInput(v)]))
   );
-  const [picked, setPicked] = useState<Set<string> | null>(profile ? null : new Set());
+  const [picked, setPicked] = useState<ReadonlySet<string> | null>(profile ? null : new Set());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The prices typed that are not amounts: "flat", or a governorate's code.
+  const [wrong, setWrong] = useState<ReadonlySet<string>>(new Set());
 
-  const products = useAsync(() => apiClient.listProducts(workspaceId, { status: ["active", "draft"], limit: 200 }), [workspaceId]);
   // The group's current products, once, to start the ticks from.
   useAsync(async () => {
     if (!profile) return null;
@@ -221,19 +225,23 @@ function ProfileDialog({
     return res;
   }, [workspaceId, profile?.id]);
 
-  const items = useMemo(() => products.data?.products ?? [], [products.data]);
 
   async function save(e: FormEvent) {
     e.preventDefault();
+    const amounts = new Map(
+      [["flat", flat], ...Object.entries(rates)].filter(([, v]) => v.trim() !== "").map(([key, v]) => [key, majorToMinor(v)] as const)
+    );
+    const bad = new Set([...amounts].filter(([, amount]) => !Number.isFinite(amount) || amount < 0).map(([key]) => key));
+    setWrong(bad);
+    if (bad.size > 0) {
+      setError(t.errPrice);
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      const governorateAmounts = Object.fromEntries(
-        Object.entries(rates)
-          .filter(([, v]) => v.trim() !== "")
-          .map(([code, v]) => [code, majorToMinor(v)])
-      );
-      const input = { name: name.trim(), flatAmount: flat.trim() === "" ? null : majorToMinor(flat), governorateAmounts };
+      const { flat: flatAmount = null, ...governorateAmounts } = Object.fromEntries(amounts) as Record<string, number>;
+      const input = { name: name.trim(), flatAmount, governorateAmounts };
       const saved = profile
         ? await shippingProfileUpdate(apiClient, workspaceId, profile.id, input)
         : await shippingProfileCreate(apiClient, workspaceId, input);
@@ -247,10 +255,10 @@ function ProfileDialog({
   }
 
   return (
-    <Modal open onClose={busy ? () => undefined : onClose} title={t.formTitle} className="max-w-3xl">
+    <FormModal open onClose={busy ? () => undefined : onClose} title={t.formTitle} className="max-w-3xl">
       <form onSubmit={save} className="space-y-5">
         <TextField label={t.name} placeholder={t.namePlaceholder} required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />
-        <MoneyInput label={t.flat} hint={t.flatHint} currency={currency} value={flat} onChange={setFlat} placeholder="—" />
+        <MoneyInput label={t.flat} hint={t.flatHint} currency={currency} value={flat} onChange={setFlat} error={wrong.has("flat") ? t.errPrice : undefined} placeholder="—" />
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium text-ink">{t.perGov}</legend>
           <p className="text-xs text-ink-soft">{t.perGovHint}</p>
@@ -263,6 +271,7 @@ function ProfileDialog({
                   currency={currency}
                   value={rates[g.code] ?? ""}
                   onChange={(value) => setRates((prev) => ({ ...prev, [g.code]: value }))}
+                  error={wrong.has(g.code) ? t.errPrice : undefined}
                   placeholder={flat.trim() || "—"}
                 />
               ))}
@@ -274,28 +283,7 @@ function ProfileDialog({
             {t.pick}
             <HelpMark>{t.pickHint}</HelpMark>
           </legend>
-          <div className="max-h-56 overflow-y-auto rounded-lg border border-line">
-            <div className="grid gap-x-4 gap-y-1 p-3 sm:grid-cols-2">
-              {items.map((p) => (
-                <label key={p.id} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
-                  <input
-                    type="checkbox"
-                    disabled={picked === null}
-                    checked={Boolean(picked?.has(p.id))}
-                    onChange={(e) =>
-                      setPicked((prev) => {
-                        const next = new Set(prev ?? []);
-                        if (e.target.checked) next.add(p.id);
-                        else next.delete(p.id);
-                        return next;
-                      })
-                    }
-                  />
-                  <span className="min-w-0 truncate">{p.name}</span>
-                </label>
-              ))}
-            </div>
-          </div>
+          <ProductChecklist selected={picked} onChange={setPicked} disabled={busy} />
         </fieldset>
         {error && <Alert variant="danger">{error}</Alert>}
         <div className="flex justify-end gap-2">
@@ -307,6 +295,6 @@ function ProfileDialog({
           </Button>
         </div>
       </form>
-    </Modal>
+    </FormModal>
   );
 }

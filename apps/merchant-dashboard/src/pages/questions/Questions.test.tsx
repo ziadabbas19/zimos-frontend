@@ -47,6 +47,17 @@ describe("QuestionsPage", () => {
     expect(await screen.findByText("Published. It's on the product page now.")).toBeInTheDocument();
   });
 
+  it("asks before Escape drops an answer that was typed", async () => {
+    fakeBackend({ "GET /product-questions": { questions: [waiting], total: 1, pending: 1 } });
+    const { user } = renderWithProviders(<QuestionsPage />);
+    await screen.findAllByText("Does it shrink after washing?");
+    await user.click(screen.getAllByRole("button", { name: "Answer" })[0]);
+    await user.type(await screen.findByLabelText(/Your answer/), "No.");
+    await user.keyboard("{Escape}");
+    await user.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(screen.getByLabelText(/Your answer/)).toHaveValue("No.");
+  });
+
   it("says so when nothing is waiting, in formal Arabic too", async () => {
     fakeBackend({ "GET /product-questions": { questions: [], total: 0, pending: 0 } });
     renderWithProviders(<QuestionsPage />, { locale: "ar" });

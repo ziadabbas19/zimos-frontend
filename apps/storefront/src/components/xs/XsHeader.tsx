@@ -26,6 +26,14 @@ import { SocialLinks } from "@/components/SocialLinks";
 import { XsPhoneMenu } from "./XsPhoneMenu";
 import { headerSizeCss } from "./shellSizes";
 
+/** The looks that letter a name wide: spaced capitals, or a face of its own. */
+const WIDE_NAMES = new Set(["03", "11", "12", "23"]);
+
+/** Whether a store's name written out is too long for a phone's one line: it is set smaller, on two (app/xs-phone.css). */
+export function isLongName(look: string, name: string): boolean {
+  return name.trim().length > (WIDE_NAMES.has(look) ? 8 : 12);
+}
+
 /**
  * A menu that needs a second line on a small laptop: more than seven links, or
  * fewer with long names. A letter is about 8px and a link's own space 28px;
@@ -142,7 +150,7 @@ export function XsHeader({
     // eslint-disable-next-line @next/next/no-img-element
     <img src={templateLogo} alt={store.name} className="xs-header__logo-img" data-xs-logo="template" data-xs-pic="logo" />
   ) : (
-    <span className="xs-header__logo-name" data-xs-pic="logo">{store.name}</span>
+    <span className="xs-header__logo-name" data-long={isLongName(look, store.name) ? "" : undefined} data-xs-pic="logo">{store.name}</span>
   );
 
   /** One part, as the template draws it; a part that is a component of its own sits in a box that takes no room. */

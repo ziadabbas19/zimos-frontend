@@ -10,9 +10,16 @@ import type { EditorDocument } from "./useEditorDocument";
  * assistant, and the merchant's own is still on the canvas. Both are kept
  * until they choose; nothing is saved meanwhile. The code of an "HTML code"
  * section is chosen in its own field, so for that one this only says where.
+ * `words`: another editor's own way of saying it (the funnel's).
  */
-export function ChangedElsewhere({ doc }: { doc: Pick<EditorDocument, "changedPage" | "changedLook" | "changedCode" | "takeNewer" | "keepMine"> }) {
-  const t = useT(SHELL_STRINGS);
+export function ChangedElsewhere({
+  doc,
+  words,
+}: {
+  doc: Pick<EditorDocument, "changedPage" | "changedLook" | "changedCode" | "takeNewer" | "keepMine">;
+  words?: Partial<Record<"changedPage" | "changedTaken" | "changedKept", string>>;
+}) {
+  const t = { ...useT(SHELL_STRINGS), ...words };
   const toast = useToast();
   const [busy, setBusy] = useState<"newer" | "mine" | null>(null);
   const chosen = doc.changedPage || doc.changedLook;
@@ -23,8 +30,8 @@ export function ChangedElsewhere({ doc }: { doc: Pick<EditorDocument, "changedPa
     try {
       if (which === "newer") {
         await doc.takeNewer();
-        toast.success(t.changedTaken);
-      } else if (await doc.keepMine()) toast.success(t.changedKept);
+        if (t.changedTaken) toast.success(t.changedTaken);
+      } else if ((await doc.keepMine()) && t.changedKept) toast.success(t.changedKept);
     } catch {
       toast.error(t.changedFailed);
     }

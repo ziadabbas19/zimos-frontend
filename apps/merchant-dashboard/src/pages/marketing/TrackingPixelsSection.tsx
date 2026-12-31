@@ -33,6 +33,7 @@ import {
   type TrackingPixelPlatformInfo,
   type TrackingPixelScopeType,
 } from "@store-builder/api-client";
+import { listAllProducts } from "@/lib/allProducts";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -587,7 +588,7 @@ function PixelDialog({
   const products = useAsync(
     async () =>
       form.scopeType === "products"
-        ? (await apiClient.listProducts(workspaceId, { limit: 100 })).products.map((p) => ({ id: p.id, name: p.name }))
+        ? (await listAllProducts(workspaceId)).products.map((p) => ({ id: p.id, name: p.name }))
         : [],
     [workspaceId, form.scopeType === "products"]
   );

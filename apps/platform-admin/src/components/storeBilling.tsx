@@ -13,7 +13,8 @@ import { useAuth } from "@/context/AuthContext";
 import { apiClient } from "@/lib/apiClient";
 import { P } from "@/lib/permissions";
 import { getErrorMessage } from "@/lib/errors";
-import { formatDate, formatDateTime, formatMinorMoney } from "@/lib/format";
+import { requestIdFor, settleRequest } from "@/lib/requestId";
+import { formatDate, formatDateTime, formatMinorMoney, minorUnitDigits, toMinorAmount } from "@/lib/format";
 import { catalogFromFeatureTable, featureLabelIn } from "@/lib/planFeatures";
 import { useAsync } from "@/lib/useAsync";
 import * as adminApi from "@/lib/adminApi";
@@ -47,8 +48,6 @@ const ACTION_LABEL: Record<string, string> = {
 /** A date input's value (YYYY-MM-DD) for a moment, in the admin's own time zone. */
 const localDay = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
-const newKey = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()));
 
 function addMonths(date: Date, months: number) {
   const d = new Date(date);
@@ -134,8 +133,9 @@ type Dialog = null | "activate" | "extend" | "end";
 /**
  * The store's subscription as the lifecycle sees it, and the manual actions:
  * activate or change the plan, extend, end now. Each goes through a review
- * screen that states what will happen, and carries one Idempotency-Key per
- * dialog so a double click acts once. Nothing here charges anyone.
+ * screen that states what will happen, and carries one Idempotency-Key until
+ * its answer arrives (lib/requestId), so a double click or a retry after a slow
+ * answer acts once. Nothing here charges anyone.
  */
 export function ManualSubscriptionPanel({ workspaceId, canManage, onChanged }: { workspaceId: string; canManage: boolean; onChanged?: () => void }) {
   const toast = useToast();
@@ -332,16 +332,18 @@ function DialogFooter({
   );
 }
 
-function useAction(workspaceId: string) {
-  const [key] = useState(newKey);
+function useAction(workspaceId: string, onDone: (message: string) => Promise<void>) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  async function run(action: "activate" | "change-plan" | "extend" | "end", body: Record<string, unknown>, onOk: () => Promise<void>) {
+  async function run(action: "activate" | "change-plan" | "extend" | "end", body: Record<string, unknown>, done: string) {
+    // The server refuses a known key with another body, so the key belongs to the whole request.
+    const request = `subscription:${workspaceId}:${action}:${JSON.stringify(body)}`;
     setBusy(true);
     setError(null);
     try {
-      await apiClient.adminManualSubscriptionAction(workspaceId, action, body, key);
-      await onOk();
+      const { replayed } = await apiClient.adminManualSubscriptionAction(workspaceId, action, body, requestIdFor(request));
+      settleRequest(request);
+      await onDone(replayed ? "An earlier try had already saved this, so nothing was done twice." : done);
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -379,14 +381,14 @@ function ActivateDialog({
   const [discountBy, setDiscountBy] = useState<"percent" | "amount">("percent");
   const [percent, setPercent] = useState("");
   const [amount, setAmount] = useState("");
-  const { run, busy, error, setError } = useAction(workspaceId);
+  const { run, busy, error, setError } = useAction(workspaceId, onDone);
 
   const plan = active.find((p) => p.id === planId);
   const cycle = data.subscription.billingCycle;
   const fullPrice = plan ? (cycle === "yearly" ? plan.yearlyPrice : plan.monthlyPrice) : 0;
   const percentValue = Number(percent);
   // The amount is typed in major units; the API takes minor units.
-  const amountMinor = Math.round(Number(amount) * 100);
+  const amountMinor = plan ? toMinorAmount(Number(amount), plan.currency) : 0;
   const effective =
     pricing === "free" ? 0 : pricing === "discounted" ? (discountBy === "percent" ? Math.round((fullPrice * (100 - percentValue)) / 100) : amountMinor) : fullPrice;
   const startDate = start === today ? new Date(now) : new Date(`${start}T00:00:00`);
@@ -436,7 +438,7 @@ function ActivateDialog({
 
   async function confirm() {
     if (keepDates) {
-      await run("change-plan", { planId, note: note.trim() }, () => onDone("Plan changed."));
+      await run("change-plan", { planId, note: note.trim() }, "Plan changed.");
       return;
     }
     const body: Record<string, unknown> = { planId, note: note.trim() };
@@ -448,13 +450,13 @@ function ActivateDialog({
       if (discountBy === "percent") body.discountPercent = percentValue;
       else body.priceOverrideAmount = amountMinor;
     }
-    await run("activate", body, () => onDone("Subscription activated."));
+    await run("activate", body, "Subscription activated.");
   }
 
   return (
     <Modal
       open
-      onClose={onClose}
+      onClose={() => !busy && onClose()}
       title="Activate or change the plan"
       description="Set this store's subscription by hand, for a payment received outside the platform, a partner or a test store."
       footer={
@@ -512,7 +514,7 @@ function ActivateDialog({
                   {discountBy === "percent" ? (
                     <TextField label="Percent (1-99)" type="number" min={1} max={99} value={percent} onChange={(e) => setPercent(e.target.value)} />
                   ) : (
-                    <TextField label={`Price per ${cycle === "yearly" ? "year" : "month"}${plan ? ` (${plan.currency})` : ""}`} type="number" min={0} step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} />
+                    <TextField label={`Price per ${cycle === "yearly" ? "year" : "month"}${plan ? ` (${plan.currency})` : ""}`} type="number" min={0} step={plan ? String(10 ** -minorUnitDigits(plan.currency)) : "0.01"} value={amount} onChange={(e) => setAmount(e.target.value)} />
                   )}
                 </div>
               )}
@@ -546,7 +548,7 @@ function ExtendDialog({
   const [duration, setDuration] = useState<{ months?: number; days?: number } | null>({ months: 1 });
   const [note, setNote] = useState("");
   const [step, setStep] = useState<"form" | "review">("form");
-  const { run, busy, error, setError } = useAction(workspaceId);
+  const { run, busy, error, setError } = useAction(workspaceId, onDone);
   const [now] = useState(() => Date.now());
   const lapsed = new Date(data.subscription.currentPeriodEnd).getTime() < now;
   const from = new Date(Math.max(new Date(data.subscription.currentPeriodEnd).getTime(), now));
@@ -561,10 +563,10 @@ function ExtendDialog({
   return (
     <Modal
       open
-      onClose={onClose}
+      onClose={() => !busy && onClose()}
       title="Extend the subscription"
       footer={
-        <DialogFooter step={step} onBack={() => setStep("form")} onClose={onClose} onNext={review} onConfirm={() => void run("extend", { duration, note: note.trim() }, () => onDone("Subscription extended."))} busy={busy} confirmLabel="Extend" />
+        <DialogFooter step={step} onBack={() => setStep("form")} onClose={onClose} onNext={review} onConfirm={() => void run("extend", { duration, note: note.trim() }, "Subscription extended.")} busy={busy} confirmLabel="Extend" />
       }
     >
       {step === "form" ? (
@@ -601,7 +603,7 @@ function EndDialog({
 }) {
   const [note, setNote] = useState("");
   const [step, setStep] = useState<"form" | "review">("form");
-  const { run, busy, error, setError } = useAction(workspaceId);
+  const { run, busy, error, setError } = useAction(workspaceId, onDone);
   function review() {
     if (note.trim().length < 3) return setError("Write a note.");
     setError(null);
@@ -610,10 +612,10 @@ function EndDialog({
   return (
     <Modal
       open
-      onClose={onClose}
+      onClose={() => !busy && onClose()}
       title="End the subscription now"
       footer={
-        <DialogFooter step={step} onBack={() => setStep("form")} onClose={onClose} onNext={review} onConfirm={() => void run("end", { note: note.trim() }, () => onDone("Subscription ended."))} busy={busy} confirmLabel="End now" danger />
+        <DialogFooter step={step} onBack={() => setStep("form")} onClose={onClose} onNext={review} onConfirm={() => void run("end", { note: note.trim() }, "Subscription ended.")} busy={busy} confirmLabel="End now" danger />
       }
     >
       {step === "form" ? (
@@ -780,7 +782,7 @@ export function FeatureOverridesPanel({ workspaceId, canManage, onChanged }: { w
       {revoking && (
         <Modal
           open
-          onClose={() => setRevoking(null)}
+          onClose={() => !busy && setRevoking(null)}
           title={`Revoke the override on ${featureLabel(revoking.featureKey)}?`}
           footer={
             <div className="flex justify-end gap-2">
@@ -848,7 +850,7 @@ function AddFeatureDialog({
   return (
     <Modal
       open
-      onClose={onClose}
+      onClose={() => !busy && onClose()}
       title="Add or remove features for this store"
       description="On top of its plan. The plan itself is not changed."
       footer={

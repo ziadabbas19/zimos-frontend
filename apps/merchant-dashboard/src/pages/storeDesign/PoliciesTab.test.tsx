@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import type { PaymentMethodList, StoreManualPaymentMethod } from "@store-builder/api-client";
-import { api, fake, testWorkspace } from "@/test/mocks";
+import { api, fake, testWorkspace, type ListedWorkspace } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { PoliciesTab } from "./PoliciesTab";
 import { buildPolicyTemplate, findPlaceholders, paymentsFrom, type PolicyContext } from "./policyTemplates";
@@ -104,6 +104,7 @@ describe("PoliciesTab", () => {
       role: "owner",
       settings: { legal, store_info: { enabled: true, phone: "01000000000" } },
     });
+    api.listWorkspaces.mockResolvedValue([workspace as ListedWorkspace]);
     const view = renderWithProviders(<PoliciesTab />, {
       locale: opts.locale,
       workspace: { currentWorkspace: workspace, workspaces: [workspace] },

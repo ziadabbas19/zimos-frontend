@@ -9,6 +9,8 @@ import {
   type CheckoutSettings,
   type StorefrontProductDetail,
 } from "@store-builder/api-client";
+import { codeIsOver } from "@/lib/couponRefusals";
+import { clearStoredCoupon } from "@/lib/storedCoupon";
 import { useCart } from "@/lib/CartProvider";
 import { STICKY_BAR_CLASS, useCartSheet, useQuickOrderSlot } from "@/lib/cartSheet";
 import { barTiers, rewardsLocale, useCartRewardsConfig } from "@/lib/cartRewards";
@@ -17,10 +19,11 @@ import { CartRewardsBar, appliedTogether, cartRewardsNoteText } from "@store-bui
 import { RewardDiscountRow, RoundingRow } from "../cart/RewardRows";
 import { storeHref } from "@/lib/storeHref";
 import { createStorefrontApiClient } from "@/lib/apiClient";
-import { useShippingQuote } from "@/lib/useShippingQuote";
-import { useShippingChoice } from "@/lib/shippingChoice";
+import type { QuoteLine } from "@/lib/useShippingQuote";
+import { pricedChoices } from "@/lib/pricedExtras";
+import { useQuotedShippingChoice } from "@/lib/shippingChoice";
 import { ShippingOptionPicker } from "../ShippingOptionPicker";
-import { ShippingFee } from "@/components/checkout/ShippingFee";
+import { ShippingFee, TaxRow } from "@/components/checkout/ShippingFee";
 import { bundlePricing, bundleTiers, type OrderBumpOffer } from "@/lib/commerce";
 import {
   formOf,
@@ -32,6 +35,7 @@ import {
   type OrderFormErrors,
   type OrderFormField,
   type OrderFormValues,
+  asksRegion,
 } from "@/lib/orderForm";
 import {
   afterOrder,
@@ -42,6 +46,7 @@ import {
   serverFieldErrors,
   type OrderLine,
 } from "@/lib/placeOrder";
+import type { OrderAttempt } from "@/lib/orderAttempt";
 import { placeOnlineOrder, usePaymentMethods } from "@/lib/payments";
 import { manualIdOf, placeManualOrder, useManualMethods, type ProofDraft } from "@/lib/manualPayments";
 import { PaymentMethodPicker } from "@/components/checkout/PaymentMethodPicker";
@@ -50,6 +55,7 @@ import type { CheckoutPayload } from "@store-builder/api-client";
 import dynamic from "next/dynamic";
 import { useCheckoutAutosave } from "@/lib/useCheckoutAutosave";
 import { useOrderFormFields } from "@/lib/useOrderFormFields";
+import { usePageRestored } from "@/lib/usePageRestored";
 import {
   defaultOfferOf,
   findVariant,
@@ -90,7 +96,7 @@ import { emptyOrderFormFor, useStoreCountry } from "@/lib/storeCountry";
 import { BundleAddToCartButton, BundlePicker, useBundleSelection } from "./BundlePicker";
 import { ProductBumpCards, useProductBumps } from "../offers/StoreOffers";
 import { CouponField } from "../offers/CouponField";
-import { DiscountRows, MinimumOrderNotice, clearStoredCoupon, codeToSend, discountOff, useCouponPreview, useStoredCoupon } from "../offers/CouponBits";
+import { DiscountRows, MinimumOrderNotice, codeToSend, discountOff, useCouponPreview, useStoredCoupon } from "../offers/CouponBits";
 import { OfferCountdown } from "./OfferCountdown";
 import { OptionPicker } from "./OptionPicker";
 import { setChosenVariantImage, variantImageOf } from "@/lib/variantImage";
@@ -290,6 +296,8 @@ export function ProductLanding({
   const [errors, setErrors] = useState<OrderFormErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  // Kept from a try whose answer never came to the next one (lib/orderAttempt).
+  const attempt = useRef<OrderAttempt | null>(null);
   const [bumpOn, setBumpOn] = useState(false);
   // Refused by the server since this page loaded (sold out, withdrawn): hidden.
   const [bumpGone, setBumpGone] = useState(false);
@@ -309,35 +317,47 @@ export function ProductLanding({
   const [proof, setProof] = useState<ProofDraft>({ payerNumber: "", file: null });
   const [proofErrs, setProofErrs] = useState<{ payerNumber?: string; file?: string }>({});
   const [redirecting, setRedirecting] = useState(false);
+  usePageRestored(() => {
+    setRedirecting(false);
+    setSubmitting(false);
+  });
 
   // The hook keys on the lines' content, so a fresh array each render is fine.
   const autosaveLines: OrderLine[] = mainLine ? [mainLine, ...bundleExtraLines] : [];
   if (bumpOn && bump) autosaveLines.push({ variantId: bump.variantId, offerId: bump.offerId, quantity: 1 });
   for (const b of productBumps.selected) autosaveLines.push({ variantId: b.variantId, offerId: b.offerId, quantity: 1 });
-  const autosave = useCheckoutAutosave({ client, workspaceId, values, lines: autosaveLines });
+  const autosave = useCheckoutAutosave({
+    client,
+    workspaceId,
+    values,
+    // The chosen options and answers go too, so a recovery link brings the line back whole.
+    lines: mainLine ? [{ ...mainLine, options: hasMenu ? menu.toInput() : undefined, customizations: custom.toInput() }, ...autosaveLines.slice(1)] : [],
+  });
   // A discount code: typed in the form, or from the link (?coupon=CODE); previewed by the server.
   // With none, the store's automatic discount.
   const allowCodes = formOptionsOf(fields).allow_discount_codes;
   const linkCoupon = useStoredCoupon(workspaceId);
   const [typedCode, setTypedCode] = useState<string | null>(null);
   const couponCode = allowCodes ? (typedCode ?? linkCoupon) : "";
-  const coupon = useCouponPreview(client, workspaceId, couponCode, autosaveLines);
   // The shopper's shipping option, when the store offers more than one (shippingChoice.ts).
-  // With cart rewards on, the quote also hears the code and the delivery chosen here, as on /checkout.
-  const shippingChoice = useShippingChoice(
-    useShippingQuote({
-      client,
-      workspaceId,
-      governorate: values.governorate,
-      country: values.country,
-      lines: autosaveLines,
-      choices: {
-        discountCode: coupon?.valid ? coupon.code : null,
-        deliveryMethod: values.deliveryMethod === "pickup" ? "pickup" : null,
-        deliveryZoneId: values.deliveryZoneId || null,
-      },
-    })
-  );
+  // The quote also hears the code, the delivery and the priced extras chosen here, as on /checkout.
+  const quoteLines: QuoteLine[] = mainLine
+    ? [{ ...mainLine, ...pricedChoices(product.customFields, custom.toInput(), menu.groups, menu.toInput()) }, ...autosaveLines.slice(1)]
+    : autosaveLines;
+  const coupon = useCouponPreview(client, workspaceId, couponCode, quoteLines);
+  const shippingChoice = useQuotedShippingChoice({
+    client,
+    workspaceId,
+    governorate: values.governorate,
+    country: values.country,
+    regionAsked: asksRegion(store?.checkout),
+    lines: quoteLines,
+    choices: {
+      discountCode: coupon?.valid ? coupon.code : null,
+      deliveryMethod: values.deliveryMethod === "pickup" ? "pickup" : null,
+      deliveryZoneId: values.deliveryZoneId || null,
+    },
+  });
   // The reward and the code as the server weighed them: a code the reward replaced takes nothing off.
   const weighedCode = coupon?.valid ? (shippingChoice.state.rewards?.coupon ?? null) : null;
   const codeReplaced = Boolean(weighedCode && !weighedCode.applied);
@@ -366,7 +386,7 @@ export function ProductLanding({
   const rewardOff = shipping.rewards && shipping.rewards.applied && !shipping.rewards.applied.freeShipping ? shipping.rewards.discountAmount : 0;
   // The code's amount as weighed with the reward when there is one (it may apply to what the reward left).
   const couponOff = weighedCode ? (weighedCode.applied ? weighedCode.amount : 0) : discountOff(shipping.extras, coupon);
-  const exact = itemsSubtotal + shipping.amount - (codeShipsFree ? 0 : couponOff) - rewardOff;
+  const exact = itemsSubtotal + shipping.amount + (shipping.tax?.amount ?? 0) - (codeShipsFree ? 0 : couponOff) - rewardOff;
   // Whole pounds, where the store asks for them: the same cut the order gets.
   const rounding = roundingOff(exact, store);
   const total = exact - rounding;
@@ -481,6 +501,7 @@ export function ProductLanding({
       if (manualChosen) {
         // Placed unpaid like cash on delivery; the server prices it and keeps the payment token.
         const { order } = await placeManualOrder({
+          attempt,
           client,
           workspaceId,
           payload: payload as CheckoutPayload,
@@ -493,6 +514,7 @@ export function ProductLanding({
       }
       if (method.method !== "cod") {
         const { next, external } = await placeOnlineOrder({
+          attempt,
           client,
           workspaceId,
           basePath,
@@ -509,6 +531,7 @@ export function ProductLanding({
         return;
       }
       const order = await placeCodOrder({
+        attempt,
         client,
         workspaceId,
         payload: payload as CheckoutPayload,
@@ -528,6 +551,8 @@ export function ProductLanding({
         setBumpGone(true);
         productBumps.reset();
       }
+      // A code that is over goes with its refusal: the next press places the order without it.
+      if (codeIsOver(err)) setTypedCode("");
       const fromServer = serverFieldErrors(err, t.form.errors);
       const invalid = FIELD_ORDER.filter((k) => fromServer[k]);
       if (invalid.length > 0) {
@@ -719,6 +744,7 @@ export function ProductLanding({
                 <ShippingFee line={shipping.line} />
               </dd>
             </div>
+            <TaxRow tax={shipping.tax} />
             <RoundingRow amount={rounding} />
             <div className="flex justify-between gap-3 border-t border-line pt-2 text-base font-bold text-ink">
               <dt>{t.form.total}</dt>

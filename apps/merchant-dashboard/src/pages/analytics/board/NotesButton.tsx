@@ -14,7 +14,7 @@ import { Select } from "@/components/Select";
 import { Sheet } from "@/components/Sheet";
 import { apiClient } from "@/lib/apiClient";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { dayString, parseDay } from "@/lib/reportRange";
+import { dayString, parseDay, storeToday } from "@/lib/reportRange";
 import { fmt, useCommon, useT, type Messages } from "@/i18n/LocaleContext";
 import type { Timeline } from "./timeline";
 import { dateFormat } from "@/lib/dates";
@@ -93,7 +93,7 @@ interface Draft {
   startsOn: string;
   endsOn: string;
 }
-const blank = (): Draft => ({ title: "", description: "", category: "marketing", startsOn: dayString(new Date()), endsOn: "" });
+const blank = (): Draft => ({ title: "", description: "", category: "marketing", startsOn: dayString(storeToday()), endsOn: "" });
 
 function dayName(day: string): string {
   const date = parseDay(day);

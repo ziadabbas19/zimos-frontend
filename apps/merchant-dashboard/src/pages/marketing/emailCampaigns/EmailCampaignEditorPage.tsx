@@ -632,8 +632,8 @@ export function EmailCampaignEditorPage() {
         (campaign && !["draft", "scheduled"].includes(campaign.status) ? (
           <CampaignResult campaign={campaign} overview={overview} onChange={onSaved} />
         ) : (
-          // Keyed by status only: a new draft's first save keeps the editor (and the step) as it is.
-          <CampaignEditor key={campaign ? campaign.status : "draft"} initial={campaign} overview={overview} onSaved={onSaved} />
+          // One editor from the first save through scheduling and back: what is being written stays in it.
+          <CampaignEditor initial={campaign} overview={overview} onSaved={onSaved} />
         ))}
     </DataState>
   );

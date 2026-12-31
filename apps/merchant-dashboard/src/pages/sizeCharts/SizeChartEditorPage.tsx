@@ -8,11 +8,11 @@ import {
   sizeChartDelete,
   sizeChartGet,
   sizeChartUpdate,
-  type Product,
   type SizeChart,
   type SizeChartPayload,
   type SizeChartUnit,
 } from "@store-builder/api-client";
+import { listAllProducts } from "@/lib/allProducts";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -35,6 +35,8 @@ import type { ContextMenuItem } from "@/components/ContextMenu";
 import { useToast } from "@/components/Toast";
 import { ImageUrlInput } from "@/pages/catalog/components/ImageUrlInput";
 import { ItemMenu } from "@/pages/catalog/media/ItemMenu";
+import { usePermission } from "@/lib/usePermission";
+import { ViewOnly } from "@/components/ViewOnly";
 import { AttachList } from "./AttachList";
 import { SizeChartGrid, type GridColumn } from "./SizeChartGrid";
 import { SIZE_CHART_STRINGS } from "./sizeChartStrings";
@@ -89,19 +91,6 @@ function toDraft(chart: SizeChart | null): Draft {
   };
 }
 
-/** The store's products for the tick list: the newest 600 at most (three pages of the list). */
-async function loadProducts(workspaceId: string): Promise<{ products: Product[]; complete: boolean }> {
-  const products: Product[] = [];
-  let cursor: string | undefined;
-  for (let page = 0; page < 3; page += 1) {
-    const result = await apiClient.listProducts(workspaceId, { limit: 200, cursor });
-    products.push(...result.products);
-    if (!result.nextCursor) return { products, complete: true };
-    cursor = result.nextCursor;
-  }
-  return { products, complete: false };
-}
-
 /**
  * Products → Size charts → one chart (change products.manage):
  * its name and unit and the sizes as a grid, open; the note with the "how to
@@ -118,12 +107,15 @@ export function SizeChartEditorPage() {
     [workspaceId, chartId]
   );
   const back = { to: "/size-charts", label: t.back };
+  const canManage = usePermission("products.manage");
 
   if (!chartId) {
     return (
       <div className="max-w-6xl">
         <UnsavedGuardProvider>
-          <SizeChartForm chart={null} />
+          <ViewOnly may={canManage}>
+            <SizeChartForm chart={null} />
+          </ViewOnly>
         </UnsavedGuardProvider>
       </div>
     );
@@ -143,7 +135,9 @@ export function SizeChartEditorPage() {
   return (
     <div className="max-w-6xl">
       <UnsavedGuardProvider>
-        <SizeChartForm key={chart.data.id} chart={chart.data} onSaved={(saved) => chart.setData(saved)} />
+        <ViewOnly may={canManage}>
+          <SizeChartForm key={chart.data.id} chart={chart.data} onSaved={(saved) => chart.setData(saved)} />
+        </ViewOnly>
       </UnsavedGuardProvider>
     </div>
   );
@@ -169,7 +163,7 @@ function SizeChartForm({ chart, onSaved }: { chart: SizeChart | null; onSaved?: 
   // The note's fold opens by itself when it holds something, and when its picture's link is refused.
   const [noteOpen, setNoteOpen] = useState(() => Boolean(saved.noteAr || saved.noteEn || saved.imageUrl));
 
-  const catalog = useAsync(() => loadProducts(workspaceId), [workspaceId]);
+  const catalog = useAsync(() => listAllProducts(workspaceId).then(({ products, nextCursor }) => ({ products, complete: nextCursor === null })), [workspaceId]);
   const collections = useAsync(() => apiClient.listCollections(workspaceId), [workspaceId]);
 
   const edited = JSON.stringify(draft) !== JSON.stringify(saved);

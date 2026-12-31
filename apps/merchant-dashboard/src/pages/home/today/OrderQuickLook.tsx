@@ -13,7 +13,7 @@ import { countOf } from "@/lib/plural";
 import { providerName } from "@/lib/providers";
 import { formatRelativeTime } from "@/lib/relativeTime";
 import { isPlainNavigationClick, useViewNavigate } from "@/lib/viewTransition";
-import { CONFIRM_ROLES, MANAGE_ROLES } from "@/pages/confirmation/confirmationRoles";
+import { hasAnyPermission } from "@/lib/permissions";
 import { OrderLineThumb } from "@/pages/orders/components/OrderLineThumb";
 import { STAGE_TONE, useOrderLabels } from "@/pages/orders/orderLabels";
 
@@ -160,9 +160,8 @@ export function OrderQuickLook({ order, open, onOpenChange }: OrderQuickLookProp
         .filter((part, i, all) => all.indexOf(part) === i)
         .join(getLocale() === "ar" ? "، " : ", ")
     : "";
-  // The confirmation queue is for the roles that confirm or manage orders (confirmationRoles.ts).
-  const role = currentWorkspace?.role ?? "";
-  const worksQueue = CONFIRM_ROLES.has(role) || MANAGE_ROLES.has(role);
+  // The confirmation queue is for whoever may confirm or manage orders.
+  const worksQueue = hasAnyPermission(currentWorkspace?.permissions, ["orders.confirm", "orders.manage"]);
   const next = nextStepOf(order.stage, order.id, t, worksQueue);
   const NextIcon = next?.icon;
 

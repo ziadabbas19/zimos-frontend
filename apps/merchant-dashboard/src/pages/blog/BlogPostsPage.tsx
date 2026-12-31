@@ -13,6 +13,7 @@ import {
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import type { ContextMenuItem } from "@/components/ContextMenu";
 import { DataState } from "@/components/DataState";
+import { RefreshFailed } from "@/components/RefreshFailed";
 import { EmptyState } from "@/components/EmptyState";
 import { IconBlog, IconDelete, IconEdit, IconExternal, IconPlus, IconSearch, IconTree } from "@/components/icons";
 import { ChipRow, FilterChoice, FilterGroup, FilterSheet, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
@@ -320,6 +321,7 @@ export function BlogPostsPage() {
         )
       ) : (
         <div aria-busy={waiting || undefined} className={cn("transition-opacity duration-[var(--dur-fade)] ease-[var(--ease-out)] motion-reduce:transition-none", waiting && "opacity-60")}>
+          <RefreshFailed list={list} />
           {compact ? (
             <ul aria-label={words.blog} className="flex flex-col gap-2.5">
               {lines}

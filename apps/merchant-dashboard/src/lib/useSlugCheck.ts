@@ -7,13 +7,25 @@ export type SlugCheckState =
   | { status: "empty" }
   | { status: "checking" }
   | { status: "available" }
-  | { status: "unavailable"; result: SlugCheckResult }
+  /** `free`: another address like it that nobody has, once one is found. */
+  | { status: "unavailable"; result: SlugCheckResult; free?: string }
   | { status: "error"; message: string };
 
 /** A verdict, remembered together with the address it was about. */
 type Settled = Exclude<SlugCheckState, { status: "empty" } | { status: "checking" }>;
 
 const DEBOUNCE_MS = 400;
+/** The longest address the server takes. */
+const MAX_LENGTH = 63;
+
+/** The first of my-store-2, -3, -4 that is free, as the server names a store whose address is taken. */
+async function freeAddressLike(slug: string, signal: AbortSignal): Promise<string | undefined> {
+  for (const suffix of ["-2", "-3", "-4"]) {
+    const candidate = slug.slice(0, MAX_LENGTH - suffix.length) + suffix;
+    if ((await apiClient.checkWorkspaceSlug(candidate, signal)).available) return candidate;
+  }
+  return undefined;
+}
 
 /**
  * Live availability for a store address as the merchant types it.
@@ -49,6 +61,10 @@ export function useSlugCheck(slug: string): SlugCheckState {
           slug,
           state: result.available ? { status: "available" } : { status: "unavailable", result },
         });
+        if (result.reason !== "taken") return;
+        // An offer beside the verdict: one that can't be looked for leaves the verdict as it is.
+        const free = await freeAddressLike(slug, controller.signal).catch(() => undefined);
+        if (free && !controller.signal.aborted) setSettled({ slug, state: { status: "unavailable", result, free } });
       } catch (err) {
         if (controller.signal.aborted) return;
         // An aborted fetch surfaces as an AbortError in some browsers rather

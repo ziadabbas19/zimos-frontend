@@ -58,6 +58,13 @@ describe("the work counts", () => {
     expect(api.getConfirmationQueueCounts).toHaveBeenCalledTimes(2);
   });
 
+  it("a count this member may not read is not asked for", async () => {
+    // An order operator: orders, but neither the inbox nor the reviews.
+    const { result } = renderHook(() => useWorkCounts(workspaceId, ["orders.view", "orders.manage"]));
+    await waitFor(() => expect(result.current).toEqual({ toConfirm: 3, toShip: 5, unread: null, reviews: null }));
+    expect([reads.unread, reads.reviews]).toEqual([0, 0]);
+  });
+
   it("one that fails shows no number, and the others stand", async () => {
     api.getOrderPipeline.mockRejectedValue(new Error("down"));
     const { result } = renderHook(() => useWorkCounts(workspaceId));

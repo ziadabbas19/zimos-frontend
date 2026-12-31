@@ -37,6 +37,16 @@ export function setElementField(
   return sections.map((section) => (section === owner ? next : section));
 }
 
+/** Notes on the "HTML code" elements of a block when its code was stored. */
+export function markCodeSaved(sections: PageSection[], blockId: string, at: string): PageSection[] {
+  const next = sections.map((section) =>
+    sectionElements(section)
+      .filter((el) => el.props?.blockId === blockId && el.props.savedAt !== at)
+      .reduce((now, el) => setElementProp(now, el, "savedAt", at), section)
+  );
+  return next.some((section, i) => section !== sections[i]) ? next : sections;
+}
+
 // --- what a publish changes ---------------------------------------------------
 
 /**
@@ -44,7 +54,7 @@ export function setElementField(
  * hands keys back in its own order, while a save answers with the keys as
  * they were sent — so two equal trees can differ as plain JSON text.
  */
-function stable(value: unknown): string {
+export function stable(value: unknown): string {
   if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "null";
   if (Array.isArray(value)) return `[${value.map(stable).join(",")}]`;
   const record = value as Record<string, unknown>;

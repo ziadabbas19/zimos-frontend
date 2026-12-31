@@ -55,9 +55,23 @@ export function useDocumentError() {
   };
 }
 
-/** Opens a PDF the API sent in a new tab. */
-export function openBlob(blob: Blob): void {
+/**
+ * Opens a PDF the API makes, in a new tab. The tab opens at once, while the
+ * press still counts as the merchant's (Safari blocks one opened after a
+ * wait), and closes again when there is no PDF to show.
+ */
+export async function openPdf(make: () => Promise<Blob>): Promise<void> {
+  const tab = window.open("", "_blank");
+  if (tab) tab.opener = null;
+  let blob: Blob;
+  try {
+    blob = await make();
+  } catch (err) {
+    tab?.close();
+    throw err;
+  }
   const url = URL.createObjectURL(blob);
-  window.open(url, "_blank", "noopener");
+  if (tab) tab.location.href = url;
+  else window.open(url, "_blank", "noopener");
   window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

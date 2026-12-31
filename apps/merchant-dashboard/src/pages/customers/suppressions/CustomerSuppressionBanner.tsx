@@ -6,10 +6,10 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useAsync } from "@/lib/useAsync";
 import { formatDate } from "@/lib/format";
+import { hasPermission } from "@/lib/permissions";
 import { fmt, useT } from "@/i18n/LocaleContext";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useToast } from "@/components/Toast";
-import { canManageCustomers } from "../crm/crmAccess";
 import { SUPPRESSION_STRINGS } from "./suppressionStrings";
 
 /**
@@ -23,7 +23,7 @@ export function CustomerSuppressionBanner({ email }: { email: string | null | un
   const t = useT(SUPPRESSION_STRINGS);
   const workspaceId = useWorkspaceId();
   const { currentWorkspace } = useWorkspace();
-  const manager = canManageCustomers(currentWorkspace?.role);
+  const manager = hasPermission(currentWorkspace?.permissions, "customers.manage");
   const toast = useToast();
   // An address shown masked to this role («m***@example.com») is not one the list can be asked about.
   const address = email && /^[^\s@*]+@[^\s@*]+$/.test(email.trim()) ? email.trim() : null;

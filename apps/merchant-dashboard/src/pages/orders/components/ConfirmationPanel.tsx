@@ -18,8 +18,9 @@ import { formatDateTime } from "@/lib/format";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
+import { hasPermission } from "@/lib/permissions";
 import { useToast } from "@/components/Toast";
-import { CONFIRM_ROLES, MANAGE_ROLES, minutesUntil, useNow } from "@/pages/confirmation/confirmationRoles";
+import { minutesUntil, useNow } from "@/pages/confirmation/confirmationRoles";
 import { ChannelPicker, WhatsAppButton, useChannelLabels } from "@/pages/confirmation/confirmationChannel";
 import { CustomizationList } from "./CustomizationList";
 import { LockedOrderNotice, isLockedOrder, useConfirmBlockedText } from "@/components/OrdersLock";
@@ -129,9 +130,8 @@ export function ConfirmationPanel({ order, onChanged }: { order: Order; onChange
     ) : null;
   }
 
-  const role = currentWorkspace?.role ?? "";
-  const canConfirm = CONFIRM_ROLES.has(role);
-  const canManage = MANAGE_ROLES.has(role);
+  const canConfirm = hasPermission(currentWorkspace?.permissions, "orders.confirm");
+  const canManage = hasPermission(currentWorkspace?.permissions, "orders.manage");
   const heldMinutes = task?.lockedBy ? minutesUntil(task.lockExpiresAt, now) : 0;
   // The holder themselves may confirm here; the server allows it.
   const heldByOther = Boolean(task?.lockedBy) && task?.lockedBy?.id !== user?.id && heldMinutes > 0;

@@ -84,13 +84,15 @@ export interface CartTotalInput {
   shipping: number;
   /** The checkout's add-ons that are not cart lines (the order bump, gift wrap). */
   extras?: number;
-  /** The store's automatic discount the quote says the order gets (0 with a code typed: the server settles the code). */
+  /** The store's automatic discount the quote says the order gets; at checkout, the code's amount when one goes with the order. */
   automaticOff?: number;
+  /** The tax the order will add (the quote's; 0 while it is not known). */
+  tax?: number;
   /** The quote's `rewards`, or null. */
   rewards?: CartRewardsQuote | null;
 }
 
 /** The estimated total, the same sum in the drawer, the cart page and the checkout. */
-export function cartTotal({ subtotal, shipping, extras = 0, automaticOff = 0, rewards = null }: CartTotalInput): number {
-  return Number(subtotal) + extras + shipping - automaticOff - (rewards ? rewards.discountAmount : 0);
+export function cartTotal({ subtotal, shipping, extras = 0, automaticOff = 0, tax = 0, rewards = null }: CartTotalInput): number {
+  return Number(subtotal) + extras + shipping + tax - automaticOff - (rewards ? rewards.discountAmount : 0);
 }

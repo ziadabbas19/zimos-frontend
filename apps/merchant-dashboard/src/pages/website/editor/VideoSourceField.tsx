@@ -109,6 +109,9 @@ export function VideoSourceField({
   const [follow, setFollow] = useState<"idle" | "busy" | "failed">("idle");
   // The last paste: an answer for an older one is dropped.
   const turn = useRef(0);
+  // A link takes a moment to follow: what it leads to goes into the section as it is by then.
+  const latestChange = useRef(onChange);
+  latestChange.current = onChange;
   const [picking, setPicking] = useState(false);
   const [draft, setDraft] = useState(value);
   const [seen, setSeen] = useState(value);
@@ -141,10 +144,10 @@ export function VideoSourceField({
     const next = parseVideoSource(text);
     if (next.ok) {
       setSent(next.src);
-      onChange("url", next.src);
+      latestChange.current("url", next.src);
     } else if (next.problem === "empty") {
       setSent("");
-      onChange("url", "");
+      latestChange.current("url", "");
     }
   }
 

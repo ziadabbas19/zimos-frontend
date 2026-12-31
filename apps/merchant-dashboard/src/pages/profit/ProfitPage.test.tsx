@@ -74,6 +74,13 @@ describe("ProfitPage", () => {
     );
   });
 
+  it("claims no margin when not one delivered unit has a cost", async () => {
+    api.getAnalyticsSummary.mockResolvedValue(summary({ productCost: 0, grossProfit: 100000, deliveredItemsRevenue: 100000, costCoverage: 0 }));
+    renderWithProviders(<ProfitPage />, { route: "/profit" });
+    expect(await screen.findByText("Gross margin")).toBeInTheDocument();
+    expect(screen.queryByText(/100(\.0)?%/)).not.toBeInTheDocument();
+  });
+
   it("says nothing was delivered rather than drawing an empty breakdown", async () => {
     api.getAnalyticsSummary.mockResolvedValue(
       summary({ deliveredItemsRevenue: 0, productCost: 0, grossProfit: 0, costCoverage: null }, 0)

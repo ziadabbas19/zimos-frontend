@@ -175,8 +175,7 @@ function SwitchBody({
         billingCycle: target.cycle,
         // Sent only when there was a choice: any other switch has one timing.
         ...(choices && shown.timing ? { timing: shown.timing } : {}),
-        // With a code, what is due now is the preview's price after it.
-        expectedAmount: preview.referralCode && shown.amountDue > 0 ? preview.referralCode.after : shown.amountDue,
+        expectedAmount: chargedNow(shown),
         ...(preview.referralCode ? { referralCode: preview.referralCode.code.code } : {}),
       });
       onDone(result);
@@ -397,7 +396,7 @@ function TimingChoice({
           const renewal = option.nextRenewal ? formatMinorMoney(option.nextRenewal.amount, option.nextRenewal.currency) : "";
           const hint =
             choice === "now"
-              ? fmt(s.timingNowHint, { amount: formatMinorMoney(option.amountDue, option.currency), plan })
+              ? fmt(s.timingNowHint, { amount: formatMinorMoney(chargedNow({ ...preview, ...option }), option.currency), plan })
               : fmt(s.timingLaterHint, { plan, date: formatDate(option.effectiveAt), amount: renewal });
           return (
             <label
@@ -426,10 +425,13 @@ function blockedText(preview: PlanSwitchPreview, s: PlanSwitchText): string {
   return fmt(s.blockedNoMethod, { currency: preview.currency });
 }
 
+/** What is charged now: the switch's amount, or what a code brings it to. */
+const chargedNow = (preview: PlanSwitchPreview) => (preview.referralCode && preview.amountDue > 0 ? preview.referralCode.after : preview.amountDue);
+
 /** The confirm button's words; null when there is nothing to confirm. */
 function confirmLabelOf(preview: PlanSwitchPreview, s: PlanSwitchText): string | null {
   if (preview.kind === "none") return preview.replaces ? s.confirmKeep : null;
-  if (preview.amountDue > 0) return fmt(s.confirmPay, { amount: formatMinorMoney(preview.amountDue, preview.currency) });
+  if (chargedNow(preview) > 0) return fmt(s.confirmPay, { amount: formatMinorMoney(chargedNow(preview), preview.currency) });
   if (preview.kind === "scheduled") {
     const date = formatDate(preview.effectiveAt);
     if (preview.reason === "upgrade") return fmt(s.confirmLater, { date });
@@ -489,7 +491,7 @@ function PreviewDetails({ preview, view }: { preview: PlanSwitchPreview; view: S
 
   const rows: Array<{ label: string; value: ReactNode }> = [];
   if (preview.amountDue > 0) {
-    rows.push({ label: s.dueNow, value: <span className="tabular font-medium">{formatMinorMoney(preview.amountDue, preview.currency)}</span> });
+    rows.push({ label: s.dueNow, value: <span className="tabular font-medium">{formatMinorMoney(chargedNow(preview), preview.currency)}</span> });
   }
   if (proration && preview.kind === "upgrade") {
     rows.push({
@@ -507,7 +509,7 @@ function PreviewDetails({ preview, view }: { preview: PlanSwitchPreview; view: S
   if (preview.kind !== "none") {
     rows.push({
       label: s.starts,
-      value: preview.effective === "on_payment" ? s.startsOnPayment : preview.effective === "period_end" ? date : s.startsNow,
+      value: preview.effective === "on_payment" && chargedNow(preview) > 0 ? s.startsOnPayment : preview.effective === "period_end" ? date : s.startsNow,
     });
   }
   // A free plan has no renewal: no row. A move's follows its payment (see renewalLine).
@@ -538,7 +540,7 @@ function PreviewDetails({ preview, view }: { preview: PlanSwitchPreview; view: S
           ))}
         </dl>
       )}
-      {preview.chargeExpiry ? (
+      {preview.amountDue > 0 && chargedNow(preview) === 0 ? null : preview.chargeExpiry ? (
         // The server says how long the charge would live (an upgrade or a move).
         <p className="text-xs text-ink-soft">
           {fmt(s.notPaidBy, { date: formatDateTime(preview.chargeExpiry.expiresAt), hours: formatHours(preview.chargeExpiry.hours, locale) })}

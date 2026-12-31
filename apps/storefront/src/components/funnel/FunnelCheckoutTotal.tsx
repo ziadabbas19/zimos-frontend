@@ -3,11 +3,11 @@
 import type { ApiClient, StorefrontCouponPreview } from "@store-builder/api-client";
 import { useStore } from "@/lib/StoreContext";
 import type { OrderBumpOffer } from "@/lib/commerce";
-import type { OrderFormValues } from "@/lib/orderForm";
+import { asksRegion, type OrderFormValues } from "@/lib/orderForm";
 import { roundingOff } from "@/lib/roundTotal";
 import { useShippingQuote, type QuoteLine } from "@/lib/useShippingQuote";
 import { RoundingRow } from "@/components/cart/RewardRows";
-import { ShippingFee } from "@/components/checkout/ShippingFee";
+import { ShippingFee, TaxRow } from "@/components/checkout/ShippingFee";
 import { DiscountRows, discountOff } from "@/components/offers/CouponBits";
 
 /**
@@ -43,7 +43,21 @@ export function FunnelCheckoutTotal({
   currency?: string;
 }) {
   const { t, money, store } = useStore();
-  const quote = useShippingQuote({ client, workspaceId, funnelId, governorate: values.governorate, country: values.country, lines });
+  const quote = useShippingQuote({
+    client,
+    workspaceId,
+    funnelId,
+    governorate: values.governorate,
+    country: values.country,
+    regionAsked: asksRegion(store?.checkout),
+    lines,
+    // Sent for the tax, which is charged on what is left after the code and on this delivery.
+    choices: {
+      discountCode: coupon?.valid ? coupon.code : null,
+      deliveryMethod: values.deliveryMethod === "pickup" ? "pickup" : null,
+      deliveryZoneId: values.deliveryZoneId || null,
+    },
+  });
 
   // The same three ways the store's own checkout prices a delivery: collected
   // from the store, the chosen area's fee, or the governorate's.
@@ -56,7 +70,7 @@ export function FunnelCheckoutTotal({
   const line = !known ? quote.line : shipping > 0 ? { kind: "amount" as const, amount: shipping } : { kind: "free" as const };
 
   const off = codeShipsFree ? 0 : discountOff(quote.extras, coupon);
-  const exact = unit + (bump?.priceAmount ?? 0) + shipping - off;
+  const exact = unit + (bump?.priceAmount ?? 0) + shipping + (quote.tax?.amount ?? 0) - off;
   const rounding = roundingOff(exact, store);
 
   return (
@@ -79,6 +93,7 @@ export function FunnelCheckoutTotal({
           <ShippingFee line={line} currency={currency} />
         </dd>
       </div>
+      <TaxRow tax={quote.tax} currency={currency} />
       <RoundingRow amount={rounding} currency={currency} />
       <div className="flex justify-between gap-3 border-t border-line pt-2 text-base font-bold text-ink">
         <dt>{t.form.total}</dt>

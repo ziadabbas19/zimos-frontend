@@ -12,6 +12,7 @@ import { CanLink } from "@/components/Can";
 import { useAuth } from "@/context/AuthContext";
 import { useAsync } from "@/lib/useAsync";
 import { getErrorMessage } from "@/lib/errors";
+import { requestIdFor, settleRequest } from "@/lib/requestId";
 import * as adminApi from "@/lib/adminApi";
 import { formatDate, formatDateTime, formatMinorMoneyExact, minorUnitDigits } from "@/lib/format";
 import { P } from "@/lib/permissions";
@@ -32,7 +33,14 @@ import { planMoveLabel, voidLabel } from "@/lib/planMove";
  * A pending charge the server marks `voidable` (PLAN_SWITCH_ENABLED, no
  * transfer for it waiting for review) can be voided with a reason.
  */
-export function SubscriptionCharges({ workspaceId }: { workspaceId: string }) {
+export function SubscriptionCharges({
+  workspaceId,
+  onChanged,
+}: {
+  workspaceId: string;
+  /** Something here changed what the store's other cards read (its status, period, balance, audit log). */
+  onChanged?: () => void;
+}) {
   const toast = useToast();
   const { can } = useAuth();
   const canRecord = can(P.PAYMENTS_RECORD);
@@ -46,6 +54,7 @@ export function SubscriptionCharges({ workspaceId }: { workspaceId: string }) {
     try {
       setData(await adminApi.setBillingCycle(workspaceId, cycle));
       toast.success(`Switched to ${cycle === "yearly" ? "annual" : "monthly"} billing from the next charge.`);
+      onChanged?.();
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
@@ -63,6 +72,7 @@ export function SubscriptionCharges({ workspaceId }: { workspaceId: string }) {
       const { created } = await adminApi.createCharge(workspaceId);
       toast.success(created ? "Next charge created. Record the payment once it arrives." : "A charge is already open.");
       await refresh({ silent: true });
+      onChanged?.();
     } catch (err) {
       toast.error(getErrorMessage(err));
     } finally {
@@ -114,12 +124,16 @@ export function SubscriptionCharges({ workspaceId }: { workspaceId: string }) {
               ? ` Commission of ${formatMinorMoneyExact(charge.commission.suggestedCommission, charge.currency)} suggested.`
               : "";
             toast.success(
-              codeLapsed
+              // A void charge that stays void was credited, or kept to refund: its note says which.
+              charge.status === "void"
+                ? "Payment recorded. The charge stays void; its note says where the money went."
+                : codeLapsed
                 ? "Payment recorded. The referral code is no longer active, so no discount or commission applied."
                 : `Payment recorded; the charge is ${charge.status}.${commission}`
             );
             setRecording(null);
             void refresh({ silent: true });
+            onChanged?.();
           }}
         />
       )}
@@ -131,11 +145,14 @@ export function SubscriptionCharges({ workspaceId }: { workspaceId: string }) {
           onGranted={(next) => {
             setData(next);
             toast.success(
-              next.term.kind === "free_months"
+              next.replayed
+                ? "An earlier try had already saved this, so nothing was done twice."
+                : next.term.kind === "free_months"
                 ? `${next.term.months} free month(s) granted. The period now ends ${formatDate(next.term.endsAt)}.`
                 : `Special price granted for the next ${next.term.chargesTotal} charge(s).`
             );
             setGranting(false);
+            onChanged?.();
           }}
         />
       )}
@@ -147,6 +164,7 @@ export function SubscriptionCharges({ workspaceId }: { workspaceId: string }) {
             toast.success("Charge voided. Nothing is owed for it.");
             setVoiding(null);
             void refresh({ silent: true });
+            onChanged?.();
           }}
         />
       )}
@@ -167,6 +185,7 @@ export function SubscriptionCharges({ workspaceId }: { workspaceId: string }) {
             );
             setReversing(null);
             void refresh({ silent: true });
+            onChanged?.();
           }}
         />
       )}
@@ -379,9 +398,13 @@ function SpecialTermsModal({
         note: note.trim(),
       };
     }
+    // Kept until the answer arrives, so a retry after a lost one is the same grant (lib/requestId).
+    const request = `special-terms:${workspaceId}:${JSON.stringify(payload)}`;
     setBusy(true);
     try {
-      onGranted(await adminApi.grantSpecialTerms(workspaceId, payload));
+      const granted = await adminApi.grantSpecialTerms(workspaceId, payload, requestIdFor(request));
+      settleRequest(request);
+      onGranted(granted);
     } catch (err) {
       setError(getErrorMessage(err));
       setBusy(false);
@@ -664,9 +687,10 @@ function ChargesTable({
                 </Td>
                 {actions && (
                   <Td className="text-end whitespace-nowrap">
-                    {unpaid && onRecord && (
+                    {/* Money can still arrive for a void charge, once: a second record of it writes nothing. */}
+                    {unpaid && !(c.status === "void" && c.amountPaid != null) && onRecord && (
                       <Button size="sm" variant="outline" onClick={() => onRecord(c)}>
-                        <Banknote /> Record payment
+                        <Banknote /> {c.status === "void" ? "Record late payment" : "Record payment"}
                       </Button>
                     )}
                     {/* Only a payment recorded here can be undone: gateway money really moved. */}
@@ -729,6 +753,7 @@ function RecordPaymentModal({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const today = localToday();
+  const isVoid = charge.status === "void";
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -760,8 +785,12 @@ function RecordPaymentModal({
     <Modal
       open
       onClose={() => !busy && onClose()}
-      title="Record payment"
-      description={`Charge for ${formatDate(charge.periodStart)} – ${formatDate(charge.periodEnd)}: ${formatMinorMoneyExact(due, charge.currency)} due.`}
+      title={isVoid ? "Record late payment" : "Record payment"}
+      description={
+        isVoid
+          ? `Void charge for ${formatDate(charge.periodStart)} – ${formatDate(charge.periodEnd)}. Nothing is owed for it.`
+          : `Charge for ${formatDate(charge.periodStart)} – ${formatDate(charge.periodEnd)}: ${formatMinorMoneyExact(due, charge.currency)} due.`
+      }
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={busy}>
@@ -775,11 +804,19 @@ function RecordPaymentModal({
     >
       <form id="record-payment-form" onSubmit={submit} className="space-y-4">
         {error && <Alert variant="danger">{error}</Alert>}
-        <Alert>
-          This marks the charge paid exactly as an online payment would: the subscription becomes active for this
-          period, the referral code is checked again now, and any agent commission is worked out on the amount you
-          enter. Zimos moves no money. A mistake can be undone with Reverse payment.
-        </Alert>
+        {isVoid ? (
+          <Alert>
+            This charge is void, so recording money for it does not start or renew the subscription. The amount goes to
+            the store's prepaid balance
+            {charge.targetPlanId ? ", unless the plan change it was for can still be made: then the store moves to that plan now" : ""}.
+          </Alert>
+        ) : (
+          <Alert>
+            This marks the charge paid exactly as an online payment would: the subscription becomes active for this
+            period, the referral code is checked again now, and any agent commission is worked out on the amount you
+            enter. Zimos moves no money. A mistake can be undone with Reverse payment.
+          </Alert>
+        )}
         {charge.onlinePaymentInProgress && (
           <Alert variant="danger">
             The merchant has an online payment in progress for this charge. Recording a payment here closes it in

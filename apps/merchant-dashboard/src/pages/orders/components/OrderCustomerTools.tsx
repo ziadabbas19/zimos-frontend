@@ -9,11 +9,12 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { CopyButton } from "@/components/CopyButton";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { Modal } from "@/components/Modal";
+import { FormModal } from "@/components/FormModal";
 import { TextField } from "@/components/Field";
 import { useToast } from "@/components/Toast";
 import { useOrderErrorMessage } from "../orderErrors";
 import { formValue } from "@/components/OrdersLock";
+import { usePermission } from "@/lib/usePermission";
 
 const STRINGS = {
   en: {
@@ -79,6 +80,8 @@ export function OrderContactTools({ order, onChanged }: { order: Order; onChange
   const [blocking, setBlocking] = useState(false);
   const [editing, setEditing] = useState(false);
   const phone = order.contactSnapshot?.phone ?? "";
+  const canEdit = usePermission("orders.manage");
+  const canBlock = usePermission("customers.manage");
 
   return (
     <div className="mt-2 flex flex-wrap gap-2">
@@ -89,10 +92,10 @@ export function OrderContactTools({ order, onChanged }: { order: Order; onChange
           {t.customerPage}
         </Link>
       )}
-      {onChanged && (
+      {canEdit && onChanged && (
         <IconButton icon={IconEdit} label={t.edit} variant="outline" onClick={() => setEditing(true)} />
       )}
-      {phone && (
+      {canBlock && phone && (
         <Button variant="outline" size="sm" className="min-h-11 gap-1.5 text-danger" onClick={() => setBlocking(true)}>
           <IconBlock className="size-4" aria-hidden />
           {t.block}
@@ -171,7 +174,7 @@ function EditContactDialog({ order, onClose, onSaved }: { order: Order; onClose:
   }
 
   return (
-    <Modal open onClose={busy ? () => undefined : onClose} title={t.editTitle} description={t.editHint}>
+    <FormModal open onClose={busy ? () => undefined : onClose} title={t.editTitle} description={t.editHint}>
       <form onSubmit={submit} className="space-y-3" noValidate>
         {error && <p className="text-sm text-danger" role="alert">{error}</p>}
         <TextField label={t.fullName} required value={fullName} maxLength={200} onChange={(e) => setFullName(e.target.value)} />
@@ -187,7 +190,7 @@ function EditContactDialog({ order, onClose, onSaved }: { order: Order; onClose:
           </Button>
         </div>
       </form>
-    </Modal>
+    </FormModal>
   );
 }
 

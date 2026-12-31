@@ -235,7 +235,6 @@ export function SettingsLayout({
   const ui = useT(SEARCH_UI_STRINGS);
   const { locale } = useLocale();
   const { currentWorkspace } = useWorkspace();
-  const role = currentWorkspace?.role;
   const permissions = currentWorkspace?.permissions;
   const isDesktop = useIsDesktop();
   const navId = useId();
@@ -269,9 +268,9 @@ export function SettingsLayout({
   // This page's part of the index, for this role: each section, and the single settings in it.
   const [searchIndex, askSearchIndex] = useSiteIndex();
   const targets = useMemo(() => {
-    const entries = searchScope && searchIndex ? searchIndex.entriesInScope(searchScope).filter((entry) => searchIndex.isEntryShown(entry, role, permissions)) : [];
+    const entries = searchScope && searchIndex ? searchIndex.entriesInScope(searchScope).filter((entry) => searchIndex.isEntryShown(entry, permissions)) : [];
     return entries.map((entry) => ({ entry, searchable: withinPage(entry) }));
-  }, [searchScope, searchIndex, role, permissions]);
+  }, [searchScope, searchIndex, permissions]);
   const searching = query.trim() !== "";
   const locked = usePlanLocks(currentWorkspace?.id, searching && targets.some(({ entry }) => entry.plan));
 

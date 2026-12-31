@@ -5,6 +5,7 @@ import { reviewsDelete, type Review, type ReviewStatus } from "@store-builder/ap
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import type { ContextMenuItem } from "@/components/ContextMenu";
 import { DataState } from "@/components/DataState";
+import { RefreshFailed } from "@/components/RefreshFailed";
 import { EmptyState } from "@/components/EmptyState";
 import { IconPlus, IconRefresh, IconReviews, IconSearch } from "@/components/icons";
 import { ChipRow, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
@@ -458,6 +459,7 @@ function ReviewsScreen() {
             </p>
           )}
 
+          {reviews.length > 0 && <RefreshFailed list={list} />}
           <DataState
             loading={list.loading}
             // A refresh that failed behind rows already on screen leaves them there.

@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
-import { fmt, getIntlLocale, getLocale, useT, type Messages } from "@/i18n/LocaleContext";
+import { LocaleProvider, fmt, getIntlLocale, getLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { LANGUAGES } from "./languages";
 
@@ -30,6 +30,28 @@ const OPENED = { timeout: 20_000 };
 const dictionaryOf = (code: string): Record<string, string> => JSON.parse(fs.readFileSync(path.resolve(__dirname, `dictionaries/${code}.json`), "utf8"));
 
 afterEach(() => localStorage.removeItem("zimos.locale"));
+
+describe("before a language is chosen", () => {
+  afterEach(() => vi.restoreAllMocks());
+  const open = () => render(<LocaleProvider><Page /></LocaleProvider>);
+
+  it("opens in Arabic on an Arabic browser, and in English on any other", async () => {
+    vi.spyOn(navigator, "language", "get").mockReturnValue("ar-EG");
+    const { unmount } = open();
+    await waitFor(() => expect(document.documentElement).toHaveAttribute("dir", "rtl"));
+    unmount();
+    vi.spyOn(navigator, "language", "get").mockReturnValue("de-DE");
+    open();
+    await waitFor(() => expect(document.documentElement).toHaveAttribute("lang", "en"));
+  });
+
+  it("leaves a language already chosen as it is", async () => {
+    localStorage.setItem("zimos.locale", "en");
+    vi.spyOn(navigator, "language", "get").mockReturnValue("ar-EG");
+    open();
+    await waitFor(() => expect(document.documentElement).toHaveAttribute("lang", "en"));
+  });
+});
 
 describe("the dashboard's languages", () => {
   it("reads in the language chosen, keeps it, and leaves what is not translated in English", async () => {

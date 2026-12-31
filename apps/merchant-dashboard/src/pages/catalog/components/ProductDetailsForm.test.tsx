@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Link } from "react-router-dom";
 import type { Product } from "@store-builder/api-client";
 import { api, fake } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
+import { UnsavedGuardProvider } from "@/lib/useUnsavedGuard";
 import { ProductDetailsForm } from "./ProductDetailsForm";
 import { VariantForm } from "./VariantForm";
 
@@ -75,5 +77,21 @@ describe("whether shoppers see the product", () => {
   it("says nothing on a product already on sale", () => {
     renderWithProviders(<ProductDetailsForm mode="edit" product={{ ...draft, status: "active" }} />);
     expect(screen.queryByRole("button", { name: "Show it in the store" })).toBeNull();
+  });
+});
+
+describe("leaving a product that is not created yet", () => {
+  it("asks once something was typed", async () => {
+    renderWithProviders(
+      <UnsavedGuardProvider>
+        <Link to="/orders">Orders</Link>
+        <ProductDetailsForm mode="create" />
+      </UnsavedGuardProvider>,
+      { route: "/catalog/new" }
+    );
+    await userEvent.type(screen.getByRole("textbox", { name: /^Name/ }), "Shirt");
+    await userEvent.click(screen.getByRole("link", { name: "Orders" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(screen.getByRole("textbox", { name: /^Name/ })).toHaveValue("Shirt");
   });
 });

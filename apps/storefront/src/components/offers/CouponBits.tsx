@@ -9,8 +9,10 @@ import {
   type StorefrontQuoteExtras,
 } from "@store-builder/api-client";
 import { useCopy, useStore } from "@/lib/StoreContext";
+import { COUPON_FORGOTTEN, readStoredCoupon, storeCoupon } from "@/lib/storedCoupon";
 import { getVisitorId } from "@/lib/visitorId";
 import { couponRefusalMessage } from "@/lib/couponRefusals";
+import type { QuoteLine } from "@/lib/useShippingQuote";
 
 /*
  * The shopper's side of coupons and order rules (SPEC §10.5–10.6): a
@@ -37,36 +39,11 @@ const TEXT = {
   },
 };
 
-const KEY = (workspaceId: string) => `zimos.coupon.${workspaceId}`;
-const CODE = /^[A-Za-z0-9_-]{1,100}$/;
-
-export function readStoredCoupon(workspaceId: string): string {
-  try {
-    const code = localStorage.getItem(KEY(workspaceId)) ?? "";
-    return CODE.test(code) ? code : "";
-  } catch {
-    return "";
-  }
-}
-
-export function clearStoredCoupon(workspaceId: string) {
-  try {
-    localStorage.removeItem(KEY(workspaceId));
-  } catch {
-    /* nothing stored */
-  }
-}
-
 /** Remembers the code of a `?coupon=CODE` link, on any page of the store. Renders nothing. */
 export function CouponFromLink({ workspaceId }: { workspaceId: string }) {
   useEffect(() => {
     const code = new URLSearchParams(window.location.search).get("coupon")?.trim().toUpperCase();
-    if (!code || !CODE.test(code)) return;
-    try {
-      localStorage.setItem(KEY(workspaceId), code);
-    } catch {
-      /* private mode: the shopper can still type it */
-    }
+    if (code) storeCoupon(workspaceId, code);
   }, [workspaceId]);
   return null;
 }
@@ -76,8 +53,13 @@ export function useStoredCoupon(workspaceId: string): string {
   const [code, setCode] = useState("");
   useEffect(() => {
     // After CouponFromLink's own effect on a first landing with ?coupon=.
-    const timer = window.setTimeout(() => setCode(readStoredCoupon(workspaceId)), 0);
-    return () => window.clearTimeout(timer);
+    const read = () => setCode(readStoredCoupon(workspaceId));
+    const timer = window.setTimeout(read, 0);
+    window.addEventListener(COUPON_FORGOTTEN, read);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener(COUPON_FORGOTTEN, read);
+    };
   }, [workspaceId]);
   return code;
 }
@@ -91,11 +73,12 @@ export function useCouponPreview(
   client: ApiClient,
   workspaceId: string,
   code: string,
-  lines: { variantId: string; offerId?: string; quantity: number }[],
+  /** As the shipping quote takes them, priced extras and combos with them (lib/combos cartQuoteLines). */
+  lines: QuoteLine[],
   /** In a funnel's checkout: its funnel-limited codes apply. */
   funnelId?: string
 ): StorefrontCouponPreview | null {
-  const items = lines.filter((l) => l.quantity > 0).map((l) => ({ variantId: l.variantId, ...(l.offerId ? { offerId: l.offerId } : {}), quantity: l.quantity }));
+  const items = lines.filter((l) => l.quantity > 0).map(({ offerId, ...l }) => ({ ...l, ...(offerId ? { offerId } : {}) }));
   const key = code && items.length > 0 ? JSON.stringify([code, items]) : "";
   const [state, setState] = useState<{ key: string; preview: StorefrontCouponPreview } | null>(null);
 
@@ -124,13 +107,13 @@ export function useCouponPreview(
 
 /**
  * The code an order carries. One the server previewed goes only when it applies.
- * One the shopper typed goes even before its answer came: they were told it is
- * weighed with the order, and the server says why when it refuses it. A link's
- * code (`typed` empty) waits for the answer: a stale link must not fail the order.
+ * Before its answer came it goes too, typed or a link's: the shopper was told it
+ * is weighed with the order, and the server says why when it refuses it. A link's
+ * code that is over is then forgotten (lib/orderAttempt), so the next press goes without it.
  */
-export function codeToSend(coupon: StorefrontCouponPreview | null, typed: string | null): { discountCode?: string } {
-  const code = coupon ? (coupon.valid ? coupon.code : null) : typed;
-  return code ? { discountCode: code } : {};
+export function codeToSend(coupon: StorefrontCouponPreview | null, code: string | null): { discountCode?: string } {
+  const sent = coupon ? (coupon.valid ? coupon.code : null) : code;
+  return sent ? { discountCode: sent } : {};
 }
 
 /** What comes off the total: the coupon when one applies, else the store's automatic discount. */

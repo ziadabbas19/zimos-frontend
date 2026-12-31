@@ -570,6 +570,7 @@ export function CartSheet({ config, settings }: { config: StorefrontCartRewards 
                   {!combo && product && options && <p className="mt-0.5 text-xs text-ink-soft">{options}</p>}
                   <LineOptions options={line.options} />
                   <LineCustomizations customizations={line.customizations} />
+                  {!combo && line.unavailable && <p className="mt-1 text-xs font-medium text-danger">{t.cart.lineUnavailable}</p>}
                 </div>
                 <button
                   type="button"

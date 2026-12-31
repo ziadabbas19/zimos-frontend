@@ -64,6 +64,14 @@ export const COUPON_REFUSAL_TEXT: { ar: Record<CouponRefusal, Line>; en: Record<
   },
 };
 
+/** Refusals that more items or another day do not change: the code is over for this shopper. */
+const OVER = new Set(["INVALID_DISCOUNT_CODE", "DISCOUNT_EXPIRED", "DISCOUNT_NOT_ELIGIBLE", "DISCOUNT_FIRST_ORDER_ONLY", "DISCOUNT_RETURNING_ONLY", "DISCOUNT_USAGE_LIMIT_REACHED", "DISCOUNT_PER_CUSTOMER_LIMIT_REACHED"]);
+
+/** The order was refused for a code that is over: the form drops it, so the next press goes without it. */
+export function codeIsOver(err: unknown): boolean {
+  return err instanceof ApiError && OVER.has(err.code ?? "");
+}
+
 export interface CouponMessageContext {
   locale: Locale;
   /** Minor units → the store's money, in the order's currency. */

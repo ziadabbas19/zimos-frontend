@@ -254,11 +254,14 @@ export function lookToWorkspacePatch(
     fontFamily: look.fontFamily,
     cornerRadius: look.cornerRadius,
   };
+  // Back to no colour of its own (an undo of the first one chosen) takes the saved one out.
   if (look.primaryColor) themeSettings.primaryColor = look.primaryColor;
+  else delete themeSettings.primaryColor;
   // Kept only until the merchant picks a colour of their own.
   if (look.primaryColorFromTemplate) themeSettings.primaryColorSource = TEMPLATE_COLOR_SOURCE;
   else delete themeSettings.primaryColorSource;
   if (look.secondaryColor) themeSettings.secondaryColor = look.secondaryColor;
+  else delete themeSettings.secondaryColor;
   // Both keys belong to this panel alone: dropping one is how "the original
   // look" and "same as light mode" are saved, leaving no trace of either.
   if (look.storeTheme !== ORIGINAL_LOOK) themeSettings.storeTheme = look.storeTheme;

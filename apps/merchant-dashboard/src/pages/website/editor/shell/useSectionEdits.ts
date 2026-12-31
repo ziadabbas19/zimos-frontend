@@ -7,9 +7,10 @@ import { insertSection, moveSection, sectionName, type BlockPreset } from "../bl
 import { applyCanvasEdit, nudgeElement } from "../canvasEdits";
 import { cloneElement, duplicateElement, duplicateSection, replaceDeepAddress, sectionHidden, setElementText, setSectionHidden } from "../canvasTools";
 import { useEditorLocale } from "../editorLocale";
+import { onCodeSaved } from "../waitingCode";
 import { sectionToAdd } from "../library/storeSection";
 import { SHELL_STRINGS } from "./shellStrings";
-import { setElementField } from "./treeTools";
+import { markCodeSaved, setElementField } from "./treeTools";
 import type { EditorDocument } from "./useEditorDocument";
 
 /** What the small bar on a selected section can ask for (StorefrontPreview's onSectionAction). */
@@ -50,6 +51,9 @@ export function useSectionEdits({
   // "Undo" puts a section back on the page that is open: once that is another page, it is offered no more.
   const offers = useRef<Array<() => void>>([]);
   useEffect(() => () => offers.current.splice(0).forEach((withdraw) => withdraw()), [seededPageId]);
+
+  // On the page as it is by then: the save can answer after its field closed and other things were changed.
+  useEffect(() => onCodeSaved((blockId, at) => setSections((prev) => markCodeSaved(prev, blockId, at), `code:${blockId}`)), [setSections]);
 
   /** A drag or resize released on the canvas: one tree edit, one undo step. */
   function applyCanvas(edit: CanvasEdit, key?: string) {

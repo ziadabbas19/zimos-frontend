@@ -71,12 +71,15 @@ export function AnnouncementsPage() {
   const canReadPlans = can(P.PLANS_VIEW);
   const canReadStores = can(P.WORKSPACES_VIEW);
   const { data, loading, error, refresh, setData } = useAsync(
-    () =>
-      Promise.all([
+    () => {
+      const plans = canReadPlans ? adminApi.listPlans() : Promise.resolve([] as Plan[]);
+      // The store list reads the plans too (their currencies): it is given this request.
+      return Promise.all([
         adminApi.listAnnouncements(),
-        canReadPlans ? adminApi.listPlans() : Promise.resolve([] as Plan[]),
-        canReadStores ? adminApi.listWorkspaceRows(can) : Promise.resolve([] as AdminWorkspaceRow[]),
-      ]),
+        plans,
+        canReadStores ? adminApi.listWorkspaceRows(can, plans) : Promise.resolve([] as AdminWorkspaceRow[]),
+      ]);
+    },
     []
   );
   const [filter, setFilter] = useState<Filter>("all");

@@ -4,7 +4,7 @@ import { IconArrowRight, IconCaretLeft, IconCaretRight } from "@/components/icon
 import { useMediaQuery } from "@/components/report/useMediaQuery";
 import { fmt, useCommon, useT, type Messages } from "@/i18n/LocaleContext";
 import { countOf } from "@/lib/plural";
-import { addDays, dayString, parseDay, type Days } from "@/lib/reportRange";
+import { addDays, dayString, parseDay, storeToday, type Days } from "@/lib/reportRange";
 import { formatDays, useDatePresetNames, type DatePreset } from "./datePresets";
 import { MonthGrid } from "./MonthGrid";
 import "./dateRange.css";
@@ -61,7 +61,7 @@ export function DaysPicker({
   const common = useCommon();
   const narrow = useMediaQuery(ONE_MONTH);
   const shown = single || narrow ? 1 : 2;
-  const today = dayString(new Date());
+  const today = dayString(storeToday());
   const [draft, setDraft] = useState(initial);
   // The first of two presses starts a new range; the second closes it, whichever is earlier.
   const [half, setHalf] = useState(false);

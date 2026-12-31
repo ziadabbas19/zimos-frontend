@@ -1,4 +1,5 @@
 import type { Discount, DiscountAudience, DiscountControlsPayload, DiscountSchedule, DiscountType } from "@store-builder/api-client";
+import { dateFormat } from "@/lib/dates";
 import { majorToMinor, minorToMajorInput } from "@/lib/format";
 
 /*
@@ -53,13 +54,32 @@ export function minutesToTime(total: number): string {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
+/** The day ("2026-11-30") a moment falls on in the store's time zone. */
+const storeDay = (at: number, timeZone: string) => {
+  const parts = dateFormat({ timeZone, year: "numeric", month: "2-digit", day: "2-digit" }, "en-CA").formatToParts(new Date(at));
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+};
+
+/** The day a whole-day start or end was saved from: a start is that day's first moment in the store, an end its last. */
+function wholeDay(at: number, edge: "start" | "end", timeZone: string): string | null {
+  try {
+    const day = storeDay(at, timeZone);
+    return storeDay(edge === "start" ? at - 1 : at + 1, timeZone) !== day ? day : null;
+  } catch {
+    return null; // a zone this browser does not know
+  }
+}
+
 /** A stored start or end, split for a date field and an optional time field (the browser's own time zone). */
-export function splitStamp(stamp: string | null | undefined): { date: string; time: string } {
+export function splitStamp(stamp: string | null | undefined, edge: "start" | "end", timeZone: string): { date: string; time: string } {
   if (!stamp) return { date: "", time: "" };
-  // Saved from a date alone (midnight UTC, as the form always sent it): the date, with no time.
+  // Saved from a date alone while the server kept it as midnight UTC: the date, with no time.
   if (/^\d{4}-\d{2}-\d{2}(T00:00(:00(\.0+)?)?(Z|[+-]00:?00)?)?$/.test(stamp)) return { date: stamp.slice(0, 10), time: "" };
   const when = new Date(stamp);
   if (Number.isNaN(when.getTime())) return { date: stamp.slice(0, 10), time: "" };
+  const day = wholeDay(when.getTime(), edge, timeZone);
+  if (day) return { date: day, time: "" };
   const pad = (n: number) => String(n).padStart(2, "0");
   return {
     date: `${when.getFullYear()}-${pad(when.getMonth() + 1)}-${pad(when.getDate())}`,
@@ -68,15 +88,23 @@ export function splitStamp(stamp: string | null | undefined): { date: string; ti
 }
 
 /**
- * A date and an optional time back to what is sent: the date alone as before
- * ("2026-11-01"), or the moment in the browser's time zone as ISO. Null for no
- * date; undefined when the pair is not a moment.
+ * A date and an optional time back to what is sent: the date alone
+ * ("2026-11-01": the server takes the whole of that day in the store's time
+ * zone), or the moment in the browser's time zone as ISO. Null for no date;
+ * undefined when the pair is not a moment.
  */
 export function joinStamp(date: string, time: string): string | null | undefined {
   if (!date) return null;
   if (!time) return date;
   const when = new Date(`${date}T${time}`);
   return Number.isNaN(when.getTime()) ? undefined : when.toISOString();
+}
+
+/** Whether an end comes before its start, as they are sent: an end that is a day alone lasts until that day is over. */
+export function endsBeforeStart(startsAt: string, endsAt: string): boolean {
+  const start = new Date(startsAt.length === 10 ? `${startsAt}T00:00` : startsAt);
+  const end = new Date(endsAt.length === 10 ? `${endsAt}T23:59:59.999` : endsAt);
+  return end.getTime() < start.getTime();
 }
 
 export interface ControlsDraft {

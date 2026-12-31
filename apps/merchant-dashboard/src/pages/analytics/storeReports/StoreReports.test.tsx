@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
-import type { RfmOverview, ScheduledReportSettings, StoreReportInventoryValue, TrackingPixelList } from "@store-builder/api-client";
+import type { RfmOverview, ScheduledReportSettings, StoreReportInventoryValue, TrackingPixelList, Workspace } from "@store-builder/api-client";
+import { fake } from "@/test/mocks";
 import { invalidateCached } from "@/lib/useCachedAsync";
 import { callsTo, fakeBackend } from "@/test/fakeBackend";
 import { renderWithProviders } from "@/test/renderWithProviders";
@@ -19,6 +20,19 @@ vi.mock("@/lib/features", async (original) => ({
 }));
 
 describe("store reports", () => {
+  it("leaves the cost figures of slow stock out for a member who may not read them", async () => {
+    const line = { variantId: "v1", productId: "p1", productName: "Linen shirt", sku: null, options: null, freeUnits: 9, unitCost: null, valueTiedUp: null, lastSoldAt: null, daysSinceSale: null, neverSold: true };
+    fakeBackend({ "GET /slow-stock": { days: 90, currency: "EGP", totals: { variants: 1, units: 9, valueTiedUp: null, neverSold: 1, withoutCost: null }, variants: [line] } });
+    renderWithProviders(<StoreReportPage />, {
+      route: "/analytics/reports/slow-stock",
+      path: "/analytics/reports/:report?",
+      workspace: { currentWorkspace: fake<Workspace>({ id: "ws_1", name: "Nile", role: "stock_keeper", permissions: ["analytics.view"] }) },
+    });
+    expect((await screen.findAllByText("Linen shirt")).length).toBeGreaterThan(0);
+    expect(screen.queryByText("No cost")).not.toBeInTheDocument();
+    expect(screen.queryByText("Money tied up")).not.toBeInTheDocument();
+  });
+
   it("lists the reports this API answers, each on its own address", async () => {
     fakeBackend({});
     renderWithProviders(<StoreReportPage />, { route: "/analytics/reports", path: "/analytics/reports/:report?" });

@@ -57,6 +57,12 @@ describe("store look", () => {
     expect(look.logoUrl).toBe("https://cdn.example/logo.png");
   });
 
+  it("takes a colour out again when the look goes back to having none", () => {
+    const patch = lookToWorkspacePatch({ primaryColor: "#111111", secondaryColor: "#222222" }, baseLook({ primaryColor: null, secondaryColor: null }));
+    expect(patch.themeSettings).not.toHaveProperty("primaryColor");
+    expect(patch.themeSettings).not.toHaveProperty("secondaryColor");
+  });
+
   it("merges into themeSettings without dropping keys it doesn't own", () => {
     const patch = lookToWorkspacePatch(
       { productCountdownHours: 6, primaryColor: "#111111" },

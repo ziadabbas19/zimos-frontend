@@ -4,6 +4,7 @@ import type { CouponReport, Discount } from "@store-builder/api-client";
 import { api, fake, testWorkspace, workspaceMock } from "@/test/mocks";
 import { callsTo, fakeBackend } from "@/test/fakeBackend";
 import { renderWithProviders } from "@/test/renderWithProviders";
+import { endsBeforeStart, joinStamp } from "@/pages/offers/hub/couponControls";
 import { DiscountsPage } from "./DiscountsPage";
 
 /**
@@ -175,6 +176,55 @@ describe("the coupon's controls", () => {
     await user.click(within(dialog).getByRole("button", { name: "Save discount" }));
     await waitFor(() => expect(api.updateDiscount).toHaveBeenCalledTimes(1));
     expect(api.updateDiscount.mock.calls[0][2]).toMatchObject({ customerPhones: ["01012345678", "01122334455"], strictCustomerLimit: false });
+  });
+});
+
+describe("the days a coupon runs", () => {
+  const kept = { startsAt: "2026-10-31T22:00:00.000Z", endsAt: "2026-11-30T21:59:59.999Z" };
+  beforeEach(() => {
+    Object.assign(workspaceMock, { currentWorkspace: { ...testWorkspace, slug: "nile", timezone: "Africa/Cairo", settings: {} } });
+  });
+
+  it("opens a whole day kept as the store's own instant on that day, and sends it back as the day", async () => {
+    serve([discount(kept)]);
+    api.updateDiscount.mockResolvedValue(discount(kept));
+    const { user } = renderWithProviders(<DiscountsPage />, { route: "/discounts" });
+    await screen.findByText("SAVE10");
+    await user.click(card("SAVE10"));
+    const dialog = await screen.findByRole("dialog", { name: "Edit discount" });
+    expect(field(dialog, /^Start date/)).toHaveValue("2026-11-01");
+    expect(field(dialog, /^End date/)).toHaveValue("2026-11-30");
+    for (const time of within(dialog).getAllByLabelText(/time/i, { selector: "input" })) expect(time).toHaveValue("");
+    await user.click(within(dialog).getByRole("button", { name: "Save discount" }));
+    await waitFor(() => expect(api.updateDiscount).toHaveBeenCalledTimes(1));
+    expect(api.updateDiscount.mock.calls[0][2]).toMatchObject({ startsAt: "2026-11-01", endsAt: "2026-11-30" });
+  });
+
+  it("takes an end on the day it starts, since a day ends when it is over", () => {
+    expect(endsBeforeStart(joinStamp("2026-11-30", "18:00")!, "2026-11-30")).toBe(false);
+    expect(endsBeforeStart("2026-11-30", "2026-11-30")).toBe(false);
+    expect(endsBeforeStart("2026-11-30", "2026-11-29")).toBe(true);
+    expect(endsBeforeStart(joinStamp("2026-11-30", "18:00")!, joinStamp("2026-11-30", "17:00")!)).toBe(true);
+  });
+});
+
+describe("closing the form", () => {
+  it("asks once something was changed, and closes at once when nothing was", async () => {
+    serve([discount({})]);
+    const { user } = renderWithProviders(<DiscountsPage />, { route: "/discounts" });
+    await screen.findByText("SAVE10");
+    await openNew(user);
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    const dialog = await openNew(user);
+    await user.type(field(dialog, /^Percentage/), "10");
+    await user.keyboard("{Escape}");
+    await user.click(await screen.findByRole("button", { name: "Keep editing" }));
+    expect(field(screen.getByRole("dialog", { name: "New discount" }), /^Percentage/)).toHaveValue(10);
+    await user.keyboard("{Escape}");
+    await user.click(await screen.findByRole("button", { name: "Discard" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 });
 

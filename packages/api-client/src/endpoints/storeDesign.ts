@@ -750,6 +750,8 @@ export interface SavedSectionDto {
   funnelId: string | null;
   /** One page-tree section node. */
   tree: import("../types").PageSection;
+  /** Which content this is: goes back with a save of it. */
+  version?: string;
   updatedAt: string;
 }
 
@@ -782,7 +784,8 @@ export async function storeDesignUpdateSavedSection(
   client: ApiClient,
   workspaceId: string,
   sectionId: string,
-  patch: { name?: string; type?: string; section?: import("../types").PageSection }
+  /** `version`: the content `section` replaces; 409 CHANGED_ELSEWHERE when a newer one is stored. */
+  patch: { name?: string; type?: string; section?: import("../types").PageSection; version?: string }
 ): Promise<SavedSectionDto> {
   const { savedSection } = await client.request<{ savedSection: SavedSectionDto }>(
     savedSectionsBase(workspaceId) + "/" + sectionId,

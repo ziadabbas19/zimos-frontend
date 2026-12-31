@@ -44,12 +44,15 @@ export function WorkspaceDetailPage() {
   const tabParam = params.get("tab");
   const tab: TabKey = isTab(tabParam) && tabs.some((t) => t.key === tabParam) ? tabParam : "overview";
   const { data, loading, error, refresh } = useAsync(() => adminApi.getWorkspaceRow(id, can), [id]);
-  // Bumped by a manual subscription or feature change, so the cards that read
-  // the same records (charges, features, audit log) load them again.
+  // Bumped by a change in one card, so the others that read the same records
+  // (subscription, charges, features, balance, audit log) load them again.
   const [planVersion, setPlanVersion] = useState(0);
+  const [chargeVersion, setChargeVersion] = useState(0);
   const [featureVersion, setFeatureVersion] = useState(0);
+  const [walletVersion, setWalletVersion] = useState(0);
 
-  if (loading || error) {
+  // A refresh behind the page that fails keeps what is on it.
+  if (loading || (error && !data)) {
     return (
       <div>
         <PageHeader title="Workspace" back={{ to: "/workspaces", label: "Workspaces" }} />
@@ -154,6 +157,7 @@ export function WorkspaceDetailPage() {
           {sub && canReadSubscription && (
             <div className="mb-4 grid grid-cols-1 gap-4 xl:grid-cols-2">
               <ManualSubscriptionPanel
+                key={`charge-${chargeVersion}`}
                 workspaceId={ws.id}
                 canManage={can(P.SUBSCRIPTIONS_MANAGE)}
                 onChanged={() => {
@@ -162,7 +166,7 @@ export function WorkspaceDetailPage() {
                 }}
               />
               <FeatureOverridesPanel
-                key={planVersion}
+                key={`${planVersion}-${chargeVersion}`}
                 workspaceId={ws.id}
                 canManage={can(P.SUBSCRIPTIONS_MANAGE)}
                 onChanged={() => setFeatureVersion((v) => v + 1)}
@@ -232,13 +236,24 @@ export function WorkspaceDetailPage() {
             </div>
           )}
 
-          {sub && canReadSubscription && <SubscriptionCharges key={planVersion} workspaceId={ws.id} />}
+          {sub && canReadSubscription && (
+            <SubscriptionCharges
+              key={planVersion}
+              workspaceId={ws.id}
+              onChanged={() => {
+                setChargeVersion((v) => v + 1);
+                void refresh({ silent: true });
+              }}
+            />
+          )}
 
-          {canReadSubscription && <StoreWalletPanel workspaceId={ws.id} />}
+          {canReadSubscription && (
+            <StoreWalletPanel key={`${planVersion}-${chargeVersion}`} workspaceId={ws.id} onChanged={() => setWalletVersion((v) => v + 1)} />
+          )}
 
           {can(P.AUDIT_LOG_VIEW) && (
             <div className="mt-4">
-              <StoreAuditPanel key={`${planVersion}-${featureVersion}`} workspaceId={ws.id} />
+              <StoreAuditPanel key={`${planVersion}-${chargeVersion}-${featureVersion}-${walletVersion}`} workspaceId={ws.id} />
             </div>
           )}
 

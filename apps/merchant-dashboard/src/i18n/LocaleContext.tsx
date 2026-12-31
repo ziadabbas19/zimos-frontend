@@ -58,7 +58,8 @@ function readStored(): Language {
   } catch {
     /* private mode */
   }
-  return "en";
+  // Nothing chosen on this device yet: an Arabic browser opens in Arabic, any other in English.
+  return navigator.language?.toLowerCase().startsWith("ar") ? "ar" : "en";
 }
 
 function applyToDocument(language: Language) {

@@ -9,6 +9,7 @@ import {
   type StorefrontNewsletter,
   type StorefrontSocialProof,
 } from "@store-builder/api-client";
+import { normalizePhone } from "@/lib/egypt";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { useCopy } from "@/lib/StoreContext";
 import { track } from "@/lib/track";
@@ -213,7 +214,7 @@ function NewsletterFields({
     setError(null);
     try {
       const answer = await storefrontSubscribe(createStorefrontApiClient(), workspaceId, {
-        phone: phone.trim(),
+        phone: normalizePhone(phone),
         ...(fullName.trim() ? { fullName: fullName.trim() } : {}),
         ...(email.trim() ? { email: email.trim() } : {}),
         ...(website ? { website } : {}),

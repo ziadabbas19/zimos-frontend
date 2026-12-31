@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import type { Workspace } from "@store-builder/api-client";
-import { fake, workspaceMock } from "@/test/mocks";
+import { api, fake, workspaceMock, type ListedWorkspace } from "@/test/mocks";
 import { callsTo, fakeBackend, type FakeCall } from "@/test/fakeBackend";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { GeneralTab } from "./GeneralTab";
@@ -12,6 +12,7 @@ import { GeneralTab } from "./GeneralTab";
  */
 function asOwner(settings: Record<string, unknown> = {}) {
   workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", name: "Nile Store", role: "owner", settings });
+  api.listWorkspaces.mockImplementation(async () => [workspaceMock.currentWorkspace as ListedWorkspace]);
 }
 
 const plan = (features: string[]) => ({ planFeatures: { features, enforced: false } });

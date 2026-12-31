@@ -9,6 +9,7 @@ import {
   type GiftCardSettings,
   type Product,
 } from "@store-builder/api-client";
+import { listAllProducts } from "@/lib/allProducts";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -43,8 +44,8 @@ export function GiftCardSettingsCard() {
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const settings = useAsync(() => giftCardSettingsGet(apiClient, workspaceId), [workspaceId]);
-  // Names for the chosen ids; the picker reads the same list (the first 200, newest first).
-  const catalog = useAsync(() => apiClient.listProducts(workspaceId, { limit: 200 }), [workspaceId]);
+  // Names for the chosen ids; the picker reads the same list.
+  const catalog = useAsync(() => listAllProducts(workspaceId), [workspaceId]);
   const products = { data: catalog.data?.products ?? null, loading: catalog.loading, error: catalog.error };
   // With every product at hand, an id the list lacks is a deleted product.
   const complete = catalog.data ? catalog.data.nextCursor === null : false;

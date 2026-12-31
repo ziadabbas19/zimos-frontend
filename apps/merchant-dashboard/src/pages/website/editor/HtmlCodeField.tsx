@@ -8,7 +8,7 @@ import { apiClient } from "@/lib/apiClient";
 import { ApiError } from "@/lib/errors";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { newHtmlBlockId } from "./blocks";
-import { clashedCode, codeClashSettled, codeClashes, codeStored, codeWaits, storeWaitingCode } from "./waitingCode";
+import { clashedCode, codeClashSettled, codeClashes, codeSaved, codeStored, codeWaits, storeWaitingCode } from "./waitingCode";
 import { useEditorLocale, type EditorLocale } from "./editorLocale";
 
 /**
@@ -154,7 +154,7 @@ export function HtmlCodeField({ blockId, copyOf, onChange }: { blockId: string; 
         setLive(block.live);
         setStatus("saved");
         if (!pending.current) codeStored(blockId);
-        changed.current("savedAt", block.updatedAt ?? new Date().toISOString());
+        codeSaved(blockId, block.updatedAt ?? new Date().toISOString());
         return true;
       } catch (err) {
         // Kept, so "Try again" or the next key sends it.

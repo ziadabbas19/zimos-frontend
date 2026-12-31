@@ -11,6 +11,7 @@ import { useToast } from "@/components/Toast";
 import { Section } from "@/components/Section";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Textarea } from "@/components/Textarea";
+import { usePermission } from "@/lib/usePermission";
 import { useOrderErrorMessage } from "../orderErrors";
 
 const STRINGS = {
@@ -63,6 +64,7 @@ export function OrderNotesCard({ order, onChanged }: { order: Order; onChanged: 
   const [body, setBody] = useState("");
   const [isPublic, setIsPublic] = useState(false);
   const [saving, setSaving] = useState(false);
+  const canManage = usePermission("orders.manage");
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -97,35 +99,37 @@ export function OrderNotesCard({ order, onChanged }: { order: Order; onChanged: 
 
   return (
     <Section title={t.title} icon={IconNote} tone="amber" description={t.description}>
-      <form onSubmit={submit} className="space-y-2">
-        <label className="sr-only" htmlFor={`note-${order.id}`}>
-          {t.label}
-        </label>
-        <Textarea
-          id={`note-${order.id}`}
-          rows={2}
-          maxLength={2000}
-          value={body}
-          placeholder={t.placeholder}
-          onChange={(e) => setBody(e.target.value)}
-        />
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
-            <input
-              type="checkbox"
-              className="size-4 accent-primary"
-              checked={isPublic}
-              onChange={(e) => setIsPublic(e.target.checked)}
-            />
-            {t.showToCustomer}
+      {canManage && (
+        <form onSubmit={submit} className="space-y-2">
+          <label className="sr-only" htmlFor={`note-${order.id}`}>
+            {t.label}
           </label>
-          <Button type="submit" size="sm" className="min-h-11" disabled={saving || !body.trim()}>
-            {saving ? t.adding : t.add}
-          </Button>
-        </div>
-      </form>
+          <Textarea
+            id={`note-${order.id}`}
+            rows={2}
+            maxLength={2000}
+            value={body}
+            placeholder={t.placeholder}
+            onChange={(e) => setBody(e.target.value)}
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
+              <input
+                type="checkbox"
+                className="size-4 accent-primary"
+                checked={isPublic}
+                onChange={(e) => setIsPublic(e.target.checked)}
+              />
+              {t.showToCustomer}
+            </label>
+            <Button type="submit" size="sm" className="min-h-11" disabled={saving || !body.trim()}>
+              {saving ? t.adding : t.add}
+            </Button>
+          </div>
+        </form>
+      )}
 
-      <div className="mt-4 border-t border-line pt-3">
+      <div className={canManage ? "mt-4 border-t border-line pt-3" : undefined}>
         {notes.loading && !notes.data ? (
           <ZLoader size="sm" label={t.loading} />
         ) : notes.error ? (
@@ -153,15 +157,17 @@ export function OrderNotesCard({ order, onChanged }: { order: Order; onChanged: 
                     tone={note.visibility === "public" ? "info" : "neutral"}
                     text={note.visibility === "public" ? t.public : t.internal}
                   />
-                  <button
-                    type="button"
-                    onClick={() => remove(note.id)}
-                    aria-label={t.delete}
-                    title={t.delete}
-                    className="ms-auto inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-ink-soft hover:text-danger focus-visible:outline-2 focus-visible:outline-primary"
-                  >
-                    <IconDelete className="size-4" aria-hidden />
-                  </button>
+                  {canManage && (
+                    <button
+                      type="button"
+                      onClick={() => remove(note.id)}
+                      aria-label={t.delete}
+                      title={t.delete}
+                      className="ms-auto inline-flex size-9 cursor-pointer items-center justify-center rounded-md text-ink-soft hover:text-danger focus-visible:outline-2 focus-visible:outline-primary"
+                    >
+                      <IconDelete className="size-4" aria-hidden />
+                    </button>
+                  )}
                 </div>
                 <p className="mt-1 whitespace-pre-line text-sm text-ink">{note.body}</p>
               </li>

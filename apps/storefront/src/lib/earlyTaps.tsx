@@ -17,8 +17,12 @@ import { useEffect } from "react";
  * again once React has taken the page over (EarlyTapsReady). Links are left
  * alone: they work without JavaScript. Should the page never get there, it
  * lets go after a while rather than keep the buttons dead.
+ *
+ * Busy is a fade and not an attribute: React compares the page with its own
+ * before it takes it over, and an attribute it did not write is reported as a
+ * mismatch.
  */
-export const EARLY_TAPS_SCRIPT = `(function(){try{var w=window,d=document;if(w.__zimosTaps)return;var held=null;function hold(e){var t=e.target,b=t&&t.closest?t.closest('button,input[type="submit"],[role="button"]:not(a)'):null;if(!b||b.disabled||b.closest("a"))return;e.preventDefault();e.stopImmediatePropagation();if(held&&held!==b)held.removeAttribute("aria-busy");held=b;b.setAttribute("aria-busy","true")}function go(press){if(w.__zimosTaps.done)return;w.__zimosTaps.done=true;d.removeEventListener("click",hold,true);var b=held;held=null;if(b){b.removeAttribute("aria-busy");if(press&&b.isConnected&&!b.disabled)b.click()}}d.addEventListener("click",hold,true);w.__zimosTaps={ready:function(){go(true)},done:false};w.addEventListener("load",function(){setTimeout(function(){go(false)},15000)})}catch(_){}})();`;
+export const EARLY_TAPS_SCRIPT = `(function(){try{var w=window,d=document;if(w.__zimosTaps)return;var held=null,busy=null;function free(){if(busy)busy.cancel();busy=null}function hold(e){var t=e.target,b=t&&t.closest?t.closest('button,input[type="submit"],[role="button"]:not(a)'):null;if(!b||b.disabled||b.closest("a"))return;e.preventDefault();e.stopImmediatePropagation();free();held=b;if(b.animate)busy=b.animate({opacity:[1,0.6]},{duration:120,fill:"forwards"})}function go(press){if(w.__zimosTaps.done)return;w.__zimosTaps.done=true;d.removeEventListener("click",hold,true);var b=held;held=null;free();if(b){if(press&&b.isConnected&&!b.disabled)b.click()}}d.addEventListener("click",hold,true);w.__zimosTaps={ready:function(){go(true)},done:false};w.addEventListener("load",function(){setTimeout(function(){go(false)},15000)})}catch(_){}})();`;
 
 declare global {
   interface Window {

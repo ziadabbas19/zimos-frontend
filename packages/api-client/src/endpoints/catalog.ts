@@ -548,7 +548,7 @@ export async function catalogProductSummary(
 }
 
 export type CatalogBulkDeleteMode = "archive" | "permanent";
-export type CatalogBulkDeleteSkipReason = "has_orders" | "in_funnel" | "not_found" | "already_archived";
+export type CatalogBulkDeleteSkipReason = "has_orders" | "in_funnel" | "not_found" | "already_archived" | "not_archived";
 
 export interface CatalogBulkDeleteSkip {
   id: string;

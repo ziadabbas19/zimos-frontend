@@ -89,7 +89,7 @@ import { BLOG_WORDS } from "@/pages/blog/blogStrings";
 import { SUPPRESSION_STRINGS } from "@/pages/customers/suppressions/suppressionStrings";
 import { REFERRAL_STRINGS } from "@/pages/customerReferrals/referralStrings";
 import { LOYALTY_STRINGS } from "@/pages/loyalty/loyaltyStrings";
-import { PAYMENT_ROLES, PAYMENT_SECTIONS, PAYMENT_SECTION_STRINGS, SHOWN_PAYMENT_SECTIONS } from "@/pages/payments/paymentSections";
+import { PAYMENT_SECTIONS, PAYMENT_SECTION_STRINGS, SHOWN_PAYMENT_SECTIONS } from "@/pages/payments/paymentSections";
 import { SPEC_STRINGS } from "@/pages/productSpecs/specStrings";
 import { COSTS_STRINGS } from "@/pages/profit/costsModel";
 import { SETTINGS_SECTIONS, SETTINGS_SECTION_STRINGS } from "@/pages/settings/settingsSections";
@@ -158,14 +158,10 @@ interface EntryDef {
   /** The block brought into view and marked once the page is drawn: its `data-search-anchor`. */
   anchor?: string;
   icon: IconComponent;
-  /** The entry it sits under (its breadcrumb). Its role rules apply to this one too. */
+  /** The entry it sits under (its breadcrumb). What that one asks for, this one asks for too. */
   parent?: string;
-  /** Roles that don't see it. */
-  hiddenForRoles?: ReadonlySet<string>;
   /** The permissions its page asks for, one of which the member must hold (as a menu entry's requires). */
   requires?: readonly Permission[];
-  /** The only roles that see it. */
-  onlyForRoles?: ReadonlySet<string>;
   plan?: SearchPlanRule;
   /** The settings list it belongs to, and the section of that list it opens. */
   scope?: SearchScope;
@@ -332,7 +328,7 @@ const PAYMENTS: EntryDef[] = SHOWN_PAYMENT_SECTIONS.map((section) => ({
   icon: section.icon,
   parent: pageId("/payments"),
   // Other roles get one line on the page: there is nothing in its sections for them.
-  onlyForRoles: PAYMENT_ROLES,
+  requires: ["workspace.manage"],
   scope: "payments",
   section: section.id,
 }));
@@ -365,7 +361,7 @@ const APPS: EntryDef[] = APPS_ENABLED
         to: SETUP_AT.payments,
         icon: section.icon,
         parent: pageId("/apps"),
-        onlyForRoles: PAYMENT_ROLES,
+        requires: ["workspace.manage"] as const,
       })),
       ...appsOf(undefined).flatMap((app): EntryDef[] =>
         app.kind === "connection"
@@ -594,9 +590,7 @@ function build(defs: readonly EntryDef[]): SearchEntry[] {
       anchor: def.anchor,
       icon: def.icon,
       parent: def.parent,
-      hiddenForRoles: def.hiddenForRoles,
       requires: def.requires,
-      onlyForRoles: def.onlyForRoles,
       plan: def.plan,
       scope: def.scope,
       section: def.section,
@@ -623,19 +617,15 @@ export function findEntry(id: string): SearchEntry | undefined {
 }
 
 /**
- * Whether a member sees an entry: neither it nor a place it sits in is hidden
- * from their role, and their permissions (Workspace.permissions) open every
- * page on the way (lib/permissions; unknown permissions open them).
+ * Whether a member sees an entry: their permissions (Workspace.permissions)
+ * open it and every page on the way (lib/permissions; unknown permissions
+ * open them).
  */
 export function isEntryShown(
   entry: SearchEntry,
-  role: string | null | undefined,
   permissions?: readonly string[] | null
 ): boolean {
-  const key = role ?? "";
   for (let at: SearchEntry | undefined = entry; at; at = at.parent ? BY_ID.get(at.parent) : undefined) {
-    if (at.hiddenForRoles?.has(key)) return false;
-    if (at.onlyForRoles && !at.onlyForRoles.has(key)) return false;
     if (!hasAnyPermission(permissions, at.requires)) return false;
   }
   return true;

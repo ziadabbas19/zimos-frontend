@@ -12,6 +12,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useAsync } from "@/lib/useAsync";
+import { useReportDirty, useUnsavedGuard } from "@/lib/useUnsavedGuard";
 import { getErrorMessage, getFieldErrors } from "@/lib/errors";
 import {
   basisPointsToPercentInput,
@@ -24,7 +25,7 @@ import {
 import { DataState } from "@/components/DataState";
 import { ListSkeleton } from "@/components/list";
 import { StatusBadge } from "@/components/StatusBadge";
-import { Modal } from "@/components/Modal";
+import { FormModal } from "@/components/FormModal";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { TextField, Field } from "@/components/Field";
 import { MoneyInput } from "@/components/MoneyInput";
@@ -138,6 +139,7 @@ const STRINGS = {
     workingDays: "Working days",
     workingDaysHint: "Shoppers read “3 to 7 working days”.",
     errAmount: "Enter a valid amount.",
+    errOverflow: "Enter the price above the last tier. Write 0 to make it free.",
     errNoTiers: "Add at least one tier.",
     errTierAmount: "Every tier needs a valid amount.",
     errTierSubtotal: "Every tier needs a valid minimum subtotal.",
@@ -257,6 +259,7 @@ const STRINGS = {
     workingDays: "أيام عمل",
     workingDaysHint: "يقرأ العميل «3 إلى 7 أيام عمل».",
     errAmount: "أدخل مبلغًا صحيحًا.",
+    errOverflow: "أدخل السعر لما فوق آخر شريحة. اكتب 0 ليكون مجانيًا.",
     errNoTiers: "أضف شريحة واحدة على الأقل.",
     errTierAmount: "كل شريحة تحتاج مبلغًا صحيحًا.",
     errTierSubtotal: "كل شريحة تحتاج حدًا أدنى صحيحًا للمجموع الفرعي.",
@@ -308,11 +311,11 @@ function numOrUndef(v: unknown): number | undefined {
   return undefined;
 }
 
-function rateSummary(r: ShippingRate, tr: Strings): string {
+function rateSummary(r: ShippingRate, tr: Strings, currency: string): string {
   const cfg = r.config ?? {};
   switch (r.rateType) {
     case "flat":
-      return formatMoney(numOrUndef(cfg.amount));
+      return formatMoney(numOrUndef(cfg.amount), currency);
     case "free":
       return tr.noCharge;
     default: {
@@ -357,7 +360,11 @@ export function ShippingTaxPage() {
 
 function ShippingTaxBody() {
   const workspaceId = useWorkspaceId();
-  const { currentWorkspace, refresh: refreshWorkspace } = useWorkspace();
+  const { currentWorkspace, refresh } = useWorkspace();
+  const currency = currentWorkspace?.defaultCurrency ?? "EGP";
+  // Silent: a loud read swaps the whole page for the loader, and with it what is typed in the other forms.
+  const refreshWorkspace = () => refresh({ silent: true }).catch(() => undefined);
+  const { confirmLeave } = useUnsavedGuard();
   const toast = useToast();
   const tr = useT(STRINGS);
   const zones = useAsync(() => apiClient.listShippingZones(workspaceId), [workspaceId]);
@@ -435,13 +442,13 @@ function ShippingTaxBody() {
   if (APPS_ENABLED && params.get("tab") === "carriers") return <Navigate to={SETUP_AT.couriers} replace />;
 
   return (
-    <SettingsLayout title={tr.title} sections={sections} current={current} onSelect={select} searchPlaceholder={searchPlaceholder} searchScope="shipping">
+    <SettingsLayout title={tr.title} sections={sections} current={current} onSelect={select} canLeave={confirmLeave} searchPlaceholder={searchPlaceholder} searchScope="shipping">
       <SettingsPane title={shown.label} description={shown.description} icon={shown.icon} tone={shown.tone}>
         <div className="space-y-6">
 
-      {tab === "rates" && <ShippingSettingsSection onSaved={refreshWorkspace} />}
+      {tab === "rates" && <ShippingSettingsSection currency={currency} onSaved={refreshWorkspace} />}
 
-      {tab === "rates" && <DeliveryZonesSection currency={currentWorkspace?.defaultCurrency ?? "EGP"} />}
+      {tab === "rates" && <DeliveryZonesSection currency={currency} />}
 
       {tab === "rates" && (
         <div className="grid gap-6 @4xl:grid-cols-2 @4xl:items-start">
@@ -451,9 +458,9 @@ function ShippingTaxBody() {
         </div>
       )}
 
-      {tab === "rates" && <ShippingProfilesSection />}
+      {tab === "rates" && <ShippingProfilesSection currency={currency} />}
 
-      {tab === "options" && <ShippingOptionsSection />}
+      {tab === "options" && <ShippingOptionsSection currency={currency} />}
 
       {tab === "carriers" && <CarrierConnectionsSection />}
 
@@ -463,6 +470,7 @@ function ShippingTaxBody() {
       {tab === "taxes" && (
         <StoreShippingTaxSettings
           taxEnabled={taxEnabled}
+          saved={Boolean(currentWorkspace?.settings?.tax_enabled)}
           onTaxEnabledChange={setTaxEnabled}
           onSaved={refreshWorkspace}
         />
@@ -472,7 +480,7 @@ function ShippingTaxBody() {
         <WeightTiersSection
           zones={zoneList}
           workspace={currentWorkspace}
-          currency="EGP"
+          currency={currency}
           onWorkspaceChanged={refreshWorkspace}
         />
       )}
@@ -497,6 +505,7 @@ function ShippingTaxBody() {
               <ZoneCard
                 key={zone.id}
                 zone={zone}
+                currency={currency}
                 onEditZone={() => setZoneForm(zone)}
                 onDeleteZone={() => setDeletingZone(zone)}
                 onToggleZone={() => toggleZoneActive(zone)}
@@ -576,7 +585,7 @@ function ShippingTaxBody() {
       </section>
       )}
 
-      <Modal
+      <FormModal
         open={zoneForm !== null}
         onClose={() => setZoneForm(null)}
         title={zoneForm === "new" ? tr.addZone : tr.editZone}
@@ -592,9 +601,9 @@ function ShippingTaxBody() {
             }}
           />
         )}
-      </Modal>
+      </FormModal>
 
-      <Modal
+      <FormModal
         open={rateForm !== null}
         onClose={() => setRateForm(null)}
         title={rateForm?.rate ? tr.editRate : fmt(tr.addRateTo, { zone: zoneList.find((zone) => zone.id === rateForm?.zoneId)?.name ?? "" })}
@@ -603,6 +612,7 @@ function ShippingTaxBody() {
           <RateForm
             key={rateForm.rate ? rateForm.rate.id : `new-${rateForm.zoneId}`}
             zoneId={rateForm.zoneId}
+            currency={currency}
             rate={rateForm.rate}
             onCancel={() => setRateForm(null)}
             onDone={() => {
@@ -611,9 +621,9 @@ function ShippingTaxBody() {
             }}
           />
         )}
-      </Modal>
+      </FormModal>
 
-      <Modal
+      <FormModal
         open={taxForm !== null}
         onClose={() => setTaxForm(null)}
         title={taxForm === "new" ? tr.addTax : tr.editTax}
@@ -629,7 +639,7 @@ function ShippingTaxBody() {
             }}
           />
         )}
-      </Modal>
+      </FormModal>
 
       <ConfirmDialog
         open={deletingZone !== null}
@@ -674,6 +684,7 @@ function ShippingTaxBody() {
 
 function ZoneCard({
   zone,
+  currency,
   onEditZone,
   onDeleteZone,
   onToggleZone,
@@ -683,6 +694,7 @@ function ZoneCard({
   onToggleRate,
 }: {
   zone: ShippingZone;
+  currency: string;
   onEditZone: () => void;
   onDeleteZone: () => void;
   onToggleZone: () => void;
@@ -759,7 +771,7 @@ function ZoneCard({
                   >
                     <td className="px-3 py-2 text-ink">{rate.name}</td>
                     <td data-label={tr.colType} className="px-3 py-2 text-ink-soft">{tr[RATE_TYPE_LABEL[rate.rateType]]}</td>
-                    <td data-label={tr.colDetail} className="px-3 py-2 text-ink-soft">{rateSummary(rate, tr)}</td>
+                    <td data-label={tr.colDetail} className="px-3 py-2 text-ink-soft">{rateSummary(rate, tr, currency)}</td>
                     <td data-label={tr.colDelivery} className="px-3 py-2 text-ink-soft">{rateDeliveryLabel(rate, tr)}</td>
                     <td data-label={tr.colCarrier} className="px-3 py-2 text-ink-soft">{rate.carrierCode || "—"}</td>
                     <td data-label={tr.colStatus} className="px-3 py-2">
@@ -885,11 +897,13 @@ interface TierDraft {
 
 function RateForm({
   zoneId,
+  currency,
   rate,
   onDone,
   onCancel,
 }: {
   zoneId: string;
+  currency: string;
   rate?: ShippingRate;
   onDone: () => void;
   onCancel: () => void;
@@ -973,7 +987,8 @@ function RateForm({
         }
         built.push({ minSubtotal, amount });
       } else {
-        const threshold = Math.floor(Number(t.threshold));
+        // Number("") is 0: a blank box would be a tier no order ever falls in.
+        const threshold = t.threshold.trim() === "" ? Number.NaN : Math.floor(Number(t.threshold));
         if (!Number.isFinite(threshold) || threshold < 0) {
           return {
             errors: {
@@ -994,9 +1009,10 @@ function RateForm({
 
     if (rateType === "order_value_based") return { config: { tiers: built } };
 
-    const overflow = overflowAmount.trim() === "" ? 0 : majorToMinor(overflowAmount);
+    // Left blank it would be saved as 0, and every order above the last tier would ship free.
+    const overflow = majorToMinor(overflowAmount);
     if (!Number.isFinite(overflow) || overflow < 0) {
-      return { errors: { overflowAmount: tr.errAmount } };
+      return { errors: { overflowAmount: overflowAmount.trim() === "" ? tr.errOverflow : tr.errAmount } };
     }
     return { config: { tiers: built, overflowAmount: overflow } };
   }
@@ -1086,6 +1102,7 @@ function RateForm({
       {rateType === "flat" && (
         <MoneyInput
           label={tr.amount}
+          currency={currency}
           required
           value={flatAmount}
           onChange={setFlatAmount}
@@ -1119,6 +1136,7 @@ function RateForm({
                 {thresholdIsMoney ? (
                   <MoneyInput
                     label={thresholdLabel}
+                    currency={currency}
                     value={tier.threshold}
                     onChange={(v) => setTier(i, { threshold: v })}
                   />
@@ -1138,6 +1156,7 @@ function RateForm({
                 )}
                 <MoneyInput
                   label={tr.amount}
+                  currency={currency}
                   value={tier.amount}
                   onChange={(v) => setTier(i, { amount: v })}
                 />
@@ -1163,6 +1182,8 @@ function RateForm({
       {showOverflow && (
         <MoneyInput
           label={tr.overflowAmount}
+          currency={currency}
+          required
           value={overflowAmount}
           onChange={setOverflowAmount}
           error={fieldErrors.overflowAmount}
@@ -1393,10 +1414,13 @@ function TaxRateForm({
  */
 function StoreShippingTaxSettings({
   taxEnabled,
+  saved,
   onTaxEnabledChange,
   onSaved,
 }: {
   taxEnabled: boolean;
+  /** What the store has now. */
+  saved: boolean;
   onTaxEnabledChange: (value: boolean) => void;
   onSaved: () => Promise<void> | void;
 }) {
@@ -1405,6 +1429,7 @@ function StoreShippingTaxSettings({
   const tr = useT(STRINGS);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  useReportDirty(taxEnabled !== saved);
 
   async function submit(e: FormEvent) {
     e.preventDefault();

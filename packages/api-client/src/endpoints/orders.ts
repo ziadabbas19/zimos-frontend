@@ -328,6 +328,11 @@ export interface OrderDraftItem {
   quantity: number;
 }
 
+/** A line of an order being edited: `orderItemId` names the order's own line it is; without it, a line is matched by variant and offer. */
+export interface OrderEditItem extends OrderDraftItem {
+  orderItemId?: string;
+}
+
 export interface OrderDraft {
   items: OrderDraftItem[];
   contact?: { fullName: string; phone: string; email?: string };
@@ -443,7 +448,7 @@ export async function ordersPreviewItems(
   client: ApiClient,
   workspaceId: string,
   orderId: string,
-  items: OrderDraftItem[]
+  items: OrderEditItem[]
 ): Promise<OrderItemsPreview> {
   const { preview } = await client.request<{ preview: OrderItemsPreview }>(`${base(workspaceId, orderId)}/items/preview`, {
     method: "POST",
@@ -457,7 +462,7 @@ export async function ordersUpdateItems(
   client: ApiClient,
   workspaceId: string,
   orderId: string,
-  items: OrderDraftItem[]
+  items: OrderEditItem[]
 ): Promise<OrderWithNextStages> {
   const { order } = await client.request<{ order: OrderWithNextStages }>(`${base(workspaceId, orderId)}/items`, {
     method: "PUT",

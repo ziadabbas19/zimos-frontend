@@ -39,6 +39,9 @@ export interface Touches {
 const COOKIE = "zimos_touch";
 const MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 const MAX = 200;
+const MAX_COOKIE = 3500;
+/** The fields a merchant words freely; the click ids are of no use shortened. */
+const NAMES = ["source", "medium", "campaign", "content", "term", "ref"] as const;
 
 const clip = (value: string | null | undefined, max = MAX): string | undefined => {
   const v = value?.trim();
@@ -95,18 +98,21 @@ function readCookie(): Touches {
 
 function writeCookie(touches: Touches) {
   try {
-    const value = encodeURIComponent(JSON.stringify(touches));
-    // Two touches of clipped fields stay well under the 4 KB cookie limit; if a
-    // pathological URL still overflows, keep the campaign fields and drop the URLs.
-    if (value.length > 3500) {
-      for (const t of [touches.first, touches.last]) {
-        if (t) {
-          delete t.referrer;
-          delete t.landingPage;
-        }
+    const encoded = () => encodeURIComponent(JSON.stringify(touches));
+    const both = [touches.first, touches.last].filter((t) => t !== undefined);
+    // A browser drops a cookie over 4 KB without a word: past the limit, keep the campaign fields and drop the URLs.
+    if (encoded().length > MAX_COOKIE) {
+      for (const t of both) {
+        delete t.referrer;
+        delete t.landingPage;
       }
     }
-    document.cookie = `${COOKIE}=${encodeURIComponent(JSON.stringify(touches))}; Max-Age=${MAX_AGE_SECONDS}; Path=/; SameSite=Lax`;
+    // An Arabic letter takes 6 characters here, so long names can pass the limit alone: they are shortened until all fits.
+    for (const max of [100, 60, 30, 15]) {
+      if (encoded().length <= MAX_COOKIE) break;
+      for (const t of both) for (const key of NAMES) if (t[key]) t[key] = t[key].slice(0, max);
+    }
+    document.cookie = `${COOKIE}=${encoded()}; Max-Age=${MAX_AGE_SECONDS}; Path=/; SameSite=Lax`;
   } catch {
     /* cookies blocked: attribution falls back to the session's */
   }

@@ -122,7 +122,12 @@ export function useAutosave({
     alive.current = true;
     return () => {
       alive.current = false;
-      if (!inFlight.current && latest.current.isDirty()) void latest.current.save().catch(() => false);
+      const saveLast = () => {
+        if (latest.current.isDirty()) void latest.current.save().catch(() => false);
+      };
+      // One already on its way does not hold what was changed since: that goes after it.
+      if (inFlight.current) void inFlight.current.then(saveLast);
+      else saveLast();
     };
   }, []);
 

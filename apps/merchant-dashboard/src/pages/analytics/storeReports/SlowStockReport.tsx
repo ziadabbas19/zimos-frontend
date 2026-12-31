@@ -19,6 +19,7 @@ import { apiClient } from "@/lib/apiClient";
 import { formatDate, formatOptions } from "@/lib/format";
 import { countOf, pluralOf } from "@/lib/plural";
 import { useReport } from "@/lib/reportRange";
+import { usePermission } from "@/lib/usePermission";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { reportMoney, StoreReportNote, StoreReportShell, useAddressValue, useStoreReportCsv } from "./storeReportParts";
 import { STORE_REPORT_STRINGS } from "./storeReportStrings";
@@ -85,6 +86,8 @@ export function SlowStockReport() {
   const t = useT(STRINGS);
   const c = useT(STORE_REPORT_STRINGS);
   const workspaceId = useWorkspaceId();
+  // The server leaves the costs out for whoever may not read them: hidden, not "no cost".
+  const seesCosts = usePermission("financial_reports.view");
   const [params, setParams] = useSearchParams();
   const days = STORE_REPORT_SLOW_DAYS.find((value) => String(value) === params.get("days")) ?? DEFAULT_DAYS;
   const includeNew = params.get("new") === "1";
@@ -175,6 +178,18 @@ export function SlowStockReport() {
         }
 
         const money = (minor: string | number) => reportMoney(minor, data.currency);
+        const value: ReportColumn<StoreReportSlowVariant> = {
+          key: "value",
+          header: t.value,
+          align: "end",
+          cell: (row) =>
+            row.valueTiedUp === null ? (
+              <StatusBadge value="no_cost" tone="warning" text={c.noCostBadge} />
+            ) : (
+              <bdi className="font-semibold">{money(row.valueTiedUp)}</bdi>
+            ),
+          sortValue: (row) => (row.valueTiedUp === null ? null : Number(row.valueTiedUp)),
+        };
         const columns: ReportColumn<StoreReportSlowVariant>[] = [
           {
             key: "product",
@@ -198,18 +213,7 @@ export function SlowStockReport() {
             csv: (row) => [row.productName, formatOptions(row.options), row.sku].filter(Boolean).join(" · "),
           },
           { key: "freeUnits", header: t.freeUnits, align: "end", cell: (row) => formatCount(row.freeUnits), sortValue: (row) => row.freeUnits },
-          {
-            key: "value",
-            header: t.value,
-            align: "end",
-            cell: (row) =>
-              row.valueTiedUp === null ? (
-                <StatusBadge value="no_cost" tone="warning" text={c.noCostBadge} />
-              ) : (
-                <bdi className="font-semibold">{money(row.valueTiedUp)}</bdi>
-              ),
-            sortValue: (row) => (row.valueTiedUp === null ? null : Number(row.valueTiedUp)),
-          },
+          ...(seesCosts ? [value] : []),
           {
             key: "lastSold",
             header: t.lastSold,
@@ -245,20 +249,22 @@ export function SlowStockReport() {
         return (
           <>
             <ReportKpiStrip sparkline={false}>
-              <KpiCard
-                label={t.tiedUp}
-                value={money(data.totals.valueTiedUp)}
-                hint={fmt(t.tiedUpHint, {
-                  units: countOf("piece", data.totals.units),
-                  products: pluralOf(c, "productsCount", data.totals.variants),
-                })}
-                icon={<IconCoins />}
-                tone="green"
-              />
+              {seesCosts && data.totals.valueTiedUp !== null && (
+                <KpiCard
+                  label={t.tiedUp}
+                  value={money(data.totals.valueTiedUp)}
+                  hint={fmt(t.tiedUpHint, {
+                    units: countOf("piece", data.totals.units),
+                    products: pluralOf(c, "productsCount", data.totals.variants),
+                  })}
+                  icon={<IconCoins />}
+                  tone="green"
+                />
+              )}
               <KpiCard label={t.neverSold} value={formatCount(data.totals.neverSold)} hint={t.neverSoldHint} icon={<IconPackageSearch />} tone="teal" />
             </ReportKpiStrip>
 
-            {data.totals.withoutCost > 0 && (
+            {seesCosts && data.totals.withoutCost !== null && data.totals.withoutCost > 0 && (
               <StoreReportNote>
                 <p className="font-semibold">{pluralOf(c, "noCost", data.totals.withoutCost)}</p>
               </StoreReportNote>

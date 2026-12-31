@@ -22,10 +22,6 @@ import type {
 } from "@store-builder/api-client";
 import { formatRelative } from "@/lib/format";
 
-function toInput(flag: FeatureFlag): FeatureFlagInput {
-  return { id: flag.id, key: flag.key, description: flag.description, enabled: flag.enabled, rollout: flag.rollout, targetWorkspaceIds: flag.targetWorkspaceIds };
-}
-
 export function FeatureFlagsPage() {
   const toast = useToast();
   const { can } = useAuth();
@@ -161,10 +157,10 @@ function FlagRow({
     setRollout(flag.rollout);
   }, [flag.rollout]);
 
-  async function persist(patch: Partial<FeatureFlagInput>, message: string) {
+  async function persist(patch: Partial<Pick<FeatureFlag, "enabled" | "rollout">>, message: string) {
     setSaving(true);
     try {
-      onSaved(await adminApi.saveFlag({ ...toInput(flag), ...patch }));
+      onSaved(await adminApi.changeFlag(flag.id, () => patch));
       toast.success(message);
     } catch (err) {
       setRollout(flag.rollout);
@@ -339,7 +335,15 @@ function TargetsModal({
     setBusy(true);
     setError(null);
     try {
-      onSaved(await adminApi.saveFlag({ ...toInput(flag), targetWorkspaceIds: Array.from(selected) }));
+      // Only the ticks changed here, on the targets as they stand now.
+      const before = new Set(flag.targetWorkspaceIds);
+      const added = [...selected].filter((id) => !before.has(id));
+      const removed = new Set([...before].filter((id) => !selected.has(id)));
+      onSaved(
+        await adminApi.changeFlag(flag.id, (now) => ({
+          targetWorkspaceIds: [...new Set([...now.targetWorkspaceIds.filter((id) => !removed.has(id)), ...added])],
+        }))
+      );
     } catch (err) {
       setError(getErrorMessage(err));
       setBusy(false);

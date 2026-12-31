@@ -11,7 +11,6 @@ import {
 } from "@store-builder/api-client";
 import { say, textIn, type Locale } from "@/i18n/LocaleContext";
 import { formatCount, rangeWindows, type AnalyticsRange } from "@/lib/analytics";
-import { canViewAnalytics } from "@/lib/analyticsAccess";
 import { apiClient } from "@/lib/apiClient";
 import { formatMoney, formatPercentValue } from "@/lib/format";
 import { hasPermission } from "@/lib/permissions";
@@ -164,12 +163,11 @@ const NEEDS: Record<Exclude<FactKind, "setup">, Permission> = {
 
 export interface FactReader {
   id: string;
-  role?: string | null;
   permissions?: readonly string[] | null;
 }
 
 const mayRead = (kind: FactKind, store: FactReader) =>
-  kind === "setup" || (hasPermission(store.permissions, NEEDS[kind]) && (NEEDS[kind] !== "analytics.view" || canViewAnalytics(store.role)));
+  kind === "setup" || hasPermission(store.permissions, NEEDS[kind]);
 
 const PERIOD: Record<AnalyticsRange, Text> = {
   today: { en: "today", ar: "اليوم" },

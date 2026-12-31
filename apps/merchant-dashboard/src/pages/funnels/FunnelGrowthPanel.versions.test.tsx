@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
-import type { FunnelDetailDto, SplitTest } from "@store-builder/api-client";
+import { ApiError, type FunnelDetailDto, type SplitTest } from "@store-builder/api-client";
 import { api, fake, testWorkspace } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import type { UiStep } from "./funnelAdapter";
@@ -38,6 +38,7 @@ const threeWay = fake<SplitTest>({
   status: "running",
   winnerVariantKey: null,
   updatedAt: "2026-10-05T10:00:00Z",
+  version: "v1",
   autoWinner: { enabled: false, afterVisits: 2000, metric: "conversion_rate" },
   variants: [
     { key: "A", name: "A", weight: 50 },
@@ -156,11 +157,39 @@ describe("a split test with more than two versions", () => {
     await user.click(await screen.findByRole("button", { name: "Save C's page" }));
     await waitFor(() => expect(api.request).toHaveBeenCalledWith("/workspaces/ws_1/experiments/exp_1", expect.objectContaining({ method: "PATCH" })));
     const call = api.request.mock.calls.find(([path, init]) => path === "/workspaces/ws_1/experiments/exp_1" && init?.method === "PATCH")!;
-    const body = call[1]!.body as { variants: Array<{ key: string; builderData?: unknown }> };
+    const body = call[1]!.body as { variants: Array<{ key: string; builderData?: unknown }>; version?: string };
+    // And the versions they were read as, so a newer page of another tab is not put back.
+    expect(body.version).toBe("v1");
     // The server checks every version's page on a save: each one but A has to come back.
     expect(body.variants.map((v) => v.key)).toEqual(["A", "B", "C"]);
     expect(body.variants[0]).not.toHaveProperty("builderData");
     expect(body.variants[1].builderData).toEqual(pageB);
     expect(body.variants[2].builderData).toBeTruthy();
+  });
+
+  it("keeps the page open when newer versions are stored, and a second save goes over them", async () => {
+    const newer = { version: 1, sections: [], note: "newer" };
+    const now = { ...threeWay, version: "v2", variants: [threeWay.variants[0], { ...threeWay.variants[1], builderData: newer }, threeWay.variants[2]] } as unknown as SplitTest;
+    const sent: Array<{ version?: string; variants: Array<{ key: string; builderData?: unknown }> }> = [];
+    serve([threeWay]);
+    const before = api.request.getMockImplementation()!;
+    api.request.mockImplementation(async (path: string, init?: Parameters<typeof before>[1]) => {
+      if (path !== "/workspaces/ws_1/experiments/exp_1") return before(path, init);
+      if (init?.method !== "PATCH") return { experiment: sent.length ? now : threeWay, results: { variants: [] } };
+      sent.push(init.body as (typeof sent)[number]);
+      if (sent.length === 1) throw new ApiError("changed", 409, "CHANGED_ELSEWHERE");
+      return { experiment: now };
+    });
+    const { user } = await openTests();
+    await user.click(await screen.findByRole("button", { name: "Open the test «Headline test»" }));
+    await user.click(await screen.findByRole("button", { name: "Edit C's page" }));
+    await user.click(await screen.findByRole("button", { name: "Save C's page" }));
+    expect(await screen.findByText(/Save again to put this page over the newer one/)).toBeInTheDocument();
+
+    await user.click(await screen.findByRole("button", { name: "Save C's page" }));
+    await waitFor(() => expect(sent).toHaveLength(2));
+    expect(sent[1].version).toBe("v2");
+    // B's page saved by the other tab goes back as it is there.
+    expect(sent[1].variants[1].builderData).toEqual(newer);
   });
 });

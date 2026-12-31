@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { ApiError, CART_SHEET_DEFAULTS, type Workspace } from "@store-builder/api-client";
-import { fake, workspaceMock } from "@/test/mocks";
+import { api, fake, workspaceMock, type ListedWorkspace } from "@/test/mocks";
 import { callsTo, fakeBackend } from "@/test/fakeBackend";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { SETTINGS_SECTIONS } from "@/pages/settings/settingsSections";
@@ -15,6 +15,7 @@ import { SEARCH_INDEX, searchEntries } from "@/lib/search/siteIndex";
 
 function storeWith(settings: Record<string, unknown> = {}, role = "owner") {
   workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", name: "Nile Store", role, settings });
+  api.listWorkspaces.mockImplementation(async () => [workspaceMock.currentWorkspace as ListedWorkspace]);
 }
 /** GET /workspaces/:id/cart-sheet as the server answers it (the defaults, no lines, unless told). */
 const view = (change: Record<string, unknown> = {}) => ({ cartSheet: { ...CART_SHEET_DEFAULTS, trustItems: [], trustItemsFrom: "cart_sheet", ...change } });

@@ -83,7 +83,7 @@ const FILTERS: Array<[Filter, "all" | "trialing" | "active" | "pastDue" | "cance
   ["trialing", "trialing"],
   ["active", "active"],
   ["past_due", "pastDue"],
-  ["canceled", "canceled"],
+  ["cancelled", "canceled"],
 ];
 
 /** Trials count down to their end date; everything else to the period end. */
@@ -106,7 +106,7 @@ export function SubscriptionsPage() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return rows
-      .filter((s) => filter === "all" || s.status === filter)
+      .filter((s) => filter === "all" || (s.status as string) === filter)
       .filter((s) => !paidOnly || (s.pricingKind ?? "paid") === "paid")
       .filter(
         (s) =>
@@ -127,7 +127,7 @@ export function SubscriptionsPage() {
   const options = FILTERS.map(([value, key]) => ({
     value,
     label: t[key],
-    count: value === "all" ? rows.length : rows.filter((s) => s.status === value).length,
+    count: value === "all" ? rows.length : rows.filter((s) => (s.status as string) === value).length,
   }));
 
   const totalMrr = filtered.reduce((sum, s) => sum + s.mrr, 0);

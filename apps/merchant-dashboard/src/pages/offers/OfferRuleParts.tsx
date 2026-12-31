@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Input, Label, cn, ZLoader } from "@store-builder/ui";
 import type { Product } from "@store-builder/api-client";
-import { apiClient } from "@/lib/apiClient";
+import { listAllProducts } from "@/lib/allProducts";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
@@ -27,11 +27,11 @@ const STRINGS = {
   },
 } satisfies Messages;
 
-/** The store's sellable products (first 200), loaded once per screen. */
+/** The store's sellable products, loaded once per screen. */
 export function useStoreProducts() {
   const workspaceId = useWorkspaceId();
   return useAsync(
-    () => apiClient.listProducts(workspaceId, { status: ["draft", "active"], limit: 200 }).then((r) => r.products),
+    () => listAllProducts(workspaceId, { status: ["draft", "active"] }).then((r) => r.products),
     [workspaceId]
   );
 }

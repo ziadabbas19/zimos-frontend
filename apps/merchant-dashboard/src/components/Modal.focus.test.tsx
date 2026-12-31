@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { renderWithProviders } from "@/test/renderWithProviders";
 import { Modal } from "./Modal";
 
 function Page({ onClose = () => {} }: { onClose?: () => void }) {
@@ -108,5 +109,40 @@ describe("a dialog and the keyboard", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     expect(over).toHaveBeenCalledTimes(1);
     expect(under).not.toHaveBeenCalled();
+  });
+});
+
+describe("a dialog with something unsaved in it", () => {
+  const dirtyDialog = (onClose: () => void) => (
+    <Modal open dirty title="Form" onClose={onClose} footer={<button onClick={onClose}>Cancel</button>}>
+      <input aria-label="Name" />
+    </Modal>
+  );
+  const question = () => screen.queryByRole("dialog", { name: "Discard changes?" });
+
+  it("asks before Escape or a click beside it closes it", () => {
+    const onClose = vi.fn();
+    renderWithProviders(dirtyDialog(onClose));
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(question()).toBeInTheDocument();
+    // Escape again answers the question with "stay", and leaves the form alone.
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(question()).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.mouseDown(screen.getByRole("dialog", { name: "Form" }).parentElement!);
+    fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.click(screen.getByRole("button", { name: "Discard" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes at once from its own button", () => {
+    const onClose = vi.fn();
+    renderWithProviders(dirtyDialog(onClose));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

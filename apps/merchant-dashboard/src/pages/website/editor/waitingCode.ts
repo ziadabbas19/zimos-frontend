@@ -19,6 +19,7 @@ interface Code {
 const waiting = new Map<string, () => Promise<boolean>>();
 const clashed = new Map<string, Code>();
 const readers = new Set<() => void>();
+const savedReaders = new Set<(blockId: string, at: string) => void>();
 const tell = () => readers.forEach((read) => read());
 
 /** `send` stores the newest code of the block; it answers whether it did. */
@@ -58,6 +59,18 @@ export function leaveWaitingCode(): void {
     clashed.clear();
     tell();
   });
+}
+
+/** The code of a block was stored, also after its field closed: the page it is on is told, to have it to publish. */
+export function codeSaved(blockId: string, at: string): void {
+  savedReaders.forEach((read) => read(blockId, at));
+}
+
+export function onCodeSaved(read: (blockId: string, at: string) => void): () => void {
+  savedReaders.add(read);
+  return () => {
+    savedReaders.delete(read);
+  };
 }
 
 export const isCodeWaiting = () => waiting.size > 0;

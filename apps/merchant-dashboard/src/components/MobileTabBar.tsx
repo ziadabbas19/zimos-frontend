@@ -152,7 +152,7 @@ export function MobileTabBar({
   const confirmSlot = tabs.find((tab) => tab.id === "confirmation_queue")?.id;
   // Calls that are due now (not ones booked for later), from the shell's one shared poll.
   // A role with neither slot asks for nothing; one that can't read the queue gets null: no badge.
-  const { toConfirm } = useWorkCounts(confirmSlot ? workspaceId : null);
+  const { toConfirm } = useWorkCounts(confirmSlot ? workspaceId : null, currentWorkspace?.permissions);
   const waiting = toConfirm !== null && toConfirm > 0 ? toConfirm : 0;
   // On a page with no slot of its own, "More" is where you are.
   // A page opened as a tab of a slot's page (navigation.ts `under`) lights that slot.

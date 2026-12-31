@@ -101,6 +101,30 @@ const GOOGLE: Record<TrackEvent, string> = {
   Lead: "generate_lead",
 };
 
+// ----------------------------------------------------------------- waiting --
+
+/**
+ * On a page's first load its own effects can run before the pixels' scripts are
+ * on it (components/TrackingPixels hydrates in a boundary of its own). What is
+ * sent until then waits here, so an order's Purchase, reported once, is not lost.
+ */
+let ready = false;
+let waiting: Array<() => void> = [];
+
+function whenReady(send: () => void): void {
+  if (ready) send();
+  // A store with no pixels never gets ready: a few are kept, no more.
+  else if (waiting.length < 20) waiting.push(send);
+}
+
+/** components/TrackingPixels calls this once its scripts are on the page. */
+export function pixelsReady(): void {
+  ready = true;
+  const held = waiting;
+  waiting = [];
+  for (const send of held) send();
+}
+
 // ---------------------------------------------------------------- registry --
 
 let registry: StorePixel[] = [];
@@ -208,8 +232,10 @@ export function enterProductScope(productIds: string[]): void {
   } catch {
     return; // storage blocked: product-scoped pixels stay out rather than guess
   }
-  const joined = registry.filter((p) => p.scope.type === "products" && p.scope.ids.some((id) => fresh.includes(id)));
-  if (joined.length) sendPageViewTo(joined);
+  whenReady(() => {
+    const joined = registry.filter((p) => p.scope.type === "products" && p.scope.ids.some((id) => fresh.includes(id)));
+    if (joined.length) sendPageViewTo(joined);
+  });
 }
 
 function sendPageViewTo(pixels: StorePixel[]): void {
@@ -250,6 +276,10 @@ function initSnap(w: PixelWindow, pixelId: string): void {
 
 export function sendToAdPixels(event: TrackEvent, data: TrackData = {}): void {
   if (typeof window === "undefined") return;
+  whenReady(() => sendNow(event, data));
+}
+
+function sendNow(event: TrackEvent, data: TrackData): void {
   if (event === "Purchase" && !browserPurchase) return;
   const w = window as PixelWindow;
   const value = data.valueMinor !== undefined ? Math.round(data.valueMinor) / 100 : undefined;

@@ -141,6 +141,8 @@ export function RealProfitPage() {
     return pnl;
   }, [workspaceId, range, groupBy]);
   const data = report.data;
+  // Not one delivered unit has a cost: the margin is not known, and what is left of the sales would pass for it.
+  const costsUnknown = data?.costCoverage === 0;
   const currency = data?.currency ?? "EGP";
   const money = (v: number | null) => (v === null ? "—" : formatMoney(v, currency));
   const pct = (v: number | null) => formatPercentValue(percentToRatio(v));
@@ -186,14 +188,14 @@ export function RealProfitPage() {
           </bdi>
         ),
       },
-      { key: "margin", header: t.colMargin, align: "end", cell: (r) => <bdi dir="ltr">{pct(s(r).margin)}</bdi> }
+      { key: "margin", header: t.colMargin, align: "end", cell: (r) => <bdi dir="ltr">{pct(costsUnknown ? null : s(r).margin)}</bdi> }
     );
     if (groupBy !== "day") {
       cols.push({ key: "maxCpa", header: t.colMaxCpa, align: "end", cell: (r) => <bdi dir="ltr">{money(r.maxCpa)}</bdi> });
     }
     return cols;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [t, groupBy, version, currency]);
+  }, [t, groupBy, version, currency, costsUnknown]);
 
   const totals = data?.totals;
   const statement = totals?.[version];
@@ -265,7 +267,7 @@ export function RealProfitPage() {
                 icon={<IconPiggyBank aria-hidden />}
                 tone="green"
               />
-              <KpiCard label={t.margin} value={<bdi dir="ltr">{pct(statement.margin)}</bdi>} icon={<IconPercent aria-hidden />} tone="violet" />
+              <KpiCard label={t.margin} value={<bdi dir="ltr">{pct(costsUnknown ? null : statement.margin)}</bdi>} icon={<IconPercent aria-hidden />} tone="violet" />
               <KpiCard label={t.maxCpa} value={<bdi dir="ltr">{money(totals.maxCpa)}</bdi>} hint={t.maxCpaHint} icon={<IconTarget aria-hidden />} tone="violet" />
               <KpiCard
                 label={t.deliveryRate}

@@ -19,7 +19,9 @@
  * remainingAmount).
  */
 import type { ApiClient } from "../client";
-import type { DiscountControlsPayload, ShippingQuote } from "../types";
+import type { CustomizationInput, DiscountControlsPayload, ShippingQuote } from "../types";
+import type { ComboSelection } from "./combos";
+import type { MenuOptionsInput } from "./menuOptions";
 
 export interface CouponBulkPayload extends DiscountControlsPayload {
   /** 1–500. */
@@ -169,12 +171,24 @@ export async function couponsSaveOrderRules(client: ApiClient, workspaceId: stri
   ).orderRules;
 }
 
+export interface CouponPreviewItem {
+  /** Not needed for a combo. */
+  variantId?: string;
+  offerId?: string | null;
+  quantity: number;
+  comboId?: string | null;
+  comboSelection?: ComboSelection;
+  options?: MenuOptionsInput;
+  customizations?: CustomizationInput;
+}
+
 /** What `code` would take off these items. Never throws for a bad code: `valid` is false and `reason` says why. */
 export async function storefrontCouponPreview(
   client: ApiClient,
   workspaceId: string,
   code: string,
-  items: { variantId: string; offerId?: string; quantity: number }[],
+  /** The lines as the shipping quote takes them: a combo by its id, a line with its priced options and answers. */
+  items: CouponPreviewItem[],
   /** A product A/B test prices the lines for this visitor (catalog/productTests.js); in a funnel, its funnel-limited codes apply. */
   opts: { visitorId?: string; funnelId?: string } = {}
 ): Promise<StorefrontCouponPreview> {
