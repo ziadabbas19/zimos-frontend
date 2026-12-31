@@ -33,7 +33,7 @@ const tier = (quantity: number, total: number) => ({
 });
 const BUNDLE = { id: "b1", name: "More for less", displayStyle: "list", tiers: [tier(1, 37900), tier(2, 68200)] };
 
-function show({ autoSelect = false, stock = [true, true], bundle = null as unknown, form = false, was = [null, null] as Array<number | null>, about = null as "before" | "after" | null } = {}) {
+function show({ autoSelect = false, stock = [true, true], bundle = null as unknown, form = false, was = [null, null] as Array<number | null>, about = null as "before" | "after" | null, sample = false } = {}) {
   const product = {
     id: "p1",
     name: "Dress",
@@ -42,7 +42,7 @@ function show({ autoSelect = false, stock = [true, true], bundle = null as unkno
     images: [],
     offers: [],
     variants: [variant("Navy", stock[0], was[0]), variant("Pink", stock[1], was[1])],
-    pageSettings: { auto_select_variant: autoSelect, ...(form ? { inline_checkout: true, sticky_buy_button: true } : {}) },
+    pageSettings: { auto_select_variant: autoSelect, ...(form ? { inline_checkout: true, sticky_buy_button: true } : {}), ...(sample ? { sample } : {}) },
     ...(bundle ? { bundle } : {}),
   };
   const checkout = { ...resolveCheckoutSettings(undefined), form: resolveCheckoutForm(undefined) };
@@ -141,5 +141,17 @@ describe("the product page before a colour is chosen (auto-select off)", () => {
     unmount();
     show({ form: true, about: "after" });
     expect(before()).toBeFalsy();
+  });
+});
+
+describe("a sample the store opened with", () => {
+  it("is shown with its price, says it is not for sale, and has no way to order it", () => {
+    show({ sample: true, form: true, autoSelect: true });
+    expect(screen.getByText("This is a sample shown for display. It can't be ordered.")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Sample, not for sale" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: /add to cart|order now|buy now/i })).toBeNull();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByText("Quantity")).toBeNull();
+    expect(screen.getByText("In stock").classList.contains("hidden")).toBe(true);
   });
 });

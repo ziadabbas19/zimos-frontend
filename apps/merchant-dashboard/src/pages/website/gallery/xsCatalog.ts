@@ -1,4 +1,4 @@
-import type { ProductMedia } from "@store-builder/api-client";
+import type { ProductMedia, ProductType } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { STOREFRONT_URL } from "@/lib/storefrontUrl";
 
@@ -30,6 +30,8 @@ export interface XsCatalog {
     /** The lowest of its prices, shown before a choice is made. */
     price: number;
     compareAt?: number;
+    /** Unset: a thing that ships. */
+    productType?: ProductType;
     image: string;
     images?: string[];
     collections: string[];
@@ -128,12 +130,16 @@ export interface CatalogResult {
  * combination, at that combination's price. A product the store already has with the same
  * name and first picture is left alone, so taking the template again adds
  * nothing twice (cards of one name with different pictures are each a product).
+ *
+ * `sample`: shown in the store but not for sale, for a store that did not ask
+ * for them. `atOnce`: how many are made side by side, when someone is waiting.
  */
 export async function addXsCatalog(
   workspaceId: string,
   catalog: XsCatalog,
   onProgress?: (done: number, total: number) => void,
-  language: CatalogLanguage = "en"
+  language: CatalogLanguage = "en",
+  { sample = false, atOnce = 1 }: { sample?: boolean; atOnce?: number } = {}
 ): Promise<CatalogResult> {
   const result: CatalogResult = { added: 0, skipped: 0, failed: 0 };
   const ar = language === "ar";
@@ -150,14 +156,14 @@ export async function addXsCatalog(
 
   const total = catalog.products.length;
   let done = 0;
-  for (const product of catalog.products) {
+  const add = async (product: XsCatalog["products"][number]) => {
     done += 1;
     const name = (ar && product.nameAr) || product.name;
     const description = (ar && product.descriptionAr) || product.description;
     if (names.has(cardKey(name, product.image))) {
       result.skipped += 1;
       onProgress?.(done, total);
-      continue;
+      return;
     }
     try {
       const pictures = product.images && product.images.length > 0 ? product.images : [product.image];
@@ -166,6 +172,8 @@ export async function addXsCatalog(
         name,
         ...(product.slug ? { slug: product.slug } : {}),
         status: "active",
+        ...(product.productType ? { productType: product.productType } : {}),
+        ...(sample ? { pageSettings: { sample: true } } : {}),
         ...(description ? { description } : {}),
         media: pictures.map(mediaOf),
         ...(options.length > 0
@@ -204,6 +212,7 @@ export async function addXsCatalog(
       result.failed += 1;
     }
     onProgress?.(done, total);
-  }
+  };
+  for (let at = 0; at < total; at += atOnce) await Promise.all(catalog.products.slice(at, at + atOnce).map(add));
   return result;
 }

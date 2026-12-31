@@ -3,7 +3,7 @@ import { IconButton } from "@/components/IconButton";
 import { Link, useSearchParams } from "react-router-dom";
 import { IconDashboard, IconDelete, IconEdit, IconEye, IconListView, IconPlus, IconProducts } from "@/components/icons";
 import { Button, Card, cn } from "@store-builder/ui";
-import type { CatalogProductFilters, Product, ProductStatus } from "@store-builder/api-client";
+import { isSampleProduct, type CatalogProductFilters, type Product, type ProductStatus } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useCursorList } from "@/lib/useCursorList";
@@ -38,6 +38,7 @@ import {
 } from "./components/ProductListBulk";
 import { PREORDERS_ENABLED, SHOPPER_ACCOUNTS_ENABLED, STOCK_ALERTS_ENABLED } from "@/lib/features";
 import { PreorderBadge } from "./components/PreorderBadge";
+import { SampleBadge, SampleProductsNotice } from "./components/SampleProducts";
 import { WaitingRestockCard } from "./components/WaitingRestockCard";
 import { MostWishedCard } from "./components/MostWishedCard";
 
@@ -173,7 +174,7 @@ function missingWeight(product: Product): boolean {
 }
 
 function NoWeightBadge({ product, t }: { product: Product; t: Strings }) {
-  if (!missingWeight(product)) return null;
+  if (isSampleProduct(product) || !missingWeight(product)) return null;
   return <StatusBadge value="no_weight" tone="warning" text={t.noWeight} className="ms-1.5" />;
 }
 
@@ -185,7 +186,7 @@ export function looksLikeCode(name: string): boolean {
 
 /** On sale with nothing written for the shopper to read. A draft is still being made, so it says nothing. */
 function MissingWordsBadge({ product, t }: { product: Product; t: Strings }) {
-  if (product.status !== "active") return null;
+  if (product.status !== "active" || isSampleProduct(product)) return null;
   const text = looksLikeCode(product.name) ? t.codeName : (product.description ?? "").trim() === "" ? t.noDescription : null;
   if (!text) return null;
   return (
@@ -259,6 +260,13 @@ export function CatalogProductsPage() {
     [workspaceId, tab, filters.key]
   );
 
+  // The numbers over the list are read apart from its rows, so a change here has them read again too.
+  const [changes, setChanges] = useState(0);
+  const reload = () => {
+    list.reload();
+    setChanges((n) => n + 1);
+  };
+
   const filtered = list.items;
   const narrowedByFilter = Object.keys(filters.params).length > 0;
   // Nothing in the store at all, not a tab or a filter that holds nothing.
@@ -280,7 +288,7 @@ export function CatalogProductsPage() {
       });
       // Either way the row's real state is worth re-reading: a
       // PRODUCT_NOT_ARCHIVED means someone else already moved it.
-      list.reload();
+      reload();
     }
   }
 
@@ -347,7 +355,7 @@ export function CatalogProductsPage() {
         title={t.title}
         actions={
           <>
-            <ProductTransferButton onImported={list.reload} />
+            <ProductTransferButton onImported={reload} />
             <Button asChild>
               <Link to="/catalog/new">
                 <IconPlus className="size-4" aria-hidden />
@@ -358,8 +366,10 @@ export function CatalogProductsPage() {
         }
       />
 
+      <SampleProductsNotice products={filtered} onRemoved={reload} />
+
       {/* The numbers count every status; the tabs under them sort the rows. */}
-      <ProductKpis workspaceId={workspaceId} filters={filters.params as CatalogProductFilters} filtersKey={filters.key} />
+      <ProductKpis workspaceId={workspaceId} filters={filters.params as CatalogProductFilters} filtersKey={`${filters.key}#${changes}`} />
 
       <div className="mb-4">
         <FilterTabs tabs={tabs} value={tab} onChange={setTab} label={t.filterLabel} />
@@ -380,7 +390,7 @@ export function CatalogProductsPage() {
 
       <ProductBulkBar
         selection={selection}
-        onDone={list.reload}
+        onDone={reload}
         products={filtered}
         hasMore={list.hasMore}
         filters={listFilters}
@@ -459,7 +469,7 @@ export function CatalogProductsPage() {
           onClose={() => setToRemove(null)}
           onDone={() => {
             setToRemove(null);
-            list.reload();
+            reload();
           }}
         />
       )}
@@ -515,6 +525,7 @@ function ProductTable({ products, t, statusLabel, renderActions, selection }: Ro
           <StatusBadge value={product.status} text={statusLabel(product.status)} />
           <NoWeightBadge product={product} t={t} />
           <MissingWordsBadge product={product} t={t} />
+          <SampleBadge product={product} className="ms-1.5" />
           {PREORDERS_ENABLED && <PreorderBadge product={product} className="ms-1.5" />}
         </span>
       ),
@@ -578,6 +589,7 @@ function ProductGrid({ products, t, statusLabel, renderActions }: RowsProps) {
                 <StatusBadge value={product.status} text={statusLabel(product.status)} />
                 <NoWeightBadge product={product} t={t} />
                 <MissingWordsBadge product={product} t={t} />
+                <SampleBadge product={product} className="ms-1.5" />
                 {PREORDERS_ENABLED && <PreorderBadge product={product} className="ms-1.5" />}
               </span>
             </div>

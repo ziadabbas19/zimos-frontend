@@ -164,8 +164,11 @@ export function ProductLanding({
   // The store's purchase form layout (settings → purchase form) outranks the
   // product's own switch: "one_step" keeps every product page free of the
   // form and sends "Buy now" straight to the checkout.
-  const ps =
-    formOptionsOf(checkoutSettings).layout === "one_step"
+  const sample = page.pageSettings.sample;
+  // A sample can't be ordered, so its page has no form, no quantity and no order bar.
+  const ps = sample
+    ? { ...page.pageSettings, inline_checkout: false, hide_quantity_selector: true, sticky_buy_button: false }
+    : formOptionsOf(checkoutSettings).layout === "one_step"
       ? { ...page.pageSettings, inline_checkout: false, skip_cart: true }
       : page.pageSettings;
   const badgeOf = useDiscountBadge(locale, store?.currency ?? "EGP");
@@ -873,7 +876,7 @@ export function ProductLanding({
         {/* What one unit of this product earns in points, on a store with a loyalty programme (lib/features). */}
         {LOYALTY_ENABLED && <EarnPointsNote unitMinor={unit} />}
         {/* With an option still to choose, the button under the options is what says so. */}
-        <p className={`mt-2 flex items-center gap-1.5 text-sm font-medium ${available ? "text-success" : "text-danger"}${preorder || canChoose ? " hidden" : ""}`}>
+        <p className={`mt-2 flex items-center gap-1.5 text-sm font-medium ${available ? "text-success" : "text-danger"}${preorder || canChoose || sample ? " hidden" : ""}`}>
           {available && <CheckIcon size={16} />}
           {available
             ? t.common.inStock
@@ -982,9 +985,13 @@ export function ProductLanding({
       )}
       {/* Sold out with no pre-order: the sign-up to hear when it is back takes the buttons' place (STOCK_ALERTS_ENABLED). */}
       <RestockOrButtons product={product} variant={variant}>
-      <div ref={buyButtonsRef} className={`zt-pdp-buy grid gap-3${canChoose && !holiday.paused ? "" : " sm:grid-cols-2"}`}>
+      <div ref={buyButtonsRef} className={`zt-pdp-buy grid gap-3${sample || (canChoose && !holiday.paused) ? "" : " sm:grid-cols-2"}`}>
         {/* Before an option is chosen both would only lead to it: one button that says so. */}
-        {canChoose && !holiday.paused ? (
+        {sample ? (
+          <button type="button" disabled className={`${btnPrimary} w-full`}>
+            {t.product.sample}
+          </button>
+        ) : canChoose && !holiday.paused ? (
           addButton("primary")
         ) : (
           <>

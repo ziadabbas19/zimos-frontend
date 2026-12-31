@@ -19,7 +19,7 @@ import { ProductJsonLd } from "@/components/product/ProductJsonLd";
 import { canonicalOrigin } from "@/lib/domains";
 import { ProductContent } from "@/components/product/ProductContent";
 import { ProductCombos } from "@/components/combos/ProductCombos";
-import { storefrontExternalReviews, storefrontProductReviews } from "@store-builder/api-client";
+import { isSampleProduct, storefrontExternalReviews, storefrontProductReviews } from "@store-builder/api-client";
 import { ProductReviews } from "@/components/product/ProductReviews";
 import { ArrowIcon } from "@/components/Icons";
 import { Faq } from "@/components/product/Faq";
@@ -77,7 +77,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       : getDictionary(locale).meta.storeDescription(store.name));
   // The merchant's sharing image and "hide from search engines" (product form → Search engines and sharing).
   const image = seoString(product.seo, "imageUrl") ?? firstImage(product);
-  const noindex = (product.seo as Record<string, unknown> | undefined)?.noindex === true;
+  // A sample the store opened with is not the store's to be found by.
+  const noindex = (product.seo as Record<string, unknown> | undefined)?.noindex === true || isSampleProduct(product);
 
   return {
     title: pageTitle(seoString(product.seo, "title") ?? undefined, product.name),
@@ -232,12 +233,14 @@ export default async function ProductPage({ params }: { params: Params }) {
       {/* Lets a pixel scoped to this product receive this visit (Marketing → Tracking tools). */}
       <PixelScope productIds={[product.id]} />
       {/* schema.org Product for search engines and Google Merchant. */}
-      <ProductJsonLd
-        product={product}
-        url={`${canonicalOrigin(store)}/products/${product.slug}`}
-        currency={store.currency}
-        storeName={store.name}
-      />
+      {!ps.sample && (
+        <ProductJsonLd
+          product={product}
+          url={`${canonicalOrigin(store)}/products/${product.slug}`}
+          currency={store.currency}
+          storeName={store.name}
+        />
+      )}
       {/* A landing page without the store's menu: hidden only while this page is shown. */}
       {ps.hide_header && (
         <style

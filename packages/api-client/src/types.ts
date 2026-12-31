@@ -1,3 +1,4 @@
+import type { ProductPageSettings } from "./endpoints/catalog";
 import type { WebsiteLookDraft } from "./endpoints/websiteLook";
 
 export interface AuthUser {
@@ -1390,6 +1391,8 @@ export interface CreateProductPayload {
   shippingExtraAmount?: number | null;
   /** Sent whole; [] removes them all. A malformed or sixth field is refused (422). */
   customFields?: CustomField[];
+  /** How its page behaves; what is left out takes the default. */
+  pageSettings?: Partial<ProductPageSettings>;
   /**
    * Optional first variant, created with the product in one transaction so a
    * simple product is priced and stocked straight away. Money is integer

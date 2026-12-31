@@ -8,6 +8,7 @@ const STRINGS = {
   en: {
     legend: "What does your store sell?",
     optional: "Optional. One tap is enough.",
+    opens: "Your store opens with a design and sample products of this kind.",
     fashion: "Fashion & clothing",
     electronics: "Electronics & mobiles",
     beauty: "Beauty & care",
@@ -24,6 +25,7 @@ const STRINGS = {
   ar: {
     legend: "ماذا يبيع متجرك؟",
     optional: "اختياري. ضغطة واحدة تكفي.",
+    opens: "نفتح لك متجرًا بتصميم ومنتجات تجريبية من مجالك.",
     fashion: "أزياء وملابس",
     electronics: "إلكترونيات وهواتف",
     beauty: "تجميل وعناية",
@@ -54,8 +56,8 @@ const ICONS: Record<BusinessType, IconComponent> = {
 
 /**
  * "What does your store sell?" on the store setup: one tap on a tile (a
- * radio group, so the arrow keys move between them), optional. "Other"
- * opens a short text field.
+ * radio group, so the arrow keys move between them), optional unless the store
+ * opens by it (`starter`). "Other" opens a short text field.
  */
 export function BusinessTypeField({
   value,
@@ -63,12 +65,15 @@ export function BusinessTypeField({
   onChange,
   onOtherChange,
   disabled,
+  starter = false,
 }: {
   value: BusinessType | null;
   other: string;
   onChange: (next: BusinessType) => void;
   onOtherChange: (next: string) => void;
   disabled?: boolean;
+  /** The store opens by this answer, so one is needed. */
+  starter?: boolean;
 }) {
   const t = useT(STRINGS);
   const name = useId();
@@ -78,7 +83,7 @@ export function BusinessTypeField({
     <fieldset className="space-y-2" aria-describedby={hintId} disabled={disabled}>
       <legend className="text-sm font-medium text-ink">{t.legend}</legend>
       <p id={hintId} className="text-xs text-ink-soft">
-        {t.optional}
+        {starter ? t.opens : t.optional}
       </p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {BUSINESS_TYPES.map((type) => {
@@ -93,7 +98,7 @@ export function BusinessTypeField({
                 disabled && "cursor-not-allowed opacity-60"
               )}
             >
-              <input type="radio" name={name} value={type} checked={selected} onChange={() => onChange(type)} className="sr-only" />
+              <input type="radio" name={name} value={type} checked={selected} onChange={() => onChange(type)} required={starter} className="sr-only" />
               <Icon className={cn("size-4 shrink-0", selected ? "text-primary" : "text-ink-soft")} aria-hidden />
               <span className="min-w-0">{t[type]}</span>
             </label>
