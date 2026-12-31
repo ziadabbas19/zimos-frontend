@@ -341,7 +341,9 @@ function PostForm({ t, initial }: { t: T; initial: Loaded }) {
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [confirm, setConfirm] = useState<"unpublish" | "delete" | null>(null);
 
-  const dirty = fingerprint(draft) !== savedPrint;
+  // When it goes live is part of what is saved: another day or hour for a scheduled post is a change too.
+  const timeChanged = state === "scheduled" && (mode === "now" || when !== localInputOf(post?.publishedAt));
+  const dirty = fingerprint(draft) !== savedPrint || timeChanged;
   // Leaving with unsaved changes asks first: the links of the page (LeaveGuard), a reload or a closed tab (the provider).
   useReportDirty(dirty);
 
@@ -432,7 +434,7 @@ function PostForm({ t, initial }: { t: T; initial: Loaded }) {
     setBusy(action);
     try {
       const body = bodyFor(action);
-      const saved = post ? await blogPostUpdate(apiClient, workspaceId, post.id, body) : await blogPostCreate(apiClient, workspaceId, body);
+      const saved = post ? await blogPostUpdate(apiClient, workspaceId, post.id, { ...body, version: post.version }) : await blogPostCreate(apiClient, workspaceId, body);
       const savedDraft = draftOf(saved);
       setReveal(false);
       if (action === "draft") toast.success(t.savedDraft);

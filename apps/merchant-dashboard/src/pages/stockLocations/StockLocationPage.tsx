@@ -19,6 +19,26 @@ import { QuantityEditor } from "./stockParts";
 import { lineName, units, unitsText, useCanManageStock, useStockError } from "./stockHelpers";
 import { STOCK_LOCATION_STRINGS } from "./stockLocationStrings";
 
+/** The most lines one read of a location answers with. */
+const READ_LIMIT = 200;
+
+/**
+ * What the main location can give for a search, each line with what the other
+ * location holds of it already. That is asked with the same words, page after
+ * page: setting a quantity replaces what is there, so it has to be known.
+ */
+async function placeable(workspaceId: string, defaultId: string, locationId: string, q: string) {
+  const { items } = await stockLocationStock(apiClient, workspaceId, defaultId, { q, limit: 20 });
+  const lines = items.filter((i) => i.free > 0);
+  const here = new Map<string, number>();
+  for (let offset = 0; lines.some((i) => !here.has(i.variantId)); offset += READ_LIMIT) {
+    const page = await stockLocationStock(apiClient, workspaceId, locationId, { q, limit: READ_LIMIT, offset });
+    for (const i of page.items) here.set(i.variantId, i.quantity);
+    if (page.items.length < READ_LIMIT) break;
+  }
+  return lines.map((line) => ({ line, here: here.get(line.variantId) ?? 0 }));
+}
+
 /** The field never waits; the request runs once typing pauses. */
 function useSettled(value: string, ms = 350): string {
   const [settled, setSettled] = useState(value);
@@ -33,7 +53,7 @@ function useSettled(value: string, ms = 350): string {
  * One location's stock (/stock-locations/:locationId, inventory.view). At another
  * location each line's units can be set; the difference moves from or to the main
  * location, out of its free part only (what open orders hold stays). "Place units
- * here" picks from the main location what is not here yet. The main location is
+ * here" picks from the main location, with what is here already. The main location is
  * read only: it is the remainder of each product's total.
  */
 export function StockLocationPage() {
@@ -56,11 +76,10 @@ export function StockLocationPage() {
   const locations = useAsync(() => (editable ? stockLocationsList(apiClient, workspaceId) : Promise.resolve(null)), [workspaceId, editable]);
   const defaultId = locations.data?.locations.find((l) => l.isDefault)?.id ?? null;
   const candidates = useAsync(
-    () => (defaultId && placeQ ? stockLocationStock(apiClient, workspaceId, defaultId, { q: placeQ, limit: 20 }) : Promise.resolve(null)),
-    [workspaceId, defaultId, placeQ]
+    () => (defaultId && placeQ ? placeable(workspaceId, defaultId, locationId, placeQ) : Promise.resolve(null)),
+    [workspaceId, defaultId, locationId, placeQ]
   );
-  const here = new Set((stock.data?.items ?? []).map((i) => i.variantId));
-  const toPlace = (candidates.data?.items ?? []).filter((i) => !here.has(i.variantId) && i.free > 0);
+  const toPlace = candidates.data ?? [];
 
   const [error, setError] = useState<string | null>(null);
   async function setQuantity(line: StockLocationLine, quantity: number) {
@@ -86,7 +105,8 @@ export function StockLocationPage() {
         back={{ to: "/stock-locations", label: t.back }}
       />
 
-      <DataState loading={stock.loading && !stock.data} error={stock.data ? null : stock.error} onRetry={() => stock.refresh()}>
+      {/* A search or a filter that could not be read says so, over no rows: the ones on screen answer another question. */}
+      <DataState loading={stock.loading && !stock.data} error={stock.error} onRetry={() => stock.refresh()}>
         <div className="space-y-4">
           {/* Where to change it stays in view: the numbers below can't be edited here. */}
           {location?.isDefault && <p className="rounded-[0.5rem] bg-paper-sunken px-4 py-3 text-sm text-ink">{t.defaultReadOnly}</p>}
@@ -127,7 +147,12 @@ export function StockLocationPage() {
                         <td className="px-4 py-2 text-ink">{lineName(line)}</td>
                         <td className="px-4 py-2 text-end tabular-nums">
                           {editable ? (
-                            <QuantityEditor label={fmt(t.setQuantity, { name: lineName(line) })} value={line.quantity} onSave={(n) => setQuantity(line, n)} />
+                            <QuantityEditor
+                              key={line.quantity}
+                              label={fmt(t.setQuantity, { name: lineName(line) })}
+                              value={line.quantity}
+                              onSave={(n) => setQuantity(line, n)}
+                            />
                           ) : (
                             units(line.quantity)
                           )}
@@ -146,13 +171,16 @@ export function StockLocationPage() {
               <ListToolbar search={{ value: placeDraft, onChange: setPlaceDraft, placeholder: t.searchStock, label: t.placeUnits }} />
               {toPlace.length > 0 && (
                 <ul className="mt-3 divide-y divide-line">
-                  {toPlace.map((line) => (
+                  {toPlace.map(({ line, here }) => (
                     <li key={line.variantId} className="flex flex-wrap items-center gap-3 py-2 text-sm">
                       <span className="min-w-0 flex-1 text-ink">{lineName(line)}</span>
                       <span className="text-ink-soft tabular-nums">
                         {t.free}: {units(line.free)}
                       </span>
-                      <QuantityEditor label={fmt(t.setQuantity, { name: lineName(line) })} value={0} onSave={(n) => setQuantity(line, n)} />
+                      <span className="text-ink-soft tabular-nums">
+                        {t.quantity}: {units(here)}
+                      </span>
+                      <QuantityEditor key={here} label={fmt(t.setQuantity, { name: lineName(line) })} value={here} onSave={(n) => setQuantity(line, n)} />
                     </li>
                   ))}
                 </ul>

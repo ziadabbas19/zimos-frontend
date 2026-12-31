@@ -75,13 +75,13 @@ const STRINGS = {
 } satisfies Messages;
 
 type SortKey = "name" | "createdAt" | "mrr" | "orders";
-type StatusFilter = "all" | "none" | "draft" | "trialing" | "active" | "past_due" | "canceled";
+type StatusFilter = "all" | "none" | "draft" | "trialing" | "active" | "past_due" | "cancelled";
 
 function matchesStatus(row: AdminWorkspaceRow, f: StatusFilter) {
   if (f === "all") return true;
   if (f === "draft") return Boolean(row.workspace.draft);
   if (f === "none") return !row.subscription;
-  return !row.workspace.draft && row.subscription?.status === f;
+  return !row.workspace.draft && (row.subscription?.status as string | undefined) === f;
 }
 
 export function WorkspacesPage() {
@@ -143,7 +143,7 @@ export function WorkspacesPage() {
       ["active", t.active],
       ["trialing", t.trialing],
       ["past_due", t.pastDue],
-      ["canceled", t.canceled],
+      ["cancelled", t.canceled],
       ["draft", t.draft],
       ["none", t.none],
     ] as Array<[StatusFilter, string]>
@@ -217,7 +217,7 @@ export function WorkspacesPage() {
                       onClick={() => navigate(`/workspaces/${workspace.id}`)}
                     >
                       <Td>
-                        {/* Capped so a long name or host is cut, not the row widened (the table scrolls sideways on a phone). */}
+                        {/* Capped so a long name or host is cut, not the row widened. */}
                         <div className="max-w-56 whitespace-normal sm:max-w-72">
                           <Link
                             to={`/workspaces/${workspace.id}`}

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError, apiErrorCode, funnelOptInSubmit } from "@store-builder/api-client";
 import { btnPrimaryLg, container, input, label as labelClass } from "@/components/ui";
+import { normalizePhone } from "@/lib/egypt";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { botGuardAutosaveFields } from "@/lib/botGuard";
 import { useCopy, useStore } from "@/lib/StoreContext";
@@ -121,7 +122,7 @@ export function FunnelOptIn({
       const client = createStorefrontApiClient();
       await funnelOptInSubmit(client, workspaceId, funnelId, sessionId, {
         fullName: fullName.trim(),
-        ...(phone.trim() ? { phone: phone.trim() } : {}),
+        ...(phone.trim() ? { phone: normalizePhone(phone) } : {}),
         ...(email.trim() ? { email: email.trim() } : {}),
         ...(await botGuardAutosaveFields(client, workspaceId)),
         website: honeypot,

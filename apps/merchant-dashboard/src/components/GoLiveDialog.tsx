@@ -10,6 +10,7 @@ import { useToast } from "@/components/Toast";
 import { PlanSummary } from "@/components/plans/PlanPicker";
 import { legalUrl } from "@/lib/legalLinks";
 import { formatDays } from "@/lib/planDisplay";
+import { hasPermission } from "@/lib/permissions";
 import { getLocale, say, useLocale, useT, fmt, textIn, type Messages } from "@/i18n/LocaleContext";
 
 const STRINGS = {
@@ -81,9 +82,6 @@ const STRINGS = {
   },
 } satisfies Messages;
 
-/** The roles holding billing.manage (GET /workspaces/:id/billing, start-trial). */
-const BILLING_ROLES: ReadonlySet<string> = new Set(["owner", "accountant"]);
-
 /**
  * The subscribe screen of a draft store (lib/goLive opens it — from the draft
  * banner, or when something that would go live was refused). Its plan with
@@ -106,7 +104,7 @@ function GoLivePanel({ holding }: { holding: boolean }) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const workspaceId = currentWorkspace?.id ?? "";
-  const canBill = BILLING_ROLES.has(currentWorkspace?.role ?? "");
+  const canBill = hasPermission(currentWorkspace?.permissions, "billing.manage");
 
   const [billing, setBilling] = useState<WorkspaceBilling | null>(null);
   const [loadError, setLoadError] = useState(false);

@@ -14,8 +14,10 @@ import {
   type PaymentMethod,
   type Product,
 } from "@store-builder/api-client";
+import { listAllProducts } from "@/lib/allProducts";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { useAsync } from "@/lib/useAsync";
 import { formatMoney, majorToMinor, variantLabel } from "@/lib/format";
 import { getFieldErrors } from "@/lib/errors";
@@ -160,7 +162,7 @@ export function ManualOrderPage() {
   const [params] = useSearchParams();
 
   const products = useAsync(
-    () => apiClient.listProducts(workspaceId, { status: "active", limit: 200 }).then((r) => r.products),
+    () => listAllProducts(workspaceId, { status: "active" }).then((r) => r.products),
     [workspaceId]
   );
   const options = useAsync(() => ordersManualOptions(apiClient, workspaceId), [workspaceId]);
@@ -194,6 +196,9 @@ export function ManualOrderPage() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  // Something was typed or chosen here: what the link or the customer's last order filled in does not count.
+  const [touched, setTouched] = useState(false);
+  useReportDirty(touched);
 
   const product: Product | undefined = (products.data ?? []).find((p) => p.id === productId);
   const variants = (product?.variants ?? []).filter((v) => v.status === "active");
@@ -359,7 +364,7 @@ export function ManualOrderPage() {
       <PageHeader title={t.title} description={t.description} back={{ to: "/orders", label: t.back }} />
 
       <DataState loading={products.loading} error={products.error} onRetry={() => products.refresh()}>
-        <form onSubmit={submit} noValidate className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <form onSubmit={submit} onChange={() => setTouched(true)} noValidate className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <div className="space-y-6">
             <Section title={t.customer} icon={IconAccount} tone="cyan">
               <div className="grid gap-4 sm:grid-cols-2">

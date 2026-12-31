@@ -16,7 +16,8 @@ import { useLocale, useT, type Messages } from "@/i18n/LocaleContext";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useViewNavigate } from "@/lib/viewTransition";
-import { openBlob, useDocumentError } from "../list/orderDocuments";
+import { usePermission } from "@/lib/usePermission";
+import { openPdf, useDocumentError } from "../list/orderDocuments";
 import { SyncFromFileDialog } from "../list/SyncFromFileDialog";
 import { ExportOrdersDialog, type ExportOrdersFilters } from "./ExportOrders";
 import { ExportAcceptedOrdersDialog } from "./ExportAcceptedOrders";
@@ -75,6 +76,7 @@ export function OrdersHeaderTools({
   const navigate = useViewNavigate();
   const toast = useToast();
   const documentError = useDocumentError();
+  const canManage = usePermission("orders.manage");
   const [syncOpen, setSyncOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [acceptedOpen, setAcceptedOpen] = useState(false);
@@ -84,7 +86,7 @@ export function OrdersHeaderTools({
     if (preparing) return;
     setPreparing(true);
     try {
-      openBlob(await ordersManifestPdf(apiClient, workspaceId));
+      await openPdf(() => ordersManifestPdf(apiClient, workspaceId));
     } catch (err) {
       toast.error(documentError(err));
     } finally {
@@ -132,10 +134,12 @@ export function OrdersHeaderTools({
               <IconDocument className={GLYPH} aria-hidden />
               {t.manifestToday}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setSyncOpen(true)} className={ITEM}>
-              <IconFileUp className={GLYPH} aria-hidden />
-              {t.sync}
-            </DropdownMenuItem>
+            {canManage && (
+              <DropdownMenuItem onClick={() => setSyncOpen(true)} className={ITEM}>
+                <IconFileUp className={GLYPH} aria-hidden />
+                {t.sync}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onClick={() => setExportOpen(true)} className={ITEM}>
               <IconDownload className={GLYPH} aria-hidden />
               {t.export}

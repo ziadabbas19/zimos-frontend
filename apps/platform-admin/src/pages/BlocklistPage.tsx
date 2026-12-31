@@ -244,6 +244,12 @@ export function Pager({
   onOffset: (offset: number) => void;
 }) {
   const t = useT(PAGER_STRINGS);
+  // The last row of the last page was dealt with: that page is gone, so show the one that is now last.
+  const lastOffset = total > 0 ? Math.floor((total - 1) / limit) * limit : 0;
+  useEffect(() => {
+    if (offset > lastOffset) onOffset(lastOffset);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offset, lastOffset]);
   if (total <= limit && offset === 0) return null;
   const first = total === 0 ? 0 : offset + 1;
   const last = Math.min(offset + limit, total);

@@ -14,6 +14,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { UnsavedGuardProvider, useReportDirty, useUnsavedGuard } from "@/lib/useUnsavedGuard";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { AI_ENABLED } from "@/lib/features";
 import { AiTranslateButton } from "./AiTranslateButton";
@@ -26,7 +27,7 @@ import { Select } from "@/components/Select";
 import { Textarea } from "@/components/Textarea";
 import { useToast } from "@/components/Toast";
 import { IconGlobe, IconText } from "@/components/icons";
-import { ContentTranslationRows } from "./ContentTranslationRows";
+import { ContentTranslationRows, useReread } from "./ContentTranslationRows";
 import { ShopperLanguageSection } from "./ShopperLanguageSection";
 
 const STRINGS = {
@@ -107,14 +108,8 @@ export function LanguagesTab() {
   const templateStore = typeof xsLook === "string" && xsLook.trim() !== "";
   const overview = useAsync(() => translationsOverview(apiClient, workspaceId), [workspaceId]);
   const [busy, setBusy] = useState(false);
-  const [locale, setLocale] = useState<StoreLocale | "">("");
-  const [kind, setKind] = useState<TranslatableEntity | ContentEntity>("product");
-  // Bumped after an AI fill, so the rows below read their translations again.
-  const [version, setVersion] = useState(0);
-
   const data = overview.data;
   const extra = (data?.languages ?? []).filter((l) => !l.isDefault);
-  const active: StoreLocale | "" = extra.some((l) => l.locale === locale) ? locale : (extra[0]?.locale ?? "");
 
   async function toggle(code: StoreLocale, on: boolean) {
     if (!data) return;
@@ -183,76 +178,13 @@ export function LanguagesTab() {
           <ShopperLanguageSection />
 
           <Section title={t.translate} icon={IconText} tone="violet" description={t.translateDescription}>
-            {active === "" ? (
+            {extra.length === 0 ? (
               <Alert>{t.noLanguage}</Alert>
             ) : (
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center gap-3">
-                  {/* One extra language is not a choice: its name is enough. */}
-                  {extra.length === 1 ? (
-                    <span className="text-sm font-semibold text-ink">{t[active]}</span>
-                  ) : (
-                    <Select
-                      aria-label={t.language}
-                      className="w-auto"
-                      value={active}
-                      onChange={(e) => setLocale(e.target.value as StoreLocale)}
-                    >
-                      {extra.map((l) => (
-                        <option key={l.locale} value={l.locale}>
-                          {t[l.locale]}
-                        </option>
-                      ))}
-                    </Select>
-                  )}
-                  <FilterTabs
-                    label={t.kind}
-                    value={kind}
-                    onChange={setKind}
-                    tabs={[
-                      { value: "product", label: t.products },
-                      { value: "collection", label: t.collections },
-                      { value: "page", label: t.pages },
-                      { value: "funnel", label: t.funnels },
-                      { value: "shell", label: t.shell },
-                    ]}
-                  />
-                  {AI_ENABLED && kind !== "shell" && (
-                    <AiTranslateButton
-                      locale={active}
-                      kind={kind}
-                      onDone={() => {
-                        setVersion((v) => v + 1);
-                        void overview.refresh({ silent: true });
-                      }}
-                    />
-                  )}
-                </div>
-                {templateStore && active === "en" && (
-                  <TemplateFillButton
-                    locale={active}
-                    onDone={() => {
-                      setVersion((v) => v + 1);
-                      void overview.refresh({ silent: true });
-                    }}
-                  />
-                )}
-                {kind === "page" || kind === "funnel" || kind === "shell" ? (
-                  <ContentTranslationRows
-                    key={`${active}:${kind}:${version}`}
-                    locale={active}
-                    kind={kind}
-                    onSaved={() => void overview.refresh({ silent: true })}
-                  />
-                ) : (
-                  <TranslationRows
-                    key={`${active}:${kind}:${version}`}
-                    locale={active}
-                    kind={kind}
-                    onSaved={() => void overview.refresh({ silent: true })}
-                  />
-                )}
-              </div>
+              // Its own guard: choosing another language or list asks about the translations typed here, not about the rest of the tab.
+              <UnsavedGuardProvider>
+                <Translations languages={extra.map((l) => l.locale)} templateStore={templateStore} onSaved={() => void overview.refresh({ silent: true })} />
+              </UnsavedGuardProvider>
             )}
           </Section>
         </div>
@@ -261,7 +193,67 @@ export function LanguagesTab() {
   );
 }
 
-function TranslationRows({ locale, kind, onSaved }: { locale: StoreLocale; kind: TranslatableEntity; onSaved: () => void }) {
+function Translations({ languages, templateStore, onSaved }: { languages: StoreLocale[]; templateStore: boolean; onSaved: () => void }) {
+  const t = useT(STRINGS);
+  const { confirmLeave } = useUnsavedGuard();
+  const [locale, setLocale] = useState<StoreLocale>(languages[0]);
+  const [kind, setKind] = useState<TranslatableEntity | ContentEntity>("product");
+  // Bumped after an AI fill, so the rows below read their translations again.
+  const [version, setVersion] = useState(0);
+  const active = languages.includes(locale) ? locale : languages[0];
+  const filled = () => {
+    setVersion((v) => v + 1);
+    onSaved();
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-3">
+        {/* One extra language is not a choice: its name is enough. */}
+        {languages.length === 1 ? (
+          <span className="text-sm font-semibold text-ink">{t[active]}</span>
+        ) : (
+          <Select
+            aria-label={t.language}
+            className="w-auto"
+            value={active}
+            onChange={(e) => {
+              const next = e.target.value as StoreLocale;
+              void confirmLeave().then((leave) => leave && setLocale(next));
+            }}
+          >
+            {languages.map((code) => (
+              <option key={code} value={code}>
+                {t[code]}
+              </option>
+            ))}
+          </Select>
+        )}
+        <FilterTabs
+          label={t.kind}
+          value={kind}
+          onChange={(next) => void confirmLeave().then((leave) => leave && setKind(next))}
+          tabs={[
+            { value: "product", label: t.products },
+            { value: "collection", label: t.collections },
+            { value: "page", label: t.pages },
+            { value: "funnel", label: t.funnels },
+            { value: "shell", label: t.shell },
+          ]}
+        />
+        {AI_ENABLED && kind !== "shell" && <AiTranslateButton locale={active} kind={kind} onDone={filled} />}
+      </div>
+      {templateStore && active === "en" && <TemplateFillButton locale={active} onDone={filled} />}
+      {kind === "page" || kind === "funnel" || kind === "shell" ? (
+        <ContentTranslationRows key={`${active}:${kind}`} locale={active} kind={kind} version={version} onSaved={onSaved} />
+      ) : (
+        <TranslationRows key={`${active}:${kind}`} locale={active} kind={kind} version={version} onSaved={onSaved} />
+      )}
+    </div>
+  );
+}
+
+function TranslationRows({ locale, kind, version, onSaved }: { locale: StoreLocale; kind: TranslatableEntity; version: number; onSaved: () => void }) {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
   const toast = useToast();
@@ -269,6 +261,8 @@ function TranslationRows({ locale, kind, onSaved }: { locale: StoreLocale; kind:
   const items = useAsync(() => translationsList(apiClient, workspaceId, kind, locale), [workspaceId, kind, locale]);
   const [drafts, setDrafts] = useState<Record<string, { name?: string; description?: string }>>({});
   const [saving, setSaving] = useState<string | null>(null);
+  useReportDirty(Object.keys(drafts).length > 0);
+  useReread(items.refresh, version);
 
   async function save(item: TranslationItem) {
     const draft = drafts[item.entityId];
@@ -278,6 +272,8 @@ function TranslationRows({ locale, kind, onSaved }: { locale: StoreLocale; kind:
       const saved = await translationsSave(apiClient, workspaceId, { entityType: kind, entityId: item.entityId, locale, fields: draft });
       if (saved) items.setData((prev) => (prev ?? []).map((i) => (i.entityId === saved.entityId ? saved : i)));
       setDrafts((prev) => {
+        // Typed while it was being saved: that is the next save.
+        if (prev[item.entityId] !== draft) return prev;
         const next = { ...prev };
         delete next[item.entityId];
         return next;

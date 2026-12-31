@@ -15,11 +15,8 @@ const FLUSH_WAIT_MS = 2000;
 const MAX_LINES = 20;
 const MAX_QTY = 100;
 
-export interface AutosaveLine {
-  variantId: string;
-  offerId?: string | null;
-  quantity: number;
-}
+/** A line with its choices, answers and combo, so a recovery link can bring it back whole. */
+export type AutosaveLine = Omit<CaptureCheckoutSessionPayload["items"][number], "offerId"> & { offerId?: string | null };
 
 /**
  * Autosaves the checkout form for abandoned-checkout recovery.
@@ -64,18 +61,20 @@ export function useCheckoutAutosave({
   const linesKey = JSON.stringify(
     lines
       .slice(0, MAX_LINES)
-      .map((l) => [l.variantId, l.offerId ?? null, Math.min(Math.max(1, l.quantity), MAX_QTY)])
+      .map(({ variantId, offerId, quantity, options, customizations, comboId, comboSelection }) => ({
+        variantId,
+        ...(offerId ? { offerId } : {}),
+        quantity: Math.min(Math.max(1, quantity), MAX_QTY),
+        ...(options?.length ? { options } : {}),
+        ...(customizations && Object.keys(customizations).length > 0 ? { customizations } : {}),
+        ...(comboId ? { comboId, comboSelection } : {}),
+      }))
   );
 
   const { payloadKey, items } = useMemo(() => {
-    const parsed = JSON.parse(linesKey) as Array<[string, string | null, number]>;
     return {
       payloadKey: JSON.stringify([phone, fullName, email, linesKey]),
-      items: parsed.map(([variantId, offerId, quantity]) => ({
-        variantId,
-        ...(offerId ? { offerId } : {}),
-        quantity,
-      })),
+      items: JSON.parse(linesKey) as CaptureCheckoutSessionPayload["items"],
     };
   }, [phone, fullName, email, linesKey]);
 

@@ -250,10 +250,11 @@ export function WalletRefundsPage() {
 
 function RefundActionDialog({ action, onClose, onDone }: { action: Action; onClose: () => void; onDone: () => void }) {
   const t = useT(STRINGS);
+  const [busy, setBusy] = useState(false);
   return (
     <Modal
       open={action !== null}
-      onClose={onClose}
+      onClose={() => !busy && onClose()}
       title={action?.kind === "paid" ? t.paidTitle : t.rejectTitle}
       description={
         action?.kind === "paid"
@@ -261,18 +262,29 @@ function RefundActionDialog({ action, onClose, onDone }: { action: Action; onClo
           : t.rejectHelp
       }
     >
-      {action && <RefundActionForm key={`${action.kind}:${action.refund.id}`} action={action} onClose={onClose} onDone={onDone} />}
+      {action && <RefundActionForm key={`${action.kind}:${action.refund.id}`} action={action} busy={busy} setBusy={setBusy} onClose={onClose} onDone={onDone} />}
     </Modal>
   );
 }
 
-function RefundActionForm({ action, onClose, onDone }: { action: NonNullable<Action>; onClose: () => void; onDone: () => void }) {
+function RefundActionForm({
+  action,
+  busy,
+  setBusy,
+  onClose,
+  onDone,
+}: {
+  action: NonNullable<Action>;
+  busy: boolean;
+  setBusy: (busy: boolean) => void;
+  onClose: () => void;
+  onDone: () => void;
+}) {
   const t = useT(STRINGS);
   const toast = useToast();
   const [reference, setReference] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const paid = action.kind === "paid";
 
   async function submit(e: FormEvent) {
@@ -294,6 +306,7 @@ function RefundActionForm({ action, onClose, onDone }: { action: NonNullable<Act
       onDone();
     } catch (err) {
       setError(getErrorMessage(err));
+    } finally {
       setBusy(false);
     }
   }

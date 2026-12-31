@@ -15,6 +15,8 @@ import type { OrdersQuery } from "./useOrdersQuery";
 
 /** One empty list for every render that has nothing to show, so what depends on the rows does not start over. */
 const NO_ORDERS: Order[] = [];
+/** The most orders `GET /orders` gives in one answer. */
+const MOST_AT_ONCE = 200;
 
 /**
  * The orders of the list and the counts of its stages, for one query.
@@ -38,18 +40,31 @@ export function useOrdersData(query: OrdersQuery) {
   const [answered, setAnswered] = useState<{ key: string; ok: boolean; first?: Order } | null>(null);
   // Only the latest first-page request may say what is on screen.
   const firstPageRequest = useRef(0);
+  // How many orders of this list are on screen: reading it again brings that many back.
+  const depth = useRef(0);
 
   const list = useCursorList<Order>(
     (cursor) => {
       const key = listKey;
       const first = cursor === undefined;
       const mine = first ? ++firstPageRequest.current : 0;
-      return apiClient.listOrders(workspaceId, { cursor, limit: pageSize, view: "list", ...listParams }).then(
+      const wanted = first ? depth.current : 0;
+      const page = (from?: string, limit = pageSize) => apiClient.listOrders(workspaceId, { cursor: from, limit, view: "list", ...listParams });
+      const read = async () => {
+        const r = await page(cursor);
+        if (first) rememberOrdersPage(key, { orders: r.orders, nextCursor: r.nextCursor });
+        let { orders, nextCursor } = r;
+        // "Load more" was pressed before: a live update must not fold the list back to its first page.
+        while (nextCursor && orders.length < wanted) {
+          const more = await page(nextCursor, Math.min(MOST_AT_ONCE, wanted - orders.length));
+          orders = [...orders, ...more.orders];
+          nextCursor = more.nextCursor;
+        }
+        return { orders, nextCursor };
+      };
+      return read().then(
         (r) => {
-          if (first) {
-            rememberOrdersPage(key, { orders: r.orders, nextCursor: r.nextCursor });
-            if (mine === firstPageRequest.current) setAnswered({ key, ok: true, first: r.orders[0] });
-          }
+          if (first && mine === firstPageRequest.current) setAnswered({ key, ok: true, first: r.orders[0] });
           return { items: r.orders, nextCursor: r.nextCursor };
         },
         (err: unknown) => {
@@ -82,6 +97,7 @@ export function useOrdersData(query: OrdersQuery) {
   /** A first page is on its way. */
   const busy = list.loading || answer === null;
   const rows: Order[] = loaded ? list.items : (kept?.orders ?? NO_ORDERS);
+  depth.current = loaded ? rows.length : 0;
   const settled = loaded && !list.loading;
   const failed = !busy && answer !== null && !answer.ok;
 

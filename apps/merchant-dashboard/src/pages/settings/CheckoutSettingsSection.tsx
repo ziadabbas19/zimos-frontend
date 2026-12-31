@@ -9,20 +9,12 @@ import {
 import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useWorkspace } from "@/context/WorkspaceContext";
+import { hasPermission } from "@/lib/permissions";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
-
-/**
- * Role keys allowed to change checkout fields. PATCH /workspaces/:id needs
- * website.edit (checkout_settings asks for nothing more, unlike fraud_rules),
- * and these are the system roles that carry it (SYSTEM_ROLES in the backend's
- * core/security/permissions.js). The dashboard only sees the role key, so a
- * custom role with website.edit still reads the card as view-only; a 403 on
- * save flips an editable card to view-only too.
- */
-const EDITOR_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager", "editor"]);
 
 type FieldKey = keyof CheckoutSettings;
 
@@ -103,8 +95,9 @@ export function CheckoutSettingsSection() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const editable = EDITOR_ROLES.has(currentWorkspace?.role ?? "") && !forbidden;
+  const editable = hasPermission(currentWorkspace?.permissions, "website.edit") && !forbidden;
   const dirty = !sameSettings(draft, saved);
+  useReportDirty(editable && dirty);
 
   async function save() {
     setSaving(true);
@@ -122,7 +115,7 @@ export function CheckoutSettingsSection() {
       void refresh({ silent: true });
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
-        // Whatever the role key suggested, the server says no — stop offering
+        // Whatever the permissions said, the server says no — stop offering
         // edits and put the stored settings back.
         setForbidden(true);
         setDraft(saved);

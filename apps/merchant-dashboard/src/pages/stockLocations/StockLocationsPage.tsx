@@ -64,7 +64,7 @@ export function StockLocationsPage() {
         primaryAction={list.data && nowhereElse ? undefined : addButton}
       />
 
-      <DataState loading={list.loading && !list.data} error={list.data ? null : list.error} onRetry={() => list.refresh()}>
+      <DataState loading={list.loading && !list.data} error={list.error} onRetry={() => list.refresh()}>
         <div className="space-y-3">
           <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper-raised">
             {locations.map((location) => (

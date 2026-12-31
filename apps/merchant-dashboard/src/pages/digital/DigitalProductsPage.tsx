@@ -17,6 +17,7 @@ import {
   type DigitalFile,
   type DigitalProduct,
   type LicenseCode,
+  apiErrorDetails,
 } from "@store-builder/api-client";
 import { apiBaseUrl, apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -105,6 +106,8 @@ const STRINGS = {
     deleting: "Deleting…",
     fileDeleted: "File deleted.",
     fileInUse: "A product still delivers this file. Change its delivery first.",
+    fileInLesson: "A course lesson still shows this file. Change the lesson first.",
+    fileHasBuyers: "Customers who bought this file can still download it, so it stays.",
     fileTooLarge: "The file is too large.",
   },
   ar: {
@@ -173,6 +176,8 @@ const STRINGS = {
     deleting: "جارٍ الحذف…",
     fileDeleted: "تم حذف الملف.",
     fileInUse: "يوجد منتج ما زال يسلّم هذا الملف. غيّر تسليمه أولًا.",
+    fileInLesson: "يوجد درس في كورس ما زال يعرض هذا الملف. غيّر الدرس أولًا.",
+    fileHasBuyers: "يوجد عملاء اشتروا هذا الملف وما زال بإمكانهم تحميله، لذلك يبقى.",
     fileTooLarge: "الملف أكبر من الحد المسموح.",
   },
 } satisfies Messages;
@@ -645,7 +650,9 @@ function FilesTab() {
     try {
       await digitalDeleteFile(apiClient, workspaceId, removing.id);
     } catch (err) {
-      throw new Error(codeOf(err) === "FILE_IN_USE" ? t.fileInUse : errorMessage(err));
+      if (codeOf(err) !== "FILE_IN_USE") throw new Error(errorMessage(err));
+      const by = apiErrorDetails<{ lessons?: number; buyers?: number }>(err);
+      throw new Error(by?.lessons ? t.fileInLesson : by?.buyers ? t.fileHasBuyers : t.fileInUse);
     }
     toast.success(t.fileDeleted);
     setRemoving(null);

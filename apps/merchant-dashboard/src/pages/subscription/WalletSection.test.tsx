@@ -37,7 +37,7 @@ const instapay: BillingPaymentMethod = { code: "instapay", kind: "manual", label
 
 const mobileWallet: BillingPaymentMethod = { ...instapay, code: "wallet", label: { ar: "محفظة إلكترونية", en: "Mobile wallet" }, accountNumber: "01000000001" };
 
-function setupUsage({ w = wallet(), locale = "en" as "en" | "ar" } = {}) {
+function setupUsage({ w = wallet(), locale = "en" as "en" | "ar", route = "/subscription?tab=usage" } = {}) {
   workspaceMock.currentWorkspace = fake<Workspace>({ id: "ws_1", name: "Nile Store", role: "owner" });
   api.getWorkspaceBilling.mockResolvedValue(billing);
   api.getSubscriptionPlans.mockReturnValue(new Promise(() => undefined));
@@ -53,7 +53,7 @@ function setupUsage({ w = wallet(), locale = "en" as "en" | "ar" } = {}) {
   });
   api.listBillingPaymentProofs.mockResolvedValue({ proofs: [] });
   api.getPaymentMethods.mockResolvedValue({ methods: [instapay, mobileWallet], currency: "EGP", contactSupport: false });
-  return renderWithProviders(<SubscriptionPage />, { route: "/subscription?tab=usage", path: "/subscription", locale });
+  return renderWithProviders(<SubscriptionPage />, { route, path: "/subscription", locale });
 }
 
 describe("the prepaid balance on the Usage tab", () => {
@@ -212,6 +212,21 @@ describe("the pay-per-order card", () => {
     const { user } = setupPlans({ available: true, current: false, plan: { id: "plan_ppo", name: "Pay per order", fee: 50, currency: "EGP" } });
     await user.click(await screen.findByRole("button", { name: "Choose pay per order" }));
     expect(await screen.findByText(/A payment is open for your current plan/)).toBeInTheDocument();
+  });
+});
+
+describe("back from a card top-up", () => {
+  it("shows the balance with the top-up in it", async () => {
+    let credited = false;
+    setupUsage({ route: "/subscription?tab=usage&topup=pay_1" });
+    api.getWallet.mockImplementation(async () => wallet({ balance: credited ? 90000 : 50000 }));
+    // Asking the payment is what credits it.
+    api.getOnlinePayment.mockImplementation(async () => {
+      credited = true;
+      return fake({ payment: { id: "pay_1", purpose: "topup", status: "paid" } });
+    });
+    expect(await screen.findByText(/900/)).toBeInTheDocument();
+    expect(api.getWalletLedger.mock.calls.length).toBeGreaterThan(1);
   });
 });
 

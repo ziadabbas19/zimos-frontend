@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { ApiError, orderTrackingByToken, orderTrackingExtras, type TrackResult } from "@store-builder/api-client";
 import { SHOPPER_RETURNS_ENABLED } from "@/lib/features";
 import { ShopperReturns } from "./returns/ShopperReturns";
-import { isEgyptianMobile, normalizePhone } from "@/lib/egypt";
+import { isEgyptianMobile, normalizePhone, toLatinDigits } from "@/lib/egypt";
 import { focusField } from "@/lib/focusField";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { useStore } from "@/lib/StoreContext";
@@ -94,7 +94,7 @@ export function TrackOrder() {
         workspaceId,
         // Digits only (the API refuses a "+"); it normalizes the number as the checkout did.
         normalizePhone(phone).replace(/^\+/, ""),
-        number.replace(/^#/, "").trim()
+        toLatinDigits(number).replace(/^#/, "").trim()
       );
       setResult(found);
     } catch (err) {
@@ -227,6 +227,12 @@ export function TrackOrder() {
                   <dt className="text-ink-soft">{t.track.shipping}</dt>
                   <dd className="text-ink"><ShippingPaid amount={result.shippingAmount} pending={result.shippingPending} currency={currency} /></dd>
                 </div>
+                {Number(result.taxAmount ?? 0) > 0 && (
+                  <div className="flex justify-between">
+                    <dt className="text-ink-soft">{t.checkout.tax}</dt>
+                    <dd className="text-ink">{money(result.taxAmount ?? 0, currency)}</dd>
+                  </div>
+                )}
                 <div className="flex justify-between border-t border-line pt-3 text-base font-bold text-ink">
                   <dt>{t.track.total}</dt>
                   <dd>{money(result.totalAmount, currency)}</dd>

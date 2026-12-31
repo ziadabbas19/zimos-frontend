@@ -49,7 +49,8 @@ describe("the console's frame is the merchant dashboard's", () => {
 
   it("a page settles in and is centred the way a dashboard page is", () => {
     assert.match(adminLayout, /<div key=\{location\.pathname\.split\("\/"\)\[1\] \?\? ""\} className="page-in">/);
-    assert.match(dashboardLayout, /<div key=\{location\.pathname\.split\("\/"\)\[1\] \?\? ""\} className="page-in">/);
+    // The dashboard's key also names the store, which the console doesn't have.
+    assert.match(dashboardLayout, /<div key=\{.*location\.pathname\.split\("\/"\)\[1\] \?\? "".*\} className="page-in">/);
   });
 
   it("a row of the side menu and a tile of the phone menu are the dashboard's", () => {

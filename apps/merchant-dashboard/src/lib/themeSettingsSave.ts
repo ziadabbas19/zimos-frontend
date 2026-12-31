@@ -27,6 +27,20 @@ const LOAD_FAILED =
   "Couldn't load your store's latest settings, so nothing was saved. Check your connection and try again.";
 const STORE_GONE = "This store is no longer available to your account, so nothing was saved.";
 
+/** The store as the server holds it now. Throws when it can't be had: a save built on a guess could undo another one. */
+export async function latestWorkspace(workspaceId: string): Promise<Workspace> {
+  if (!workspaceId) throw new Error(NO_STORE);
+  let workspaces: Workspace[];
+  try {
+    workspaces = await apiClient.listWorkspaces();
+  } catch (err) {
+    throw new Error(LOAD_FAILED, { cause: err });
+  }
+  const latest = workspaces.find((w) => w.id === workspaceId);
+  if (!latest) throw new Error(STORE_GONE);
+  return latest;
+}
+
 /**
  * Reads the workspace's themeSettings fresh, builds the save on them and sends
  * it. Returns the workspace as the server now holds it, or null when `build`
@@ -37,16 +51,7 @@ export async function saveThemeSettingsPatch(
   workspaceId: string,
   build: BuildThemeSettingsPayload
 ): Promise<Workspace | null> {
-  if (!workspaceId) throw new Error(NO_STORE);
-
-  let workspaces: Workspace[];
-  try {
-    workspaces = await apiClient.listWorkspaces();
-  } catch (err) {
-    throw new Error(LOAD_FAILED, { cause: err });
-  }
-  const latest = workspaces.find((w) => w.id === workspaceId);
-  if (!latest) throw new Error(STORE_GONE);
+  const latest = await latestWorkspace(workspaceId);
   // The column is NOT NULL with a {} default, so anything else is a response
   // this code doesn't understand — not an empty blob to build on.
   const current = latest.themeSettings;

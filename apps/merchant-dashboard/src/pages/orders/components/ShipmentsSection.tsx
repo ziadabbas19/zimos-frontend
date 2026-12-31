@@ -39,8 +39,6 @@ import { Select } from "@/components/Select";
 import {
   COURIER_BOOKING_LIMITS,
   FINISHED_SHIPMENT_STATUSES,
-  SHIPPING_ROLES,
-  TEAM_ROLES,
   TERMINAL_SHIPMENT_STATUSES,
   cancelsManually,
   carrierLevels,
@@ -62,6 +60,7 @@ import { APPS_ENABLED, TRACKING_PROVIDERS_ENABLED } from "@/lib/features";
 import { ManualShipmentTracking } from "./ManualShipmentTracking";
 import { isLockedOrder } from "@/components/OrdersLock";
 import { SETUP_AT } from "@/lib/appPages";
+import { hasPermission } from "@/lib/permissions";
 
 const STATUSES: ShipmentStatus[] = [
   "created",
@@ -291,8 +290,7 @@ export function ShipmentsSection({ order, onChanged }: Props) {
   const errorMessage = useErrorMessage();
   const { user } = useAuth();
   const { currentWorkspace } = useWorkspace();
-  const role = currentWorkspace?.role ?? "";
-  const roleAllows = SHIPPING_ROLES.has(role);
+  const roleAllows = hasPermission(currentWorkspace?.permissions, "orders.manage");
   const [forbidden, setForbidden] = useState(false);
   const canManage = roleAllows && !forbidden;
 
@@ -312,7 +310,7 @@ export function ShipmentsSection({ order, onChanged }: Props) {
   // from the team list, which needs users.manage; anyone else sees "a team
   // member" for colleagues.
   const needNames =
-    TEAM_ROLES.has(role) && shipments.some((s) => s.cancelAcknowledgedBy && s.cancelAcknowledgedBy !== user?.id);
+    hasPermission(currentWorkspace?.permissions, "users.manage") && shipments.some((s) => s.cancelAcknowledgedBy && s.cancelAcknowledgedBy !== user?.id);
   const members = useAsync(
     () => (needNames ? apiClient.listWorkspaceMembers(workspaceId).catch(() => null) : Promise.resolve(null)),
     [workspaceId, needNames]

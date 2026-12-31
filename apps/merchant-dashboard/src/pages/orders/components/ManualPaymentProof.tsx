@@ -11,6 +11,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Modal } from "@/components/Modal";
 import { Textarea } from "@/components/Textarea";
 import { IconReceipt } from "@/components/icons";
+import { usePermission } from "@/lib/usePermission";
 
 const STRINGS = {
   en: {
@@ -92,6 +93,7 @@ export function ManualPaymentProof({
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const reasonId = useId();
+  const canManage = usePermission("orders.manage");
   const [enlarged, setEnlarged] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
@@ -178,7 +180,7 @@ export function ManualPaymentProof({
       ) : (
         payment.status === "awaiting_proof" && <p className="text-sm text-ink-soft">{t.noProof}</p>
       )}
-      {payment.status === "submitted" && (
+      {canManage && payment.status === "submitted" && (
         <div className="flex flex-wrap gap-2">
           <Button type="button" size="sm" onClick={() => void approve()} disabled={busy}>
             {busy ? t.working : t.approve}

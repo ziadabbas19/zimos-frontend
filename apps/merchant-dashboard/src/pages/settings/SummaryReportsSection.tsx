@@ -17,7 +17,6 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useAuth } from "@/context/AuthContext";
 import { useAsync } from "@/lib/useAsync";
-import { canViewAnalytics } from "@/lib/analyticsAccess";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { getFieldErrors, isFeatureOff, isPermissionError } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
@@ -31,6 +30,7 @@ import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { SettingsCard } from "./sections/SettingsCard";
 import { SummaryReportPreviewDialog } from "./SummaryReportPreviewDialog";
 import { dateFormat } from "@/lib/dates";
+import { hasPermission } from "@/lib/permissions";
 
 const STRINGS = {
   en: {
@@ -140,9 +140,6 @@ function zoneCity(timeZone: string, locale: "ar" | "en"): string {
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6];
 
-/** Which role keys cannot save the schedule (workspace.manage) although they may read it (analytics.view). */
-const READ_ONLY_ROLES: ReadonlySet<string> = new Set(["accountant"]);
-
 /**
  * Settings → My account → "Summary reports", beside the member's
  * own notifications: a daily and a weekly email of the store's numbers, when
@@ -152,8 +149,8 @@ const READ_ONLY_ROLES: ReadonlySet<string> = new Set(["accountant"]);
  */
 export function SummaryReportsSection() {
   const { currentWorkspace } = useWorkspace();
-  if (!canViewAnalytics(currentWorkspace?.role)) return null;
-  return <SummaryReports readOnly={READ_ONLY_ROLES.has(currentWorkspace?.role ?? "")} />;
+  if (!hasPermission(currentWorkspace?.permissions, "analytics.view")) return null;
+  return <SummaryReports readOnly={!hasPermission(currentWorkspace?.permissions, "workspace.manage")} />;
 }
 
 function SummaryReports({ readOnly }: { readOnly: boolean }) {

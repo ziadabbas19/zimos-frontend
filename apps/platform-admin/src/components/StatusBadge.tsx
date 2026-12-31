@@ -61,6 +61,7 @@ const STATUS_TONES: Record<string, Tone> = {
   active: "success",
   past_due: "warning",
   canceled: "neutral",
+  cancelled: "neutral",
   suspended: "danger",
   // health
   operational: "success",

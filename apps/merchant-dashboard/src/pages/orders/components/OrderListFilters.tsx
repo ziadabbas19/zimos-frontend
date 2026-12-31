@@ -11,6 +11,7 @@ import {
   type OrderSource,
   type OrderTagCount,
 } from "@store-builder/api-client";
+import { listAllProducts } from "@/lib/allProducts";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -372,7 +373,7 @@ interface NamedOption {
 
 /**
  * The lists the pickers choose from: the store's tags, its governorates, its
- * first hundred products and its funnels. Asked for only once `enabled` (the
+ * products and its funnels. Asked for only once `enabled` (the
  * Filters sheet was opened, or the link already filters by a product or a
  * funnel whose name the chip has to say), not on every visit to the list.
  * A list this role may not read comes back empty — or, for governorates, null:
@@ -387,8 +388,7 @@ export function useOrderFilterOptions(enabled: boolean) {
       ordersManualOptions(apiClient, workspaceId)
         .then((o) => o.governorates)
         .catch(() => null),
-      apiClient
-        .listProducts(workspaceId, { limit: 100 })
+      listAllProducts(workspaceId)
         .then((r): NamedOption[] => r.products.map((p) => ({ id: p.id, name: p.name })))
         .catch(() => [] as NamedOption[]),
       funnelsList(apiClient, workspaceId)

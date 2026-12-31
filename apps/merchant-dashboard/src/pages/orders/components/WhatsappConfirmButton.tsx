@@ -7,21 +7,20 @@ import { BrandLogo } from "@/components/BrandMark";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
+import { usePermission } from "@/lib/usePermission";
 import { useOrderErrorMessage } from "../orderErrors";
 import { hasConfirmation } from "../orderLabels";
 
 const STRINGS = {
   en: {
-    confirm: "Confirm via WhatsApp",
-    confirmWord: "Confirm",
+    ask: "Ask to confirm on WhatsApp",
     sending: "Sending…",
     sent: "Confirmation sent on WhatsApp. The customer's tap confirms or cancels the order.",
     opened: "WhatsApp opened with the message ready. Send it from your phone.",
     openAgain: "Open WhatsApp",
   },
   ar: {
-    confirm: "تأكيد عبر واتساب",
-    confirmWord: "تأكيد",
+    ask: "طلب التأكيد عبر واتساب",
     sending: "جارٍ الإرسال…",
     sent: "أُرسلت رسالة التأكيد على واتساب. ضغط العميل يؤكد الطلب أو يلغيه.",
     opened: "فُتح واتساب والرسالة جاهزة. أرسلها من هاتفك.",
@@ -30,9 +29,10 @@ const STRINGS = {
 } satisfies Messages;
 
 /**
- * The order page's "Confirm via WhatsApp" (SPEC §4.4): the store's
+ * The order page's "Ask to confirm on WhatsApp" (SPEC §4.4): the store's
  * confirmation template when WhatsApp is connected, otherwise wa.me with the
- * message written out. Shown while the order still waits for confirmation.
+ * message written out. It only asks the customer; confirming the order here
+ * is ConfirmationPanel's button. Shown while the order still waits for it.
  */
 export function WhatsappConfirmButton({ order, onChanged }: { order: Order; onChanged: () => void }) {
   const workspaceId = useWorkspaceId();
@@ -41,7 +41,10 @@ export function WhatsappConfirmButton({ order, onChanged }: { order: Order; onCh
   const errorMessage = useOrderErrorMessage();
   const [busy, setBusy] = useState(false);
   const [link, setLink] = useState<string | null>(null);
+  const canManage = usePermission("orders.manage");
+  const canConfirm = usePermission("orders.confirm");
 
+  if (!canManage && !canConfirm) return null;
   if (!hasConfirmation(order) || order.cancelledAt || order.confirmationState === "confirmed" || order.confirmationState === "rejected") return null;
 
   async function send() {
@@ -67,9 +70,9 @@ export function WhatsappConfirmButton({ order, onChanged }: { order: Order; onCh
 
   return (
     <>
-      <Button variant="outline" size="sm" className="min-h-11 gap-1.5" aria-label={busy ? t.sending : t.confirm} title={t.confirm} onClick={send} disabled={busy}>
+      <Button variant="outline" size="sm" className="min-h-11 gap-1.5" onClick={send} disabled={busy}>
         <BrandLogo brand={brandOf("whatsapp")!} />
-        {busy ? t.sending : t.confirmWord}
+        {busy ? t.sending : t.ask}
       </Button>
       {link && (
         <a

@@ -6,9 +6,9 @@ import { renderWithProviders } from "@/test/renderWithProviders";
 import { ProductBulkDeleteDialog } from "./ProductBulkDeleteDialog";
 import { IDS_PER_REQUEST, type BulkDeleteTarget } from "./bulkDelete";
 
-// Bulk delete by the single delete's rules: archive or delete for good, the
-// count in the confirmation, the word to type for many, a progress bar for
-// any number, and what was skipped with the reason.
+// Bulk delete: archive, or from the Archived tab delete for good, the count in
+// the confirmation, the word to type for many, a progress bar for any number,
+// and what was skipped with the reason.
 
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `p${i + 1}`);
 const sent = () =>
@@ -39,25 +39,23 @@ afterEach(() => {
 });
 
 describe("ProductBulkDeleteDialog — confirming", () => {
-  it("names the count, offers archive or delete for good, and asks for the word from 20 products", async () => {
+  it("names the count, only archives outside the Archived tab, and asks for the word from 20 products", async () => {
     answer();
     open({ kind: "ids", ids: ids(30) });
     expect(screen.getByText("Delete 30 products?")).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: /Archive/ })).toBeChecked();
+    expect(screen.queryByText("Delete permanently")).not.toBeInTheDocument();
+    expect(screen.getByText(/To delete them for good, archive them first/)).toBeInTheDocument();
 
     const confirm = screen.getByRole("button", { name: "Archive 30 products" });
     expect(confirm).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Type DELETE to confirm"), { target: { value: "delete" } });
     expect(confirm).toBeEnabled();
-
-    fireEvent.click(screen.getByRole("radio", { name: /Delete permanently/ }));
-    expect(screen.getByRole("button", { name: "Delete 30 products permanently" })).toBeEnabled();
   });
 
   it("asks for no word under 20, and offers only the permanent delete on the Archived tab", () => {
     open({ kind: "ids", ids: ids(3) }, true);
     expect(screen.queryByLabelText(/to confirm/)).not.toBeInTheDocument();
-    expect(screen.queryByRole("radio", { name: /Archive/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Archive/ })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Delete 3 products permanently" })).toBeEnabled();
   });
 
@@ -71,23 +69,18 @@ describe("ProductBulkDeleteDialog — confirming", () => {
 
 describe("ProductBulkDeleteDialog — running", () => {
   it("sends the ticked products in chunks and lists what was skipped, with the reason", async () => {
-    answer({ p2: "has_orders", p7: "in_funnel" });
-    const { onDone } = open({ kind: "ids", ids: ids(IDS_PER_REQUEST + 5) });
+    answer({ p2: "has_orders", p7: "in_funnel", p9: "not_archived" });
+    const { onDone } = open({ kind: "ids", ids: ids(IDS_PER_REQUEST + 5) }, true);
     fireEvent.change(screen.getByLabelText("Type DELETE to confirm"), { target: { value: "DELETE" } });
-    fireEvent.click(screen.getByRole("radio", { name: /Delete permanently/ }));
     fireEvent.click(screen.getByRole("button", { name: `Delete ${IDS_PER_REQUEST + 5} products permanently` }));
 
-    expect(await screen.findByText(`${IDS_PER_REQUEST + 3} deleted permanently.`)).toBeInTheDocument();
+    expect(await screen.findByText(`${IDS_PER_REQUEST + 2} deleted permanently.`)).toBeInTheDocument();
     expect(sent().map((body) => ("productIds" in body ? body.productIds.length : 0))).toEqual([IDS_PER_REQUEST, 5]);
     expect(sent().every((body) => body.mode === "permanent")).toBe(true);
-    expect(screen.getByText("2 skipped:")).toBeInTheDocument();
+    expect(screen.getByText("3 skipped:")).toBeInTheDocument();
     expect(screen.getByText("Has orders, so it can only be archived")).toBeInTheDocument();
     expect(screen.getByText("Sold in a funnel: remove it from the funnel first")).toBeInTheDocument();
-
-    // Like one product with orders: it can still be archived.
-    fireEvent.click(screen.getByRole("button", { name: "Archive the 1 with orders instead" }));
-    expect(await screen.findByText("1 archived.")).toBeInTheDocument();
-    expect(sent().at(-1)).toEqual({ mode: "archive", productIds: ["p2"] });
+    expect(screen.getByText("Not archived: archive it first, then delete it for good")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(onDone).toHaveBeenCalledTimes(1);

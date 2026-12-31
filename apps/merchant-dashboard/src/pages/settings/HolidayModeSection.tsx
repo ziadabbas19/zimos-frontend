@@ -15,7 +15,6 @@ import { useWorkspace } from "@/context/WorkspaceContext";
 import { useAsync } from "@/lib/useAsync";
 import { isPermissionError } from "@/lib/errors";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { canManageStoreSettings } from "@/lib/fulfilmentAccess";
 import { formatDateTime } from "@/lib/format";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
@@ -26,6 +25,7 @@ import { SaveBar } from "@/components/SaveBar";
 import { SettingsGroup, SettingsSwitch } from "@/components/settings";
 import { useToast } from "@/components/Toast";
 import { useReportDirty } from "@/lib/useUnsavedGuard";
+import { hasPermission } from "@/lib/permissions";
 import { PaneSkeleton, SettingsCard } from "./sections/SettingsCard";
 
 const STRINGS = {
@@ -175,7 +175,7 @@ export function HolidayModeSection() {
   const toast = useToast();
   const errorMessage = useErrorMessage();
   const ids = useId();
-  const canManage = canManageStoreSettings(currentWorkspace?.role);
+  const canManage = hasPermission(currentWorkspace?.permissions, "workspace.manage");
 
   const settings = useAsync(() => holidayModeGet(apiClient, workspaceId), [workspaceId]);
   const [draft, setDraft] = useState<Draft | null>(null);

@@ -24,14 +24,18 @@ import {
   funnelsDeleteEdge,
   funnelsDeleteStep,
   funnelsGet,
+  funnelsListEdges,
+  funnelsListSteps,
   funnelsUpdate,
   funnelsUpdateEdge,
   funnelsUpdateStep,
   type FunnelDetailDto,
   type FunnelDto,
   type FunnelEdgeConditionType,
+  type FunnelEdgeDto,
   type FunnelEdgeUpdatePayload,
   type FunnelStatus,
+  type FunnelStepDto,
   type FunnelStepTypeDto,
   type FunnelStepUpdatePayload,
   type PageTree,
@@ -39,6 +43,7 @@ import {
 import { apiClient } from "@/lib/apiClient";
 import type { Locale } from "@/i18n/LocaleContext";
 import { normalizeTree } from "../website/editor/blocks";
+import { mergeDraft, mergeList, type Merged } from "../website/editor/shell/mergeDraft";
 import { layoutFlow } from "./funnelFlow";
 import { stepPageTree, type StepPageVariant } from "./funnelPages";
 
@@ -65,6 +70,8 @@ export interface UiStep {
   seo: Record<string, unknown>;
   /** The step's page (`builderData`), normalised to a tree with a sections array. */
   tree: PageTree;
+  /** Which stored page `tree` was made over; undefined: the next save goes in whatever is there. */
+  draftVersion?: string;
   x: number;
   y: number;
 }
@@ -163,6 +170,7 @@ export function toUiFunnel(dto: FunnelDetailDto): UiFunnel {
           experimentId: s.abTestExperimentId,
           seo: stripCanvas(s.seo),
           tree: normalizeTree(s.builderData),
+          ...(s.draftVersion ? { draftVersion: s.draftVersion } : {}),
           x: canvas?.x ?? 40 + i * CARD_GAP_X,
           y: canvas?.y ?? 120,
         } satisfies UiStep,
@@ -226,18 +234,112 @@ export interface SaveProgress {
   total: number;
 }
 
+/** What one finished request changes in what is known: the saved copy gets what was sent, the one on screen its ids. */
+export interface StoredChange {
+  saved: (baseline: UiFunnel) => UiFunnel;
+  /** Left out: nothing on screen changes with it. */
+  shown?: (funnel: UiFunnel) => UiFunnel;
+}
+
+/** The step's page was saved from somewhere else since it was opened here (the pages' own 409, any of its codes). */
+export const isChangedElsewhere = (err: unknown): boolean => err instanceof ApiError && err.status === 409 && (err.code ?? "").endsWith("_CHANGED");
+
+/** A save stopped because `stepKey`'s page has a newer version on the server. */
+export class StepChangedElsewhere extends Error {
+  stepKey: string;
+  constructor(stepKey: string) {
+    super("The step was changed somewhere else");
+    this.stepKey = stepKey;
+  }
+}
+
+/** No answer, or the server failing on the way out: what was asked for may be done all the same. */
+export const mayBeDone = (err: unknown) => !(err instanceof ApiError) || err.status >= 500;
+
+/** What is being deleted may be gone already: from another tab, or by a save whose answer never came. */
+async function deleted(request: Promise<unknown>) {
+  try {
+    await request;
+  } catch (err) {
+    if (!(err instanceof ApiError && err.status === 404)) throw err;
+  }
+}
+
 /**
  * Pushes `draft` to the server as a sequence of requests, in this order:
  * funnel rename -> create new steps -> update changed steps -> delete removed
  * edges -> update changed edges -> create new edges -> delete removed steps.
- * Stops (throws) on the first failing request. The caller reloads afterwards.
+ * Stops (throws) on the first failing request.
+ *
+ * `onStored` hears of each request as it finishes, so a save that stops half
+ * way goes on from there the next time instead of making the same steps again.
+ * `unanswered` holds, between the tries of one editor, the new steps and paths
+ * that were sent and never answered: they may exist already.
  */
-export async function saveFunnelDiff(workspaceId: string, baseline: UiFunnel, draft: UiFunnel, onProgress?: (p: SaveProgress) => void) {
-  const ops: Array<() => Promise<unknown>> = [];
+export async function saveFunnelDiff(
+  workspaceId: string,
+  baseline: UiFunnel,
+  draft: UiFunnel,
+  onProgress?: (p: SaveProgress) => void,
+  onStored?: (change: StoredChange) => void,
+  unanswered: Set<string> = new Set()
+) {
+  const ops: Array<() => Promise<StoredChange>> = [];
   const fid = draft.id;
 
   if (draft.name.trim() && draft.name.trim() !== baseline.name) {
-    ops.push(() => funnelsUpdate(apiClient, workspaceId, fid, { name: draft.name.trim() }));
+    ops.push(async () => {
+      await funnelsUpdate(apiClient, workspaceId, fid, { name: draft.name.trim() });
+      return { saved: (b) => ({ ...b, name: draft.name }) };
+    });
+  }
+
+  /** The step under this key, made here or by an earlier try whose answer never came. */
+  async function createStep(s: UiStep, order: number): Promise<FunnelStepDto> {
+    const payload = {
+      stepType: s.type,
+      name: s.name.trim() || s.key,
+      builderData: s.tree.sections.length > 0 ? s.tree : starterTree(s.name.trim() || s.key),
+      ...(s.offerId ? { offerId: s.offerId } : {}),
+      ...(s.type === "checkout" && s.bumpOfferId ? { bumpOfferId: s.bumpOfferId } : {}),
+      seo: withCanvas(s, order),
+    };
+    try {
+      return await funnelsCreateStep(apiClient, workspaceId, fid, { key: s.key, ...payload });
+    } catch (err) {
+      if (mayBeDone(err)) unanswered.add(s.key);
+      if (!(err instanceof ApiError && err.code === "FUNNEL_STEP_KEY_TAKEN" && unanswered.has(s.key))) throw err;
+      const made = (await funnelsListSteps(apiClient, workspaceId, fid)).find((step) => step.key === s.key);
+      if (!made) throw err;
+      return funnelsUpdateStep(apiClient, workspaceId, fid, made.id, { offerId: null, ...payload });
+    }
+  }
+
+  async function createEdge(e: UiEdge): Promise<FunnelEdgeDto> {
+    if (unanswered.has(e.id)) {
+      const known = new Set([...baseline.edges, ...draft.edges].map((edge) => edge.serverId));
+      const made = (await funnelsListEdges(apiClient, workspaceId, fid)).find(
+        (edge) =>
+          !known.has(edge.id) &&
+          edge.fromStepKey === e.fromStepKey &&
+          edge.toStepKey === e.toStepKey &&
+          edge.priority === e.priority &&
+          (edge.condition?.type ?? "always") === e.condition &&
+          (edge.condition?.sourceElementId ?? null) === (e.sourceElementId ?? null)
+      );
+      if (made) return made;
+    }
+    try {
+      return await funnelsCreateEdge(apiClient, workspaceId, fid, {
+        fromStepKey: e.fromStepKey,
+        toStepKey: e.toStepKey,
+        condition: { type: e.condition, ...(e.sourceElementId ? { sourceElementId: e.sourceElementId } : {}) },
+        priority: e.priority,
+      });
+    } catch (err) {
+      if (mayBeDone(err)) unanswered.add(e.id);
+      throw err;
+    }
   }
 
   const baseSteps = new Map(baseline.steps.filter((s) => s.id).map((s) => [s.id as string, s]));
@@ -245,17 +347,13 @@ export async function saveFunnelDiff(workspaceId: string, baseline: UiFunnel, dr
 
   draft.steps.forEach((s, order) => {
     if (!s.id) {
-      ops.push(() =>
-        funnelsCreateStep(apiClient, workspaceId, fid, {
-          key: s.key,
-          stepType: s.type,
-          name: s.name.trim() || s.key,
-          builderData: s.tree.sections.length > 0 ? s.tree : starterTree(s.name.trim() || s.key),
-          ...(s.offerId ? { offerId: s.offerId } : {}),
-          ...(s.type === "checkout" && s.bumpOfferId ? { bumpOfferId: s.bumpOfferId } : {}),
-          seo: withCanvas(s, order),
-        })
-      );
+      ops.push(async () => {
+        const { id, draftVersion } = await createStep(s, order);
+        return {
+          saved: (b) => ({ ...b, steps: [...b.steps, { ...s, id, draftVersion }] }),
+          shown: (f) => ({ ...f, steps: f.steps.map((step) => (step.id === null && step.key === s.key ? { ...step, id, draftVersion } : step)) }),
+        };
+      });
       return;
     }
     const before = baseSteps.get(s.id);
@@ -268,13 +366,31 @@ export async function saveFunnelDiff(workspaceId: string, baseline: UiFunnel, dr
     if (s.bumpOfferId !== before.bumpOfferId && (s.type === "checkout" || s.bumpOfferId === null)) {
       patch.bumpOfferId = s.bumpOfferId;
     }
-    if (JSON.stringify(s.tree) !== JSON.stringify(before.tree)) patch.builderData = s.tree;
+    if (JSON.stringify(s.tree) !== JSON.stringify(before.tree)) {
+      patch.builderData = s.tree;
+      if (s.draftVersion) patch.draftVersion = s.draftVersion;
+    }
     if (s.x !== before.x || s.y !== before.y || order !== baseOrder.get(s.key) || JSON.stringify(s.seo) !== JSON.stringify(before.seo)) {
       patch.seo = withCanvas(s, order);
     }
     if (Object.keys(patch).length > 0) {
       const id = s.id;
-      ops.push(() => funnelsUpdateStep(apiClient, workspaceId, fid, id, patch));
+      ops.push(async () => {
+        const answer = await funnelsUpdateStep(apiClient, workspaceId, fid, id, patch).catch((err) => {
+          // It may be this very save that is stored: the next one must not be taken for someone else's.
+          if (patch.builderData && mayBeDone(err)) {
+            onStored?.({ saved: (b) => b, shown: (f) => ({ ...f, steps: f.steps.map((step) => (step.id === id ? { ...step, draftVersion: undefined } : step)) }) });
+          }
+          throw isChangedElsewhere(err) ? new StepChangedElsewhere(s.key) : err;
+        });
+        // Only a save of the page itself moves its version on: any other answer may name a page not seen here.
+        const version = patch.builderData ? { draftVersion: answer.draftVersion } : {};
+        const at = (steps: UiStep[], change: (step: UiStep) => UiStep) => steps.map((step) => (step.id === id ? change(step) : step));
+        return {
+          saved: (b) => ({ ...b, steps: at(b.steps, () => ({ ...s, ...version })) }),
+          shown: (f) => ({ ...f, steps: at(f.steps, (step) => ({ ...step, ...version })) }),
+        };
+      });
     }
   });
 
@@ -287,21 +403,24 @@ export async function saveFunnelDiff(workspaceId: string, baseline: UiFunnel, dr
     // Edges into a removed step are deleted by the server along with the step.
     if (e.serverId && !draftEdgeIds.has(e.serverId) && !removedKeys.has(e.fromStepKey) && !removedKeys.has(e.toStepKey)) {
       const id = e.serverId;
-      ops.push(() => funnelsDeleteEdge(apiClient, workspaceId, fid, id));
+      ops.push(async () => {
+        await deleted(funnelsDeleteEdge(apiClient, workspaceId, fid, id));
+        return { saved: (b) => ({ ...b, edges: b.edges.filter((edge) => edge.serverId !== id) }) };
+      });
     }
   }
 
   const baseEdges = new Map(baseline.edges.map((e) => [e.serverId, e]));
   for (const e of draft.edges) {
     if (!e.serverId) {
-      ops.push(() =>
-        funnelsCreateEdge(apiClient, workspaceId, fid, {
-          fromStepKey: e.fromStepKey,
-          toStepKey: e.toStepKey,
-          condition: { type: e.condition, ...(e.sourceElementId ? { sourceElementId: e.sourceElementId } : {}) },
-          priority: e.priority,
-        })
-      );
+      ops.push(async () => {
+        const { id } = await createEdge(e);
+        const ids = { id, serverId: id };
+        return {
+          saved: (b) => ({ ...b, edges: [...b.edges, { ...e, ...ids }] }),
+          shown: (f) => ({ ...f, edges: f.edges.map((edge) => (edge.id === e.id ? { ...edge, ...ids } : edge)) }),
+        };
+      });
       continue;
     }
     const before = baseEdges.get(e.serverId);
@@ -315,13 +434,26 @@ export async function saveFunnelDiff(workspaceId: string, baseline: UiFunnel, dr
     if (e.priority !== before.priority) patch.priority = e.priority;
     if (Object.keys(patch).length > 0) {
       const id = e.serverId;
-      ops.push(() => funnelsUpdateEdge(apiClient, workspaceId, fid, id, patch));
+      ops.push(async () => {
+        await funnelsUpdateEdge(apiClient, workspaceId, fid, id, patch);
+        return { saved: (b) => ({ ...b, edges: b.edges.map((edge) => (edge.serverId === id ? e : edge)) }) };
+      });
     }
   }
 
   for (const s of removedSteps) {
     const id = s.id as string;
-    ops.push(() => funnelsDeleteStep(apiClient, workspaceId, fid, id));
+    ops.push(async () => {
+      await deleted(funnelsDeleteStep(apiClient, workspaceId, fid, id));
+      // Its paths go with it, on the server too.
+      return {
+        saved: (b) => ({
+          ...b,
+          steps: b.steps.filter((step) => step.id !== id),
+          edges: b.edges.filter((edge) => edge.fromStepKey !== s.key && edge.toStepKey !== s.key),
+        }),
+      };
+    });
   }
 
   // Edge creates must run after new steps exist but before steps are deleted;
@@ -330,10 +462,63 @@ export async function saveFunnelDiff(workspaceId: string, baseline: UiFunnel, dr
   let done = 0;
   onProgress?.({ done, total: ops.length });
   for (const op of ops) {
-    await op();
+    const change = await op();
+    onStored?.(change);
     onProgress?.({ done: ++done, total: ops.length });
   }
   return ops.length;
+}
+
+/**
+ * The funnel as the server has it by now, under what was typed since `sent`
+ * went out. Nothing typed since: exactly the server's. A page changed on both
+ * sides keeps this one and the version it was made over, so its next save is
+ * refused and the merchant asked, not written over the other.
+ */
+export function mergeFunnel(sent: UiFunnel, shown: UiFunnel, stored: UiFunnel): UiFunnel {
+  const mergeStep = (base: UiStep, mine: UiStep, theirs: UiStep): Merged<UiStep> => {
+    const merged = mergeDraft(base, mine, theirs);
+    if (!mergeDraft(base.tree, mine.tree, theirs.tree).clash) return { ...merged, value: { ...merged.value, draftVersion: theirs.draftVersion } };
+    return { ...merged, value: { ...merged.value, draftVersion: mine.draftVersion } };
+  };
+  const steps = mergeList(sent.steps, shown.steps, stored.steps, (s) => s.key, mergeStep).value;
+  const edges = mergeList(sent.edges, shown.edges, stored.edges, (e) => e.id, mergeDraft).value;
+  const ids = new Set([...stored.steps, ...stored.edges].map((item) => item.id));
+  const keys = new Set(steps.map((s) => s.key));
+  return {
+    ...stored,
+    name: shown.name === sent.name ? stored.name : shown.name,
+    // Deleted somewhere else and edited here: it is saved as a new one. A path needs both of its ends.
+    steps: steps.map((s) => (s.id && !ids.has(s.id) ? { ...s, id: null, draftVersion: undefined } : s)),
+    edges: edges
+      .filter((e) => keys.has(e.fromStepKey) && keys.has(e.toStepKey))
+      .map((e) => (e.serverId && !ids.has(e.serverId) ? { ...e, serverId: null } : e)),
+  };
+}
+
+/**
+ * Unfinished work kept from before (FunnelDraft.tsx), opened over the funnel as
+ * it is now: steps and paths a save made after it was kept are the same ones,
+ * and those deleted since are new again.
+ */
+export function draftOver(stored: UiFunnel, draft: UiFunnel): UiFunnel {
+  const byKey = new Map(stored.steps.map((s) => [s.key, s.id]));
+  const known = new Set(stored.edges.map((e) => e.serverId));
+  const used = new Set(draft.edges.map((e) => e.serverId));
+  return {
+    ...stored,
+    name: draft.name,
+    steps: draft.steps.map((s) => {
+      const id = byKey.get(s.key) ?? null;
+      return s.id === id ? s : { ...s, id, draftVersion: undefined };
+    }),
+    edges: draft.edges.map((e) => {
+      if (e.serverId && known.has(e.serverId)) return e;
+      const twin = stored.edges.find((x) => !used.has(x.serverId) && x.fromStepKey === e.fromStepKey && x.toStepKey === e.toStepKey && x.condition === e.condition && (x.sourceElementId ?? null) === (e.sourceElementId ?? null));
+      if (twin) used.add(twin.serverId);
+      return twin ? { ...e, id: twin.id, serverId: twin.serverId } : { ...e, serverId: null };
+    }),
+  };
 }
 
 // ------------------------------------------------- create / duplicate flows --

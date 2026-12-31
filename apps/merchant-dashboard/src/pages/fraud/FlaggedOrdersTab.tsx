@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Alert } from "@store-builder/ui";
 import { isInvalidCursorError, protectionBlockAndCancel, type FlaggedOrder } from "@store-builder/api-client";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DataState } from "@/components/DataState";
@@ -15,6 +16,7 @@ import { useErrorMessage } from "@/lib/errorMessages";
 import { useCursorList } from "@/lib/useCursorList";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { refreshWorkCounts } from "@/lib/workCounts";
+import { hasPermission } from "@/lib/permissions";
 import { DeskList } from "@/pages/returns/rowkit/DeskList";
 import { useIsCompact } from "@/pages/returns/rowkit/useScreen";
 import { useManualCancelPrompt } from "@/pages/shipping/useManualCancelPrompt";
@@ -23,14 +25,6 @@ import { FLAGGED_COLUMNS, FlaggedRow } from "./flagged/FlaggedRow";
 import { FLAGGED_STRINGS } from "./flagged/flaggedText";
 
 type Scope = "open" | "all";
-
-/**
- * System role keys carrying orders.manage, which clearing a flag needs
- * (Backend core/security/permissions.js SYSTEM_ROLES; owner holds "*").
- * The dashboard sees only the role key, so a custom role with the permission
- * doesn't get the button; one without it that slips through gets the 403 toast.
- */
-const CLEAR_FLAG_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager", "order_operator"]);
 
 /**
  * Fraud protection → Flagged: the orders a rule flagged, the ones still
@@ -45,7 +39,7 @@ export function FlaggedOrdersTab() {
   const errorMessage = useErrorMessage();
   const compact = useIsCompact();
   const { currentWorkspace } = useWorkspace();
-  const canClear = CLEAR_FLAG_ROLES.has(currentWorkspace?.role ?? "");
+  const canClear = hasPermission(currentWorkspace?.permissions, "orders.manage");
   const manualCancel = useManualCancelPrompt();
 
   const [scope, setScope] = useState<Scope>("open");
@@ -172,7 +166,7 @@ export function FlaggedOrdersTab() {
 
       <DataState
         loading={list.loading}
-        error={list.error}
+        error={list.items.length === 0 ? list.error : null}
         onRetry={list.reload}
         skeleton={<ListSkeleton variant={compact ? "card" : "table"} rows={5} />}
       >
@@ -201,6 +195,8 @@ export function FlaggedOrdersTab() {
             {rows}
           </DeskList>
         )}
+        {/* A page that failed to load after the first one: say so here, the orders above stay. */}
+        {list.items.length > 0 && Boolean(list.error) && <Alert variant="danger">{errorMessage(list.error)}</Alert>}
         <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
       </DataState>
 

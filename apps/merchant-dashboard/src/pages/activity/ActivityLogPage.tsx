@@ -1,16 +1,16 @@
 import { useMemo, useState } from "react";
-import { Button, cn } from "@store-builder/ui";
+import { Alert, Button, cn } from "@store-builder/ui";
 import { IconActivity, IconArrowLeft, IconCaretDown, IconFilter, IconRobot } from "@/components/icons";
 import { activityLogList, type ActivityLogEntry } from "@store-builder/api-client";
 import { rangeWindows } from "@/lib/analytics";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
+import { useCursorList } from "@/lib/useCursorList";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { formatDateTime } from "@/lib/format";
+import { getStoreZone, storeToday } from "@/lib/reportRange";
 import { pluralOf } from "@/lib/plural";
 import { fmt, textIn, useLocale, useT, type Locale, type Messages } from "@/i18n/LocaleContext";
-import { useToast } from "@/components/Toast";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState, SkeletonBar } from "@/components/DataState";
 import { EmptyState } from "@/components/EmptyState";
@@ -616,28 +616,29 @@ const readable = (action: string, locale: Locale) => {
 
 type T = Record<keyof (typeof STRINGS)["en"], string>;
 
-const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+// The day and the clock are the store's, as in the reports, wherever this device is.
 
 /** «النهارده», «امبارح», then the day in words — with its year only when it is not this one. */
 function dayLabel(iso: string, t: T): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
-  const now = new Date();
-  const daysAgo = Math.round((startOfDay(now) - startOfDay(date)) / 86400000);
+  const day = storeToday(undefined, date);
+  const today = storeToday();
+  const daysAgo = Math.round((today.getTime() - day.getTime()) / 86400000);
   if (daysAgo === 0) return t.today;
   if (daysAgo === 1) return t.yesterday;
   return dateFormat({
     weekday: "long",
     day: "numeric",
     month: "long",
-    ...(date.getFullYear() !== now.getFullYear() ? { year: "numeric" as const } : {}),
-  }).format(date);
+    ...(day.getFullYear() !== today.getFullYear() ? { year: "numeric" as const } : {}),
+  }).format(day);
 }
 
 function timeOf(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
-  return dateFormat({ hour: "2-digit", minute: "2-digit" }).format(date);
+  return dateFormat({ timeZone: getStoreZone(), hour: "2-digit", minute: "2-digit" }).format(date);
 }
 
 interface DayGroup {
@@ -650,7 +651,7 @@ interface DayGroup {
 function byDay(rows: ActivityLogEntry[], t: T): DayGroup[] {
   const groups: DayGroup[] = [];
   for (const row of rows) {
-    const key = startOfDay(new Date(row.createdAt));
+    const key = storeToday(undefined, new Date(row.createdAt)).getTime();
     const last = groups[groups.length - 1];
     if (last && last.key === key) last.rows.push(row);
     else groups.push({ key, label: dayLabel(row.createdAt, t), rows: [row] });
@@ -710,7 +711,7 @@ function ActivityRow({ row, what, open, onToggle, t }: { row: ActivityLogEntry; 
             {afterWhat}
           </p>
           <div className="flex shrink-0 flex-wrap items-center gap-x-1 text-xs leading-5 text-ink-soft">
-            <time dateTime={row.createdAt} title={formatDateTime(row.createdAt)} className="me-1.5 tabular-nums md:order-last md:ms-2 md:me-0 md:w-16 md:text-end">
+            <time dateTime={row.createdAt} title={`${dayLabel(row.createdAt, t)} ${timeOf(row.createdAt)}`} className="me-1.5 tabular-nums md:order-last md:ms-2 md:me-0 md:w-16 md:text-end">
               <bdi>{timeOf(row.createdAt)}</bdi>
             </time>
             {/* The address is for an audit at a desk; on a phone it only crowds the line. */}
@@ -781,40 +782,22 @@ export function ActivityLogPage() {
   const { locale } = useLocale();
   const labels = t as Record<string, string>;
   const workspaceId = useWorkspaceId();
-  const toast = useToast();
   const errorMessage = useErrorMessage();
   const [area, setArea] = useState("");
   const [person, setPerson] = useState("");
   const [period, setPeriod] = useState<ListPeriod>("any");
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [rows, setRows] = useState<ActivityLogEntry[]>([]);
-  const [cursor, setCursor] = useState<string | null>(null);
-  const [more, setMore] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
 
   const members = useAsync(() => apiClient.listWorkspaceMembers(workspaceId).catch(() => []), [workspaceId]);
   const query = { action: area || undefined, actorUserId: person || undefined, ...windowOf(period), limit: PAGE };
 
-  const first = useAsync(async () => {
-    const page = await activityLogList(apiClient, workspaceId, query);
-    setRows(page.logs);
-    setCursor(page.nextCursor);
-    return page;
+  // A filter changed twice quickly: the hook drops the older answer when it comes in last.
+  const list = useCursorList<ActivityLogEntry>(async (before) => {
+    const page = await activityLogList(apiClient, workspaceId, { ...query, before });
+    return { items: page.logs, nextCursor: page.nextCursor };
   }, [workspaceId, area, person, period]);
-
-  async function loadMore() {
-    if (!cursor) return;
-    setMore(true);
-    try {
-      const page = await activityLogList(apiClient, workspaceId, { ...query, before: cursor });
-      setRows((prev) => [...prev, ...page.logs]);
-      setCursor(page.nextCursor);
-    } catch (err) {
-      toast.error(errorMessage(err));
-    } finally {
-      setMore(false);
-    }
-  }
+  const rows = list.items;
 
   const people = (members.data ?? []).filter((m) => m.user);
   const personName = (id: string) => {
@@ -858,9 +841,9 @@ export function ActivityLogPage() {
         />
 
         <DataState
-          loading={first.loading}
-          error={first.error}
-          onRetry={() => void first.refresh()}
+          loading={list.loading}
+          error={rows.length === 0 ? list.error : null}
+          onRetry={list.reload}
           skeleton={<TimelineSkeleton />}
         >
           {rows.length === 0 ? (
@@ -902,7 +885,12 @@ export function ActivityLogPage() {
                   </section>
                 ))}
               </div>
-              <LoadMore hasMore={Boolean(cursor)} loading={more} onClick={loadMore} />
+              {Boolean(list.error) && (
+                <Alert variant="danger" className="mt-3">
+                  {errorMessage(list.error)}
+                </Alert>
+              )}
+              <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
             </>
           )}
         </DataState>
@@ -913,7 +901,7 @@ export function ActivityLogPage() {
         onOpenChange={setFiltersOpen}
         activeCount={filterCount}
         onReset={resetFilters}
-        applyLabel={first.loading || cursor ? t.applyMore : pluralOf(t, "apply", rows.length)}
+        applyLabel={list.loading || list.hasMore ? t.applyMore : pluralOf(t, "apply", rows.length)}
       >
         <FilterGroup label={t.period}>
           <ListPeriodPicker inline label={t.period} value={period} onChange={setPeriod} />

@@ -83,14 +83,20 @@ export interface ProductSelection {
 }
 
 /**
- * `scope` names the list's tab and filters: "all N" holds only for the scope
- * it was chosen in. Ticking or unticking any row goes back to ticked rows.
+ * `scope` names the list's tab and filters: ticks and "all N" hold only for
+ * the scope they were made in, so nothing the list no longer shows is edited or
+ * deleted. Ticking or unticking any row goes back to ticked rows.
  */
 export function useProductSelection(scope = ""): ProductSelection {
   const [ids, setIds] = useState<ReadonlySet<string>>(new Set());
   const [everything, setEverything] = useState<(CountedProducts & { scope: string }) | null>(null);
-  // Another tab or filter: "all N" meant the products of the old one.
-  if (everything && everything.scope !== scope) setEverything(null);
+  const [tickedIn, setTickedIn] = useState(scope);
+  // Another tab, filter or search: what was ticked is not on screen any more.
+  if (tickedIn !== scope) {
+    setTickedIn(scope);
+    setIds(new Set());
+    setEverything(null);
+  }
   return {
     ids,
     everything: everything && everything.scope === scope ? { count: everything.count, asOf: everything.asOf } : null,

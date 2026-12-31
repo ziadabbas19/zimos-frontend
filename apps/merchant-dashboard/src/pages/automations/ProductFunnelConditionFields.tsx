@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { funnelsList } from "@store-builder/api-client";
 import { ZLoader } from "@store-builder/ui";
+import { listAllProducts } from "@/lib/allProducts";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
@@ -40,18 +41,9 @@ const STRINGS = {
 
 type Item = { id: string; name: string };
 
-/** Up to 300 of the store's products (three pages), for picking. */
-async function loadProducts(workspaceId: string): Promise<Item[]> {
-  const out: Item[] = [];
-  let cursor: string | undefined;
-  for (let page = 0; page < 3; page += 1) {
-    const res = await apiClient.listProducts(workspaceId, { limit: 100, cursor, status: ["active", "draft"] });
-    out.push(...res.products.map((p) => ({ id: p.id, name: p.name })));
-    if (!res.nextCursor) break;
-    cursor = res.nextCursor;
-  }
-  return out;
-}
+/** The store's products, for picking. */
+const loadProducts = (workspaceId: string): Promise<Item[]> =>
+  listAllProducts(workspaceId, { status: ["active", "draft"] }).then(({ products }) => products.map((p) => ({ id: p.id, name: p.name })));
 
 /**
  * The rule editor's "which products" and "which funnels" conditions (SPEC

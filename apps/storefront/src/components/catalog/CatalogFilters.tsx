@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent, type ReactNode } from "react";
 import type { CatalogFilter, StorefrontCollection, StorefrontFacets, StorefrontSort } from "@store-builder/api-client";
 import { StoreLink } from "@/components/StoreRoute";
 import { btnSecondary, focusRing, input } from "@/components/ui";
+import { toLatinDigits } from "@/lib/egypt";
 import { useStore } from "@/lib/StoreContext";
 import { catalogHref, sortChoices, toggle, toggleOption, type CatalogState } from "@/lib/catalogQuery";
 import { useCatalogNavigate } from "./useCatalogNavigate";
@@ -250,7 +251,9 @@ function PriceGroup({
     onApply({ min: low, max: high });
   }
 
-  function typed(which: "min" | "max", value: string) {
+  function typed(which: "min" | "max", raw: string) {
+    // Not a number field: some browsers drop Arabic digits there without a word.
+    const value = toLatinDigits(raw).replace("٫", ".").replace(/[^\d.]/g, "");
     if (which === "min") setMin(value);
     else setMax(value);
     // The draft keeps what was typed as it stands; the sheet puts a reversed range right when it applies.
@@ -266,10 +269,9 @@ function PriceGroup({
             {t.catalog.priceFrom}
             <input
               id={`${idPrefix}-min`}
-              type="number"
+              type="text"
               inputMode="decimal"
-              min={0}
-              step="any"
+              autoComplete="off"
               dir="ltr"
               value={min}
               placeholder={floor !== undefined ? String(floor) : undefined}
@@ -281,10 +283,9 @@ function PriceGroup({
             {t.catalog.priceTo}
             <input
               id={`${idPrefix}-max`}
-              type="number"
+              type="text"
               inputMode="decimal"
-              min={0}
-              step="any"
+              autoComplete="off"
               dir="ltr"
               value={max}
               placeholder={ceiling !== undefined ? String(ceiling) : undefined}

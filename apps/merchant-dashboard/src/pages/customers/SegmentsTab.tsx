@@ -8,12 +8,12 @@ import {
   segmentsPreview,
   segmentsUpdate,
   type ContactSegment,
-  type Product,
   type SegmentPreview,
   type SegmentRules,
 } from "@store-builder/api-client";
 import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
+import { usePermission } from "@/lib/usePermission";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useAsync } from "@/lib/useAsync";
@@ -24,7 +24,8 @@ import { DataState } from "@/components/DataState";
 import { ListSkeleton } from "@/components/list";
 import { EmptyState } from "@/components/EmptyState";
 import { Field, TextField } from "@/components/Field";
-import { Modal } from "@/components/Modal";
+import { FormModal } from "@/components/FormModal";
+import { ProductChecklist } from "@/components/ProductChecklist";
 import { Select } from "@/components/Select";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { useToast } from "@/components/Toast";
@@ -65,7 +66,6 @@ const STRINGS = {
     governorates: "Governorates",
     governoratesHint: "As written on the orders, separated by commas.",
     products: "Bought any of these products",
-    productsHint: "Hold Ctrl (⌘ on a Mac) to pick several.",
     minRate: "Delivery rate at least (%)",
     maxRate: "Delivery rate at most (%)",
     consent: "Marketing consent",
@@ -124,7 +124,6 @@ const STRINGS = {
     governorates: "المحافظات",
     governoratesHint: "كما هي مكتوبة في الطلبات، مفصولة بفاصلة.",
     products: "اشترى أيًا من هذه المنتجات",
-    productsHint: "اضغط Ctrl (أو ⌘ على ماك) لاختيار أكثر من منتج.",
     minRate: "نسبة الاستلام على الأقل (%)",
     maxRate: "نسبة الاستلام على الأكثر (%)",
     consent: "الموافقة على التسويق",
@@ -186,6 +185,7 @@ export function SegmentsTab({ onView }: { onView: (segmentId: string) => void })
   const errorMessage = useErrorMessage();
   const list = useAsync(() => segmentsList(apiClient, workspaceId), [workspaceId]);
   const segments = list.data ?? [];
+  const canManage = usePermission("customers.manage");
   const [editing, setEditing] = useState<ContactSegment | "new" | null>(null);
   const [removing, setRemoving] = useState<ContactSegment | null>(null);
 
@@ -204,10 +204,12 @@ export function SegmentsTab({ onView }: { onView: (segmentId: string) => void })
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-end gap-1.5">
-        <Button className="min-h-10" onClick={() => setEditing("new")}>
-          <IconPlus className="size-4" aria-hidden />
-          {t.add}
-        </Button>
+        {canManage && (
+          <Button className="min-h-10" onClick={() => setEditing("new")}>
+            <IconPlus className="size-4" aria-hidden />
+            {t.add}
+          </Button>
+        )}
         <HelpMark>{t.intro}</HelpMark>
       </div>
 
@@ -217,7 +219,7 @@ export function SegmentsTab({ onView }: { onView: (segmentId: string) => void })
             icon={<IconFilter className="size-6" aria-hidden />}
             title={t.emptyTitle}
             description={t.emptyDescription}
-            action={<Button onClick={() => setEditing("new")}>{t.add}</Button>}
+            action={canManage && <Button onClick={() => setEditing("new")}>{t.add}</Button>}
           />
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
@@ -252,14 +254,18 @@ export function SegmentsTab({ onView }: { onView: (segmentId: string) => void })
                     <Button size="sm" variant="outline" className="min-h-9" onClick={() => onView(segment.id)}>
                       {t.view}
                     </Button>
-                    <Button size="sm" variant="outline" className="min-h-9" onClick={() => setEditing(segment)}>
-                      <IconEdit className="size-4" aria-hidden />
-                      {common.edit}
-                    </Button>
-                    <Button size="sm" variant="outline" className="min-h-9" onClick={() => setRemoving(segment)}>
-                      <IconDelete className="size-4" aria-hidden />
-                      {common.delete}
-                    </Button>
+                    {canManage && (
+                      <>
+                        <Button size="sm" variant="outline" className="min-h-9" onClick={() => setEditing(segment)}>
+                          <IconEdit className="size-4" aria-hidden />
+                          {common.edit}
+                        </Button>
+                        <Button size="sm" variant="outline" className="min-h-9" onClick={() => setRemoving(segment)}>
+                          <IconDelete className="size-4" aria-hidden />
+                          {common.delete}
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </Card>
               );
@@ -395,7 +401,6 @@ function SegmentEditor({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<SegmentPreview | null>(null);
-  const [products, setProducts] = useState<Product[]>([]);
 
   useEffect(() => {
     if (!open) return;
@@ -407,20 +412,7 @@ function SegmentEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, existing?.id]);
 
-  useEffect(() => {
-    if (!open || products.length) return;
-    let cancelled = false;
-    apiClient
-      .listProducts(workspaceId, { limit: 100 })
-      .then((result) => {
-        if (!cancelled) setProducts(result.products);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [open, workspaceId, products.length]);
-
+  const productIds = useMemo(() => new Set(form.productIds), [form.productIds]);
   const rules = useMemo(() => toRules(form), [form]);
   const rulesKey = JSON.stringify(rules);
   useEffect(() => {
@@ -465,7 +457,7 @@ function SegmentEditor({
   );
 
   return (
-    <Modal open={open} onClose={onClose} title={existing ? t.editTitle : t.createTitle} className="max-w-2xl">
+    <FormModal open={open} onClose={onClose} title={existing ? t.editTitle : t.createTitle} className="max-w-2xl">
       <form onSubmit={submit} className="space-y-4">
         {error && <Alert variant="danger">{error}</Alert>}
         <div className="grid gap-4 sm:grid-cols-2">
@@ -515,26 +507,10 @@ function SegmentEditor({
             value={form.governorates}
             onChange={(e) => set("governorates", e.target.value)}
           />
-          {products.length > 0 && (
-            <Field className="sm:col-span-2" label={t.products} note={t.productsHint}>
-              {(props) => (
-                <select
-                  {...props}
-                  multiple
-                  size={Math.min(6, products.length)}
-                  value={form.productIds}
-                  onChange={(e) => set("productIds", Array.from(e.target.selectedOptions, (option) => option.value))}
-                  className="w-full rounded-[0.5rem] border border-line bg-paper-raised px-2 py-1 text-sm text-ink"
-                >
-                  {products.map((product) => (
-                    <option key={product.id} value={product.id}>
-                      {product.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </Field>
-          )}
+          <fieldset className="space-y-2 sm:col-span-2">
+            <legend className="text-sm font-medium text-ink">{t.products}</legend>
+            <ProductChecklist selected={productIds} onChange={(ids) => set("productIds", [...ids])} disabled={busy} />
+          </fieldset>
         </div>
 
         <p role="status" className="rounded-[0.5rem] bg-primary-soft px-3 py-2 text-sm font-medium text-primary-dark dark:text-primary">
@@ -550,6 +526,6 @@ function SegmentEditor({
           </Button>
         </div>
       </form>
-    </Modal>
+    </FormModal>
   );
 }

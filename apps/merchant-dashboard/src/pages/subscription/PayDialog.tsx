@@ -21,23 +21,27 @@ const MAX_BYTES = 8 * 1024 * 1024;
  * the server's: opening the dialog asks what paying now comes to
  * (`openBillingInvoice`, which writes nothing, so the plan can still change).
  * The charge is written when the proof is sent, held to the amount shown
- * here; if it has changed meanwhile the new amount is shown instead.
+ * here; if it has changed meanwhile the new amount is shown instead. A
+ * charge that comes to nothing has no method to choose: it is confirmed.
  */
 export function PayDialog({
   open,
   methods,
   onClose,
   onProofSent,
+  onSettled,
 }: {
   open: boolean;
   methods: BillingPaymentMethod[];
   onClose: () => void;
   onProofSent: (proof: BillingPaymentProof) => void;
+  /** Nothing was due: the charge is paid already, with no checkout and no transfer. */
+  onSettled: () => void;
 }) {
   const t = useT(PAY_STRINGS);
   return (
     <Modal open={open} onClose={onClose} title={t.title}>
-      {open && <PayBody methods={methods} onClose={onClose} onProofSent={onProofSent} />}
+      {open && <PayBody methods={methods} onClose={onClose} onProofSent={onProofSent} onSettled={onSettled} />}
     </Modal>
   );
 }
@@ -46,10 +50,12 @@ function PayBody({
   methods,
   onClose,
   onProofSent,
+  onSettled,
 }: {
   methods: BillingPaymentMethod[];
   onClose: () => void;
   onProofSent: (proof: BillingPaymentProof) => void;
+  onSettled: () => void;
 }) {
   const t = useT(PAY_STRINGS);
   const { locale } = useLocale();
@@ -82,8 +88,10 @@ function PayBody({
     );
   }
 
-  const chosen = methods.find((m) => m.code === code) ?? null;
   const amount = formatMinorMoney(invoice.amountDue, invoice.currency);
+  if (invoice.amountDue === 0) return <OnlinePay amount={amount} onSettled={onSettled} />;
+
+  const chosen = methods.find((m) => m.code === code) ?? null;
 
   return (
     <div className="space-y-5">
@@ -114,7 +122,7 @@ function PayBody({
         </div>
       </fieldset>
 
-      {chosen?.kind === "gateway" && <GatewayPay method={chosen} />}
+      {chosen?.kind === "gateway" && <OnlinePay method={chosen} amount={amount} onSettled={onSettled} />}
       {chosen?.kind === "manual" && (
         <TransferPay
           key={chosen.code}
@@ -146,7 +154,8 @@ function PayBody({
   );
 }
 
-function GatewayPay({ method }: { method: BillingPaymentMethod }) {
+/** A gateway's hosted page; with no `method`, a charge of nothing, which the same call settles. */
+function OnlinePay({ method, amount, onSettled }: { method?: BillingPaymentMethod; amount: string; onSettled: () => void }) {
   const t = useT(PAY_STRINGS);
   const { locale } = useLocale();
   const workspaceId = useWorkspaceId();
@@ -158,8 +167,12 @@ function GatewayPay({ method }: { method: BillingPaymentMethod }) {
     setBusy(true);
     setError(null);
     try {
-      const { payment } = await apiClient.startOnlinePayment(workspaceId, locale, method.code);
-      if (!payment.checkoutUrl) throw new Error("no checkout");
+      const { payment, invoice } = await apiClient.startOnlinePayment(workspaceId, locale, method?.code);
+      if (invoice?.status === "paid") {
+        onSettled();
+        return;
+      }
+      if (!payment?.checkoutUrl) throw new Error("no checkout");
       window.location.assign(payment.checkoutUrl);
     } catch (err) {
       setError(
@@ -181,9 +194,16 @@ function GatewayPay({ method }: { method: BillingPaymentMethod }) {
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-ink-soft">{fmt(t.gatewayHint, { name: textIn(method.label, locale) || method.label.en })}</p>
+      {method ? (
+        <p className="text-sm text-ink-soft">{fmt(t.gatewayHint, { name: textIn(method.label, locale) || method.label.en })}</p>
+      ) : (
+        <>
+          <p className="text-sm text-ink">{fmt(t.payPanelBody, { amount })}</p>
+          <p className="text-sm text-ink-soft">{t.zeroBody}</p>
+        </>
+      )}
       <Button type="button" onClick={() => void go()} disabled={busy} className="min-h-11 w-full sm:w-auto">
-        {busy ? t.opening : t.payOnline}
+        {method ? (busy ? t.opening : t.payOnline) : busy ? t.zeroConfirming : t.zeroConfirm}
       </Button>
       {error && <Alert variant="danger">{error}</Alert>}
     </div>

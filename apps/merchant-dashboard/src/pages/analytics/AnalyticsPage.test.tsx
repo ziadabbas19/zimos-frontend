@@ -191,6 +191,7 @@ describe("AnalyticsPage", () => {
     const [call] = api.getAnalyticsSummary.mock.calls;
     const spanDays =
       (new Date(call[1]!.to!).getTime() - new Date(call[1]!.from!).getTime()) / 86_400_000;
-    expect(Math.round(spanDays)).toBe(7);
+    // Whole days, today as far as it has gone: just after midnight it is barely over six.
+    expect(Math.ceil(spanDays)).toBe(7);
   });
 });

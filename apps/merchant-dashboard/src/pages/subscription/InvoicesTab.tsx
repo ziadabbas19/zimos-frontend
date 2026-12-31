@@ -157,6 +157,12 @@ export function InvoicesTab({
           void proofs.refresh({ silent: true });
           void invoices.refresh({ silent: true });
         }}
+        onSettled={() => {
+          setPaying(false);
+          toast.success(p.zeroDone);
+          void invoices.refresh({ silent: true });
+          onPaid();
+        }}
       />
     </div>
   );

@@ -4,7 +4,6 @@ import { Alert, Button, Input } from "@store-builder/ui";
 import {
   automationFlowsCreate,
   automationFlowsUpdate,
-  parseMoney,
   type AutomationFlowConditions,
   type AutomationFlowRule,
   type AutomationStep,
@@ -14,6 +13,8 @@ import {
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { getFieldErrors } from "@/lib/errors";
+import { majorToMinor } from "@/lib/format";
+import { asciiDigits } from "@/lib/wholeNumber";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { SegmentConditionFields, type SegmentConditions } from "./SegmentConditionFields";
@@ -86,10 +87,12 @@ const STRINGS = {
     endsOnWait: "The sequence cannot end with a wait.",
     needsName: "Give it a name of two letters or more.",
     fillIn: "Fill this in.",
+    emptyVariable: "Fill in every variable, or remove the ones the template does not have.",
     badWait: "A whole number from 1 to 720.",
     badTemplate: "Pick or type the template's name as it is in Meta.",
     badLanguage: "e.g. ar or en_US",
     badUrl: "Starts with https:// or http://",
+    badMinTotal: "Enter an amount, or leave it empty for any total.",
     save: "Save",
     saving: "Saving…",
     cancel: "Cancel",
@@ -154,10 +157,12 @@ const STRINGS = {
     endsOnWait: "لا يمكن أن ينتهي التسلسل بانتظار.",
     needsName: "اكتب اسمًا من حرفين أو أكثر.",
     fillIn: "املأ هذه الخانة.",
+    emptyVariable: "املأ كل المتغيرات، أو احذف ما ليس في القالب.",
     badWait: "رقم صحيح من 1 إلى 720.",
     badTemplate: "اختر اسم القالب أو اكتبه كما هو في Meta.",
     badLanguage: "مثلًا: ar أو en_US",
     badUrl: "يبدأ بـ https:// أو http://",
+    badMinTotal: "اكتب مبلغًا، أو اتركها فارغة لأي إجمالي.",
     save: "حفظ",
     saving: "جارٍ الحفظ…",
     cancel: "إلغاء",
@@ -250,7 +255,10 @@ export function RuleEditorDialog({
   const actionable = steps.some((s) => s.type !== "wait");
   const endsOnWait = steps.length > 0 && steps[steps.length - 1].type === "wait";
   const badName = name.trim().length < 2;
-  const invalid = badName || steps.length === 0 || !actionable || endsOnWait || steps.some((step) => stepProblems(step).length > 0);
+  // Typed in pounds, kept in piastres as an order's total is. Empty is any total.
+  const min = minTotal.trim() === "" ? null : majorToMinor(asciiDigits(minTotal));
+  const badMin = min !== null && !(min >= 0);
+  const invalid = badName || badMin || steps.length === 0 || !actionable || endsOnWait || steps.some((step) => stepProblems(step).length > 0);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -263,10 +271,9 @@ export function RuleEditorDialog({
     }
     setSaving(true);
     setFormError(null);
-    const min = minTotal.trim() === "" ? null : Number(parseMoney(minTotal));
     const conditions: AutomationFlowConditions = {
       paymentMethod: (paymentMethod || null) as AutomationFlowConditions["paymentMethod"],
-      minTotalAmount: min !== null && Number.isFinite(min) ? min : null,
+      minTotalAmount: min,
       source: (source || null) as AutomationFlowConditions["source"],
       governorates: splitList(governorates),
       tags: splitList(tags),
@@ -281,7 +288,7 @@ export function RuleEditorDialog({
       ...(trigger === "review.request" ? { delayDays: Math.min(60, Math.max(1, Number(delayDays) || 3)) } : {}),
     };
     const cleaned = steps.map((s) =>
-      s.type === "whatsapp_template" ? { ...s, params: s.params.map((p) => p.trim()).filter(Boolean) } : s.type === "webhook" ? { ...s, url: s.url.trim() } : s
+      s.type === "whatsapp_template" ? { ...s, params: s.params.map((p) => p.trim()) } : s.type === "webhook" ? { ...s, url: s.url.trim() } : s
     );
     const payload = { name: name.trim(), trigger, conditions, actions: cleaned };
     try {
@@ -437,7 +444,7 @@ export function RuleEditorDialog({
                 </Select>
               )}
             </Field>
-            <TextField label={t.minTotal} dir="ltr" inputMode="decimal" value={minTotal} onChange={(e) => setMinTotal(e.target.value)} />
+            <TextField label={t.minTotal} error={tried && badMin ? t.badMinTotal : undefined} dir="ltr" inputMode="decimal" value={minTotal} onChange={(e) => setMinTotal(e.target.value)} />
             <Field label={t.source}>
               {({ id }) => (
                 <Select id={id} value={source} onChange={(e) => setSource(e.target.value)}>
@@ -559,6 +566,7 @@ function StepFields({
                 <div key={p} className="flex items-center gap-2">
                   <Input
                     aria-label={fmt(t.variable, { n: p + 1 })}
+                    aria-invalid={wrong("params") && param.trim() === "" ? true : undefined}
                     placeholder={fmt(t.variable, { n: p + 1 })}
                     dir="auto"
                     value={param}
@@ -577,6 +585,7 @@ function StepFields({
                 </div>
               ))}
             </div>
+            {wrong("params") && <p className="mt-1.5 text-xs font-medium text-danger">{t.emptyVariable}</p>}
             {step.params.length < 20 && (
               <Button type="button" size="sm" variant="ghost" className="mt-1" onClick={() => onChange({ params: [...step.params, ""] })}>
                 <IconPlus className="size-4" aria-hidden />

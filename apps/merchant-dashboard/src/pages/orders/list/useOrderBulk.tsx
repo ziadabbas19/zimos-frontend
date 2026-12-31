@@ -33,11 +33,12 @@ import { apiClient } from "@/lib/apiClient";
 import { countOf } from "@/lib/plural";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { APPS_ENABLED } from "@/lib/features";
+import { usePermission } from "@/lib/usePermission";
 import { BulkShipDialog } from "../components/BulkShipDialog";
 import { ExportOrdersDialog } from "../components/ExportOrders";
 import { useOrderErrorMessage } from "../orderErrors";
 import { BulkActionDialog, BulkResultDialog, useBulkActionLabel, type BulkRequest, type BulkSent } from "./BulkActionDialog";
-import { openBlob, useDocumentError } from "./orderDocuments";
+import { openPdf, useDocumentError } from "./orderDocuments";
 
 const STRINGS = {
   en: {
@@ -158,6 +159,8 @@ export function useOrderBulk({
   const toast = useToast();
   const errorMessage = useOrderErrorMessage();
   const documentError = useDocumentError();
+  const canManage = usePermission("orders.manage");
+  const canResend = usePermission("webhooks.manage");
 
   const requestId = useRef(0);
   const [request, setRequest] = useState<BulkRequest | null>(null);
@@ -214,7 +217,7 @@ export function useOrderBulk({
     if (busy) return;
     setBusy(true);
     try {
-      openBlob(await make());
+      await openPdf(make);
     } catch (err) {
       toast.error(documentError(err));
     } finally {
@@ -228,8 +231,12 @@ export function useOrderBulk({
     if (busy) return;
     setBusy(true);
     try {
-      const { pdf, skipped } = await ordersSelectionInvoicesPdf(apiClient, workspaceId, ids);
-      openBlob(pdf);
+      let skipped: string[] = [];
+      await openPdf(async () => {
+        const made = await ordersSelectionInvoicesPdf(apiClient, workspaceId, ids);
+        skipped = made.skipped;
+        return made.pdf;
+      });
       if (skipped.length > 0) toast.error(fmt(t.invoicesSkipped, { orders: skipped.join("، ") }));
     } catch (err) {
       toast.error(errorMessage(err));
@@ -263,9 +270,12 @@ export function useOrderBulk({
   function barActions(ids: string[]): BulkAction[] {
     const bulk = (action: OrderBulkAction) => () => open(action, ids, { selection: true });
     const tooManyToExport = ids.length > EXPORT_MAX;
+    const changes = (...actions: BulkAction[]) => (canManage ? actions : []);
     return [
-      { id: "ship", label: actionLabel("ship"), icon: IconCourier, onSelect: bulk("ship") },
-      { id: "set_status", label: actionLabel("set_status"), icon: IconSwap, onSelect: bulk("set_status") },
+      ...changes(
+        { id: "ship", label: actionLabel("ship"), icon: IconCourier, onSelect: bulk("ship") },
+        { id: "set_status", label: actionLabel("set_status"), icon: IconSwap, onSelect: bulk("set_status") }
+      ),
       { id: "waybills", label: t.waybills, icon: IconPrint, onSelect: () => void waybills(ids, "a4x4") },
       {
         id: "export",
@@ -283,13 +293,15 @@ export function useOrderBulk({
         onSelect: () => void printing(() => ordersManifestPdf(apiClient, workspaceId, { orderIds: ids })),
       },
       { id: "invoices", label: t.invoices, icon: IconInvoice, onSelect: () => void invoices(ids) },
-      { id: "add_tag", label: actionLabel("add_tag"), icon: IconTag, onSelect: bulk("add_tag") },
-      { id: "remove_tag", label: actionLabel("remove_tag"), icon: IconTag, onSelect: bulk("remove_tag") },
-      { id: "mark_seen", label: actionLabel("mark_seen"), icon: IconEye, onSelect: bulk("mark_seen") },
-      { id: "mark_unseen", label: actionLabel("mark_unseen"), icon: IconEyeOff, onSelect: bulk("mark_unseen") },
-      { id: "archive", label: actionLabel("archive"), icon: IconArchive, onSelect: bulk("archive") },
-      { id: "unarchive", label: actionLabel("unarchive"), icon: IconUndo, onSelect: bulk("unarchive") },
-      { id: "resend", label: t.resend, icon: IconSend, onSelect: () => void resend(ids) },
+      ...changes(
+        { id: "add_tag", label: actionLabel("add_tag"), icon: IconTag, onSelect: bulk("add_tag") },
+        { id: "remove_tag", label: actionLabel("remove_tag"), icon: IconTag, onSelect: bulk("remove_tag") },
+        { id: "mark_seen", label: actionLabel("mark_seen"), icon: IconEye, onSelect: bulk("mark_seen") },
+        { id: "mark_unseen", label: actionLabel("mark_unseen"), icon: IconEyeOff, onSelect: bulk("mark_unseen") },
+        { id: "archive", label: actionLabel("archive"), icon: IconArchive, onSelect: bulk("archive") },
+        { id: "unarchive", label: actionLabel("unarchive"), icon: IconUndo, onSelect: bulk("unarchive") }
+      ),
+      ...(canResend ? [{ id: "resend", label: t.resend, icon: IconSend, onSelect: () => void resend(ids) }] : []),
     ];
   }
 

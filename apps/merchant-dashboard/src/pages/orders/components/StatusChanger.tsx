@@ -19,6 +19,7 @@ import { Field, TextField } from "@/components/Field";
 import { Select } from "@/components/Select";
 import { Textarea } from "@/components/Textarea";
 import { useManualCancelPrompt } from "@/pages/shipping/useManualCancelPrompt";
+import { usePermission } from "@/lib/usePermission";
 import { useOrderLabels } from "../orderLabels";
 import { useOrderErrorMessage } from "../orderErrors";
 import { canCancelOrder } from "./OrderActions";
@@ -107,9 +108,10 @@ interface Props {
 export function StatusChanger({ order, onChanged }: Props) {
   const t = useT(STRINGS);
   const [open, setOpen] = useState(false);
+  const canManage = usePermission("orders.manage");
   // Cancelling has its own button on this page, which also refunds and tells the customer.
   const next = ordersNextStages(order).filter((stage) => stage !== "cancelled" || !canCancelOrder(order));
-  if (!order.stage || next.length === 0) return null;
+  if (!canManage || !order.stage || next.length === 0) return null;
   const reopenOnly = order.stage === "cancelled" && next.length === 1;
 
   return (

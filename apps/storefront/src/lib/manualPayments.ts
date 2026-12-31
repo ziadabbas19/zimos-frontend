@@ -2,9 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { ApiClient, CheckoutPayload, Order, StorefrontManualMethod } from "@store-builder/api-client";
-import { botGuardFields } from "./botGuard";
-import { adMatchFields } from "./adMatch";
-import { withCheckoutOtp } from "./checkoutOtp";
+import { sendOrder, type OrderAttemptRef } from "./orderAttempt";
 import { savePaymentToken } from "./payments";
 
 /**
@@ -57,35 +55,39 @@ export interface ProofDraft {
  * fails to send does not undo the order: the thank-you page asks again.
  */
 export async function placeManualOrder({
+  attempt,
   client,
   workspaceId,
   payload,
   manualPaymentMethodId,
   proof,
   cartToken,
+  cart,
   visitorId,
   shopperToken,
 }: {
+  /** The form's, so pressing again after a lost answer is the same order (lib/orderAttempt). */
+  attempt: OrderAttemptRef;
   client: ApiClient;
   workspaceId: string;
   payload: CheckoutPayload;
   manualPaymentMethodId: string;
   proof: ProofDraft;
   cartToken?: string;
+  /** With `cartToken`: the cart's lines, which tell a changed cart from the same one. */
+  cart?: unknown;
   visitorId?: string;
   /** The signed-in shopper's token, when the order uses their level or invite; nothing is sent without one. */
   shopperToken?: string | null;
 }): Promise<{ order: Order; proofSent: boolean }> {
-  const body: CheckoutPayload = {
-    ...payload,
-    paymentMethod: "bank_transfer",
-    manualPaymentMethodId,
-    ...(await botGuardFields(client, workspaceId)),
-    ...adMatchFields(workspaceId),
-  };
-  const result = await withCheckoutOtp(workspaceId, body.contact.phone, (otp) =>
-    client.placeCheckout(workspaceId, { ...body, ...otp }, { cartToken, visitorId, shopperToken })
-  );
+  const result = await sendOrder({
+    attempt,
+    client,
+    workspaceId,
+    payload: { ...payload, paymentMethod: "bank_transfer", manualPaymentMethodId },
+    cart: [cartToken, cart],
+    send: (body, idempotencyKey) => client.placeCheckout(workspaceId, body, { cartToken, visitorId, shopperToken, idempotencyKey }),
+  });
   const order = result.order;
   if (result.paymentToken) savePaymentToken(workspaceId, order.id, result.paymentToken);
 

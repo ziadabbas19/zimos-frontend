@@ -6,11 +6,13 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useStoreFromLink } from "@/lib/useStoreFromLink";
+import { hasPermission } from "@/lib/permissions";
 import { useT } from "@/i18n/LocaleContext";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
+import { RefreshFailed } from "@/components/RefreshFailed";
 import { SubscriptionSummary } from "./billingParts";
-import { BILLING_ROLES, hintOf } from "./billingText";
+import { hintOf } from "./billingText";
 import { PlansTab } from "./PlansTab";
 import { UsageTab } from "./UsageTab";
 import { InvoicesTab } from "./InvoicesTab";
@@ -28,7 +30,7 @@ export function SubscriptionPage() {
   const t = useT(SUBSCRIPTION_STRINGS);
   const { currentWorkspace } = useWorkspace();
   useStoreFromLink();
-  if (!BILLING_ROLES.has(currentWorkspace?.role ?? "")) {
+  if (!hasPermission(currentWorkspace?.permissions, "billing.manage")) {
     return (
       <div className="max-w-5xl">
         <PageHeader title={t.title} />
@@ -87,13 +89,16 @@ function SubscriptionView() {
     void billing.refresh({ silent: true });
     void plans.refresh({ silent: true });
   };
+  // Read again after a payment or a change of plan: when that read fails, what was on screen stays, and says it is the older one.
+  const stale = [billing, plans].find((read) => read.error != null && read.data !== null);
 
   return (
     <div className="max-w-6xl space-y-6">
       <PageHeader title={t.title} />
+      {stale && <RefreshFailed list={{ ...stale, refresh: async () => refreshAll() }} text={t.refreshFailed} />}
 
       <section className="rounded-[var(--radius-card)] border border-line bg-paper-raised p-5">
-        <DataState loading={billing.loading && !billing.data} error={billing.error} onRetry={() => void billing.refresh()}>
+        <DataState loading={billing.loading && !billing.data} error={billing.data ? null : billing.error} onRetry={() => void billing.refresh()}>
           {billing.data && <SubscriptionSummary billing={billing.data} />}
         </DataState>
       </section>
@@ -102,7 +107,7 @@ function SubscriptionView() {
 
       <div role="tabpanel" id={`subscription-${tab}`} aria-labelledby={`subscription-tab-${tab}`}>
         {tab === "plans" && (
-          <DataState loading={plans.loading && !plans.data} error={plans.error} onRetry={() => void plans.refresh()}>
+          <DataState loading={plans.loading && !plans.data} error={plans.data ? null : plans.error} onRetry={() => void plans.refresh()}>
             {plans.data && (
               <PlansTab
                 view={plans.data}

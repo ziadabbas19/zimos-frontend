@@ -23,6 +23,7 @@ import { ViewLink } from "@/components/ViewLink";
 import { ListRowCard, ListSheet, ListSkeleton, ListToolbar } from "@/components/list";
 import { useToast } from "@/components/Toast";
 import { ItemMenu } from "@/pages/catalog/media/ItemMenu";
+import { usePermission } from "@/lib/usePermission";
 import { SIZE_CHART_STRINGS, sizeNames } from "./sizeChartStrings";
 
 type Strings = Record<keyof (typeof SIZE_CHART_STRINGS)["en"], string>;
@@ -57,6 +58,7 @@ export function SizeChartsPage() {
   const errorMessage = useErrorMessage();
   const list = useAsync(() => sizeChartsList(apiClient, workspaceId), [workspaceId]);
   const charts = useMemo(() => list.data ?? [], [list.data]);
+  const canManage = usePermission("products.manage");
   const [search, setSearch] = useState("");
   const [peek, setPeek] = useState<{ chart: SizeChart; open: boolean } | null>(null);
   const [removing, setRemoving] = useState<SizeChart | null>(null);
@@ -67,7 +69,7 @@ export function SizeChartsPage() {
     return charts.filter((chart) => chart.name.toLowerCase().includes(q) || chart.rows.some((row) => (row[0] ?? "").toLowerCase().includes(q)));
   }, [charts, search]);
 
-  const newButton = (
+  const newButton = canManage && (
     <Button asChild className="min-h-11 gap-2 rounded-full px-5">
       <ViewLink to="/size-charts/new">
         <IconPlus className="size-4" aria-hidden />
@@ -82,7 +84,7 @@ export function SizeChartsPage() {
   const menuOf = (chart: SizeChart): ContextMenuItem[] => [
     { id: "peek", label: t.menuPeek, icon: IconEye, onSelect: () => look(chart) },
     { id: "open", label: t.menuOpen, icon: IconEdit, onSelect: () => open(chart) },
-    { id: "delete", label: t.remove, icon: IconDelete, destructive: true, separatorBefore: true, onSelect: () => setRemoving(chart) },
+    ...(canManage ? [{ id: "delete", label: t.remove, icon: IconDelete, destructive: true, separatorBefore: true, onSelect: () => setRemoving(chart) }] : []),
   ];
 
   const columns: Column<SizeChart>[] = [
@@ -176,7 +178,7 @@ export function SizeChartsPage() {
 
   return (
     <div className="max-w-5xl">
-      <PageHeader title={t.title} description={t.description} primaryAction={denied || charts.length === 0 ? undefined : newButton} />
+      <PageHeader title={t.title} description={t.description} primaryAction={denied || charts.length === 0 ? undefined : newButton || undefined} />
 
       <div className="flex flex-col gap-3">
         {/* The search and its rows in one card, as on every list; no search over nothing. */}

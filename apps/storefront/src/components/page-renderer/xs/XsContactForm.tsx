@@ -3,6 +3,7 @@
 import { ApiError, storeSubmitForm } from "@store-builder/api-client";
 import { usePathname } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { normalizePhone } from "@/lib/egypt";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 
 export interface XsContactCopy {
@@ -69,7 +70,7 @@ export function XsContactForm({
         elementId,
         pagePath: pagePathOf(pathname, workspaceId),
         formName: heading || undefined,
-        ...(isEmail ? { email: value } : { phone: value }),
+        ...(isEmail ? { email: value } : { phone: normalizePhone(value) }),
         message: message.trim().slice(0, 4000) || undefined,
         marketingConsent: false,
         website: website || undefined,

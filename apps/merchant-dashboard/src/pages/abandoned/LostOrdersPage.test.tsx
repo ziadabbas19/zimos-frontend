@@ -158,4 +158,24 @@ describe("the lost orders page", () => {
     expect(within(peek).getByRole("button", { name: "تحويل إلى طلب" })).toBeInTheDocument();
     expect(within(peek).getByRole("button", { name: "تم التواصل" })).toBeInTheDocument();
   });
+
+  it("opens a WhatsApp chat only with a number whose country it can tell", async () => {
+    const calls = serve({
+      "GET /checkout-sessions": {
+        sessions: [
+          { ...session, id: "eg", customerName: "Mona Adel", phone: "01001234567" },
+          { ...session, id: "sa", customerName: "Fahd Saad", phone: "0551234567" },
+        ],
+        nextCursor: null,
+        abandonedAfterMinutes: 15,
+      },
+    });
+    renderWithProviders(<LostOrdersPage />, { route: "/abandoned-carts" });
+    await screen.findByText("Fahd Saad");
+    await waitFor(() => expect(document.querySelectorAll('[data-slot="contact-whatsapp"]').length).toBeGreaterThan(0));
+
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-slot="contact-whatsapp"]')].map((a) => a.href);
+    expect(links.every((href) => href.startsWith("https://wa.me/201001234567"))).toBe(true);
+    expect(calls.length).toBeGreaterThan(0);
+  });
 });

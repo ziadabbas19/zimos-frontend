@@ -21,6 +21,7 @@ export type FunnelErrorKind =
   | "stepMismatch" // 409 STEP_MISMATCH: the session is no longer on the step this outcome came from
   | "notFound" // 404 FUNNEL_NOT_FOUND / FUNNEL_SESSION_NOT_FOUND / FUNNEL_STEP_NOT_FOUND / FUNNEL_OFFER_UNAVAILABLE / NOT_FOUND
   | "offerNeedsOrder" // 422 FUNNEL_OFFER_NEEDS_ORDER, or VALIDATION_ERROR on `session`: an upsell accepted before any checkout order
+  | "orderNotPaid" // 409 FUNNEL_ORDER_NOT_PAID: an online order the shopper has not paid yet
   | "network" // no answer at all
   | "other";
 
@@ -32,6 +33,7 @@ const KIND_BY_CODE: Partial<Record<ApiErrorCode, FunnelErrorKind>> = {
   FUNNEL_STEP_NOT_FOUND: "notFound",
   FUNNEL_OFFER_UNAVAILABLE: "notFound",
   FUNNEL_OFFER_NEEDS_ORDER: "offerNeedsOrder",
+  FUNNEL_ORDER_NOT_PAID: "orderNotPaid",
 };
 
 export function funnelErrorKind(err: unknown): FunnelErrorKind {

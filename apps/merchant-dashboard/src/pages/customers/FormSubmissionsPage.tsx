@@ -34,6 +34,7 @@ import { useCopy } from "@/pages/returns/rowkit/clipboard";
 import { DeskList, DeskRow } from "@/pages/returns/rowkit/DeskList";
 import { rowKeyProps } from "@/pages/returns/rowkit/RowBits";
 import { useIsCompact, useIsPhone } from "@/pages/returns/rowkit/useScreen";
+import { usePermission } from "@/lib/usePermission";
 import { TagChips } from "./ContactsAllTab";
 
 const STRINGS = {
@@ -175,6 +176,7 @@ export function FormSubmissionsPage() {
   const compact = useIsCompact();
   const phone = useIsPhone();
   const formSelectId = useId();
+  const canManage = usePermission("customers.manage");
 
   const [formName, setFormName] = useState("");
   const [read, setRead] = useState<ReadFilter>("all");
@@ -297,7 +299,7 @@ export function FormSubmissionsPage() {
       });
       items.push({ id: "copy", label: t.copyPhone, icon: IconCopy, onSelect: () => copy(`+${number}`, t.copied) });
     }
-    items.push({ id: "delete", label: t.remove, icon: IconDelete, destructive: true, separatorBefore: true, onSelect: () => askRemove(submission) });
+    if (canManage) items.push({ id: "delete", label: t.remove, icon: IconDelete, destructive: true, separatorBefore: true, onSelect: () => askRemove(submission) });
     return items;
   }
 
@@ -529,6 +531,7 @@ function MessageSheet({
   onToggleRead: (submission: FormSubmission) => void;
   onRemove: (submission: FormSubmission) => void;
 }) {
+  const canManage = usePermission("customers.manage");
   if (!submission) return null;
   const s = submission;
   const fields = Object.entries(s.data);
@@ -553,10 +556,12 @@ function MessageSheet({
       }
       footer={
         <>
-          <Button type="button" variant="outline" className="gap-2 rounded-full px-4 text-danger hover:text-danger" onClick={() => onRemove(s)}>
-            <IconDelete className="size-4" aria-hidden />
-            {t.remove}
-          </Button>
+          {canManage && (
+            <Button type="button" variant="outline" className="gap-2 rounded-full px-4 text-danger hover:text-danger" onClick={() => onRemove(s)}>
+              <IconDelete className="size-4" aria-hidden />
+              {t.remove}
+            </Button>
+          )}
           <Button type="button" variant="outline" className="gap-2 rounded-full px-4" onClick={() => onToggleRead(s)}>
             {s.isRead ? <IconEmail className="size-4" aria-hidden /> : <IconEmailOpen className="size-4" aria-hidden />}
             {s.isRead ? t.markUnread : t.markRead}

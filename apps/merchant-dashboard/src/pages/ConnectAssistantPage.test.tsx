@@ -4,6 +4,7 @@ import { ApiError, type AuthUser, type Workspace } from "@store-builder/api-clie
 import { fakeBackend } from "@/test/fakeBackend";
 import { authMock, fake, workspaceMock } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
+import { SYSTEM_ROLE_PERMISSIONS } from "@/test/systemRoles";
 import { ConnectAssistantPage } from "./ConnectAssistantPage";
 
 const CALLBACK = "https://claude.ai/api/mcp/auth_callback";
@@ -14,9 +15,9 @@ const claude = { client: { name: "Claude", returnsTo: "claude.ai", local: false 
 const render = (query = ask.toString()) => renderWithProviders(<ConnectAssistantPage />, { route: `/connect/assistant?${query}`, path: "/connect/assistant" });
 
 const stores = [
-  fake<Workspace>({ id: "ws_1", name: "Nile Store", role: "owner" }),
-  fake<Workspace>({ id: "ws_2", name: "Delta Store", role: "workspace_manager" }),
-  fake<Workspace>({ id: "ws_3", name: "Not mine", role: "order_operator" }),
+  fake<Workspace>({ id: "ws_1", name: "Nile Store", role: "owner", permissions: SYSTEM_ROLE_PERMISSIONS.owner }),
+  fake<Workspace>({ id: "ws_2", name: "Delta Store", role: "custom_role", permissions: ["api_keys.manage"] }),
+  fake<Workspace>({ id: "ws_3", name: "Not mine", role: "order_operator", permissions: SYSTEM_ROLE_PERMISSIONS.order_operator }),
 ];
 const assign = vi.fn();
 

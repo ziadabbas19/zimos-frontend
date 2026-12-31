@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { ApiError, type PageTree, type Website, type WebsiteDetail, type WebsitePage } from "@store-builder/api-client";
 import { api, fake, type ListedWorkspace } from "@/test/mocks";
 import { renderWithProviders } from "@/test/renderWithProviders";
@@ -115,6 +115,71 @@ describe("a page changed in another tab", () => {
     await waitFor(() => expect(api.getWebsite).toHaveBeenCalledTimes(2));
     await addBlock(user);
     await waitFor(() => expect(count()).toBe(5), { timeout: 4000 });
+    expect(screen.queryByText(NOTICE)).toBeNull();
+  });
+});
+
+describe("a countdown that starts with the publish", () => {
+  const HOURS = '"endsInHours":5';
+  const DATE = '"endsAt":"2026-12-31T00:00:00.000Z"';
+  const publishNow = async (user: ReturnType<typeof renderEditor>["user"]) => {
+    await user.click(screen.getByRole("button", { name: "Publish" }));
+    const sheet = await screen.findByRole("dialog", { name: "Publish your site" });
+    await user.click(await within(sheet).findByRole("button", { name: "Publish now" }));
+  };
+  let answer: Promise<void>;
+
+  beforeEach(() => {
+    answer = Promise.resolve();
+    const section = createSection(BLOCK_PRESETS[0], "en");
+    section.rows![0].columns[0].elements!.push({ id: "clock", type: "countdown", props: { endsInHours: 5 } });
+    stored = { version: 1, sections: [section] };
+    // The publish turns the hours into a date, in the draft too.
+    api.publishWebsite.mockImplementation(async () => {
+      otherTabSaves(JSON.parse(JSON.stringify(stored).replace(HOURS, `${HOURS},${DATE}`)));
+      const written = pageNow();
+      await answer;
+      return fake({ website: site, revision: { id: "rev_4", revisionNumber: 4 }, pages: [{ id: written.id, draftData: written.draftData, draftVersion: written.draftVersion }] });
+    });
+  });
+
+  it("keeps its date through the next edit and an undo, and nothing is called changed", async () => {
+    const { user } = renderEditor();
+    await says("All saved");
+    await addBlock(user);
+    await waitFor(() => expect(count()).toBe(2), { timeout: 4000 });
+    await publishNow(user);
+    await waitFor(() => expect(JSON.stringify(stored)).toContain(DATE));
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    await addBlock(user);
+    await waitFor(() => expect(count()).toBe(3), { timeout: 4000 });
+    expect(JSON.stringify(stored)).toContain(DATE);
+    expect(screen.queryByText(NOTICE)).toBeNull();
+    for (const left of [2, 1]) {
+      await user.click(screen.getAllByRole("button", { name: /^Undo/ })[0]);
+      await waitFor(() => expect(count()).toBe(left), { timeout: 4000 });
+      expect(JSON.stringify(stored)).toContain(DATE);
+    }
+  });
+
+  it("keeps what was changed while the publish ran", async () => {
+    let letGo: () => void = () => undefined;
+    const { user } = renderEditor();
+    await says("All saved");
+    answer = new Promise<void>((resolve) => (letGo = resolve));
+    await publishNow(user);
+    await waitFor(() => expect(JSON.stringify(stored)).toContain(DATE));
+    fireEvent.click(screen.getAllByRole("button", { name: /^Add (a )?section$/, hidden: true })[0]);
+    const library = await screen.findByRole("dialog", { name: "Add a section" });
+    fireEvent.click((await within(library).findAllByTitle(/^Add /))[0]);
+    // Longer than the pause before a save: it waits for the publish.
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 2000)));
+    expect(count()).toBe(1);
+    await act(async () => letGo());
+    await waitFor(() => expect(count()).toBe(2), { timeout: 4000 });
+    expect(JSON.stringify(stored)).toContain(DATE);
     expect(screen.queryByText(NOTICE)).toBeNull();
   });
 });

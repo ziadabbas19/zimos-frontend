@@ -37,6 +37,8 @@ import { useIsPhone } from "@/pages/returns/rowkit/useScreen";
 import { InlineSwitch, NumberControl, ProgrammeExample, ProgrammeNote, ProgrammeSkeleton, focusFirstInvalid } from "@/pages/loyalty/programmeKit";
 import { RewardsTabs, REWARDS_PATHS } from "@/pages/loyalty/RewardsTabs";
 import { parseWhole, toAsciiDigits } from "@/pages/loyalty/loyaltyStrings";
+import { usePermission } from "@/lib/usePermission";
+import { ViewOnly } from "@/components/ViewOnly";
 import { vipPerksText } from "./vipPerks";
 import { VIP_STRINGS } from "./vipTierStrings";
 
@@ -151,6 +153,7 @@ export function VipTiersPage() {
   const [tierErrors, setTierErrors] = useState<TierErrors>({});
   const [failure, setFailure] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const canManage = usePermission("discounts.manage");
   // The tiers that are unfolded, by their row key. A saved tier starts folded; a new one starts open.
   const [openTiers, setOpenTiers] = useState<ReadonlySet<string>>(() => new Set());
 
@@ -302,253 +305,255 @@ export function VipTiersPage() {
 
       <DataState loading={settings.loading} error={settings.error} onRetry={() => void settings.refresh()} skeleton={<ProgrammeSkeleton groups={[1, 2, 3]} />}>
         {data && draft && (
-          <form id={formId} onSubmit={submit} noValidate className="space-y-5">
-            {accounts.data && !accounts.data.enabled && (data.enabled || draft.enabled) && (
-              <ProgrammeNote to="/store-settings/customer-accounts" action={t.accountsOffAction}>
-                {t.accountsOff}
-              </ProgrammeNote>
-            )}
+          <ViewOnly may={canManage}>
+            <form id={formId} onSubmit={submit} noValidate className="space-y-5">
+              {accounts.data && !accounts.data.enabled && (data.enabled || draft.enabled) && (
+                <ProgrammeNote to="/store-settings/customer-accounts" action={t.accountsOffAction}>
+                  {t.accountsOff}
+                </ProgrammeNote>
+              )}
 
-            <SettingsGroup description={phone ? t.customerGets : undefined}>
-              <SettingsSwitch
-                checked={draft.enabled}
-                onChange={(next) => set("enabled", next)}
-                label={t.enable}
-                hint={draft.enabled ? t.enableHintOn : t.enableHintOff}
-                disabled={saving}
-              />
-            </SettingsGroup>
+              <SettingsGroup description={phone ? t.customerGets : undefined}>
+                <SettingsSwitch
+                  checked={draft.enabled}
+                  onChange={(next) => set("enabled", next)}
+                  label={t.enable}
+                  hint={draft.enabled ? t.enableHintOn : t.enableHintOff}
+                  disabled={saving}
+                />
+              </SettingsGroup>
 
-            <SettingsGroup title={t.settingsTitle}>
-              <SettingsRow
-                label={t.basis}
-                hint={draft.basis === "spent" ? t.basisSpentHint : t.basisOrdersHint}
-                stacked
-                control={
-                  <Segmented
-                    label={t.basis}
-                    value={draft.basis}
-                    onChange={(next) => set("basis", next)}
-                    options={[
-                      { value: "spent", label: t.basisSpent, icon: IconCoins },
-                      { value: "orders", label: t.basisOrders, icon: IconOrders },
-                    ]}
-                  />
-                }
-              />
-              <SettingsRow
-                label={t.window}
-                hint={t.windowHint}
-                htmlFor={`${formId}-window`}
-                error={windowError ?? undefined}
-                control={
-                  <NumberControl
-                    id={`${formId}-window`}
-                    maxLength={4}
-                    placeholder="365"
-                    value={draft.window}
-                    disabled={saving}
-                    invalid={Boolean(windowError)}
-                    unit={t.windowUnit}
-                    onChange={(v) => set("window", v)}
-                  />
-                }
-              />
-            </SettingsGroup>
+              <SettingsGroup title={t.settingsTitle}>
+                <SettingsRow
+                  label={t.basis}
+                  hint={draft.basis === "spent" ? t.basisSpentHint : t.basisOrdersHint}
+                  stacked
+                  control={
+                    <Segmented
+                      label={t.basis}
+                      value={draft.basis}
+                      onChange={(next) => set("basis", next)}
+                      options={[
+                        { value: "spent", label: t.basisSpent, icon: IconCoins },
+                        { value: "orders", label: t.basisOrders, icon: IconOrders },
+                      ]}
+                    />
+                  }
+                />
+                <SettingsRow
+                  label={t.window}
+                  hint={t.windowHint}
+                  htmlFor={`${formId}-window`}
+                  error={windowError ?? undefined}
+                  control={
+                    <NumberControl
+                      id={`${formId}-window`}
+                      maxLength={4}
+                      placeholder="365"
+                      value={draft.window}
+                      disabled={saving}
+                      invalid={Boolean(windowError)}
+                      unit={t.windowUnit}
+                      onChange={(v) => set("window", v)}
+                    />
+                  }
+                />
+              </SettingsGroup>
 
-            <section aria-labelledby={`${formId}-tiers`} className="space-y-3">
-              <div className="px-4">
-                <h2 id={`${formId}-tiers`} className="text-[13px] leading-5 font-semibold text-ink-soft">
-                  {t.tiersTitle}
-                </h2>
-                <p className="mt-0.5 text-[13px] leading-5 text-ink-soft">{fmt(t.tiersHint, { max: VIP_LIMITS.tiersMax })}</p>
-              </div>
+              <section aria-labelledby={`${formId}-tiers`} className="space-y-3">
+                <div className="px-4">
+                  <h2 id={`${formId}-tiers`} className="text-[13px] leading-5 font-semibold text-ink-soft">
+                    {t.tiersTitle}
+                  </h2>
+                  <p className="mt-0.5 text-[13px] leading-5 text-ink-soft">{fmt(t.tiersHint, { max: VIP_LIMITS.tiersMax })}</p>
+                </div>
 
-              {draft.tiers.length === 0 ? (
-                <EmptyState icon={<IconCrown aria-hidden />} title={t.tiersTitle} description={t.noTiers} action={addButton} />
-              ) : (
-                <AccordionGroup>
-                  {draft.tiers.map((tier, index) => {
-                    const problems = tierErrors[tier.key];
-                    const threshold = parseThreshold(tier, draft.basis);
-                    const percentOff = parsePercent(tier.percentOff);
-                    const perks = vipPerksText({ percentOff: percentOff ?? 0, freeShipping: tier.freeShipping, pointsMultiplier: Number(tier.multiplier) || 1 }, t) || t.perkNone;
-                    const multipliers = MULTIPLIERS.includes(Number(tier.multiplier)) ? MULTIPLIERS : [...MULTIPLIERS, Number(tier.multiplier)].sort((a, b) => a - b);
-                    const name = vipTierName({ ar: tier.nameAr, en: tier.nameEn }, getIntlLocale()) || fmt(t.tierN, { n: index + 1 });
-                    const summary =
-                      threshold === null
-                        ? t.tierNoThreshold
-                        : draft.basis === "spent"
-                          ? fmt(t.tierSummarySpent, { amount: formatMoney(threshold, currency), perks })
-                          : fmt(t.tierSummaryOrders, { orders: countOf("order", threshold), perks });
-                    return (
-                      <AccordionSection
-                        key={tier.key}
-                        title={name}
-                        summary={summary}
-                        icon={IconCrown}
-                        badge={problems ? <StatusBadge value="failed" tone="danger" text={t.tierNeedsFix} /> : undefined}
-                        open={openTiers.has(tier.key)}
-                        onOpenChange={(open) => setTierOpen(tier.key, open)}
-                        // A folded tier keeps what was typed in it.
-                        keepMounted
-                        actions={
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="size-11 shrink-0 rounded-full text-ink-soft hover:text-danger"
-                            disabled={saving}
-                            aria-label={fmt(t.removeTier, { n: index + 1 })}
-                            title={fmt(t.removeTier, { n: index + 1 })}
-                            onClick={() => removeTier(tier, index, name)}
-                          >
-                            <IconDelete className="size-5" aria-hidden />
-                          </Button>
-                        }
-                      >
-                        <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
-                          <TextField
-                            label={t.nameAr}
-                            dir="rtl"
-                            lang="ar"
-                            autoComplete="off"
-                            maxLength={VIP_LIMITS.nameMax}
-                            value={tier.nameAr}
-                            disabled={saving}
-                            onChange={(e) => patchTier(tier.key, { nameAr: e.target.value })}
-                            error={problems?.name}
-                            className={TEXT_INPUT}
-                          />
-                          <TextField
-                            label={t.nameEn}
-                            dir="ltr"
-                            lang="en"
-                            autoComplete="off"
-                            maxLength={VIP_LIMITS.nameMax}
-                            value={tier.nameEn}
-                            disabled={saving}
-                            onChange={(e) => patchTier(tier.key, { nameEn: e.target.value })}
-                            className={TEXT_INPUT}
-                          />
-                          {draft.basis === "spent" ? (
-                            <MoneyInput
-                              label={t.thresholdSpent}
-                              required
-                              currency={currency}
-                              value={tier.spent}
+                {draft.tiers.length === 0 ? (
+                  <EmptyState icon={<IconCrown aria-hidden />} title={t.tiersTitle} description={t.noTiers} action={addButton} />
+                ) : (
+                  <AccordionGroup>
+                    {draft.tiers.map((tier, index) => {
+                      const problems = tierErrors[tier.key];
+                      const threshold = parseThreshold(tier, draft.basis);
+                      const percentOff = parsePercent(tier.percentOff);
+                      const perks = vipPerksText({ percentOff: percentOff ?? 0, freeShipping: tier.freeShipping, pointsMultiplier: Number(tier.multiplier) || 1 }, t) || t.perkNone;
+                      const multipliers = MULTIPLIERS.includes(Number(tier.multiplier)) ? MULTIPLIERS : [...MULTIPLIERS, Number(tier.multiplier)].sort((a, b) => a - b);
+                      const name = vipTierName({ ar: tier.nameAr, en: tier.nameEn }, getIntlLocale()) || fmt(t.tierN, { n: index + 1 });
+                      const summary =
+                        threshold === null
+                          ? t.tierNoThreshold
+                          : draft.basis === "spent"
+                            ? fmt(t.tierSummarySpent, { amount: formatMoney(threshold, currency), perks })
+                            : fmt(t.tierSummaryOrders, { orders: countOf("order", threshold), perks });
+                      return (
+                        <AccordionSection
+                          key={tier.key}
+                          title={name}
+                          summary={summary}
+                          icon={IconCrown}
+                          badge={problems ? <StatusBadge value="failed" tone="danger" text={t.tierNeedsFix} /> : undefined}
+                          open={openTiers.has(tier.key)}
+                          onOpenChange={(open) => setTierOpen(tier.key, open)}
+                          // A folded tier keeps what was typed in it.
+                          keepMounted
+                          actions={
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              className="size-11 shrink-0 rounded-full text-ink-soft hover:text-danger"
                               disabled={saving}
-                              onChange={(value) => patchTier(tier.key, { spent: value })}
-                              error={problems?.threshold}
+                              aria-label={fmt(t.removeTier, { n: index + 1 })}
+                              title={fmt(t.removeTier, { n: index + 1 })}
+                              onClick={() => removeTier(tier, index, name)}
+                            >
+                              <IconDelete className="size-5" aria-hidden />
+                            </Button>
+                          }
+                        >
+                          <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
+                            <TextField
+                              label={t.nameAr}
+                              dir="rtl"
+                              lang="ar"
+                              autoComplete="off"
+                              maxLength={VIP_LIMITS.nameMax}
+                              value={tier.nameAr}
+                              disabled={saving}
+                              onChange={(e) => patchTier(tier.key, { nameAr: e.target.value })}
+                              error={problems?.name}
                               className={TEXT_INPUT}
                             />
-                          ) : (
-                            <Field label={t.thresholdOrders} required error={problems?.threshold}>
+                            <TextField
+                              label={t.nameEn}
+                              dir="ltr"
+                              lang="en"
+                              autoComplete="off"
+                              maxLength={VIP_LIMITS.nameMax}
+                              value={tier.nameEn}
+                              disabled={saving}
+                              onChange={(e) => patchTier(tier.key, { nameEn: e.target.value })}
+                              className={TEXT_INPUT}
+                            />
+                            {draft.basis === "spent" ? (
+                              <MoneyInput
+                                label={t.thresholdSpent}
+                                required
+                                currency={currency}
+                                value={tier.spent}
+                                disabled={saving}
+                                onChange={(value) => patchTier(tier.key, { spent: value })}
+                                error={problems?.threshold}
+                                className={TEXT_INPUT}
+                              />
+                            ) : (
+                              <Field label={t.thresholdOrders} required error={problems?.threshold}>
+                                {(props) => (
+                                  <Input
+                                    {...props}
+                                    type="text"
+                                    inputMode="numeric"
+                                    dir="ltr"
+                                    autoComplete="off"
+                                    maxLength={6}
+                                    placeholder="3"
+                                    value={tier.orders}
+                                    disabled={saving}
+                                    onChange={(e) => patchTier(tier.key, { orders: e.target.value })}
+                                    className={NUMBER_INPUT}
+                                  />
+                                )}
+                              </Field>
+                            )}
+                            <Field label={t.percentOff} error={problems?.percent} note={t.percentHint}>
                               {(props) => (
-                                <Input
-                                  {...props}
-                                  type="text"
-                                  inputMode="numeric"
-                                  dir="ltr"
-                                  autoComplete="off"
-                                  maxLength={6}
-                                  placeholder="3"
-                                  value={tier.orders}
-                                  disabled={saving}
-                                  onChange={(e) => patchTier(tier.key, { orders: e.target.value })}
-                                  className={NUMBER_INPUT}
-                                />
+                                <div className="flex items-center gap-2">
+                                  <Input
+                                    {...props}
+                                    type="text"
+                                    inputMode="numeric"
+                                    dir="ltr"
+                                    autoComplete="off"
+                                    maxLength={2}
+                                    placeholder="0"
+                                    value={tier.percentOff}
+                                    disabled={saving}
+                                    onChange={(e) => patchTier(tier.key, { percentOff: e.target.value })}
+                                    className={NUMBER_INPUT}
+                                  />
+                                  <span aria-hidden className="text-sm text-ink-soft">
+                                    {t.percentUnit}
+                                  </span>
+                                </div>
                               )}
                             </Field>
-                          )}
-                          <Field label={t.percentOff} error={problems?.percent} note={t.percentHint}>
-                            {(props) => (
-                              <div className="flex items-center gap-2">
-                                <Input
+                            <Field label={t.multiplier} hint={t.multiplierHint}>
+                              {(props) => (
+                                <Select
                                   {...props}
-                                  type="text"
-                                  inputMode="numeric"
-                                  dir="ltr"
-                                  autoComplete="off"
-                                  maxLength={2}
-                                  placeholder="0"
-                                  value={tier.percentOff}
+                                  value={tier.multiplier}
                                   disabled={saving}
-                                  onChange={(e) => patchTier(tier.key, { percentOff: e.target.value })}
-                                  className={NUMBER_INPUT}
-                                />
-                                <span aria-hidden className="text-sm text-ink-soft">
-                                  {t.percentUnit}
-                                </span>
-                              </div>
-                            )}
-                          </Field>
-                          <Field label={t.multiplier} hint={t.multiplierHint}>
-                            {(props) => (
-                              <Select
-                                {...props}
-                                value={tier.multiplier}
-                                disabled={saving}
-                                onChange={(e) => patchTier(tier.key, { multiplier: e.target.value })}
-                                className="h-11 text-base md:text-sm"
-                              >
-                                {multipliers.map((n) => (
-                                  <option key={n} value={String(n)}>
-                                    {n === 1 ? t.multiplierNone : fmt(t.multiplierOption, { n })}
-                                  </option>
-                                ))}
-                              </Select>
-                            )}
-                          </Field>
-                          <div className="self-end">
-                            <InlineSwitch checked={tier.freeShipping} onChange={(next) => patchTier(tier.key, { freeShipping: next })} label={t.freeShipping} disabled={saving} />
+                                  onChange={(e) => patchTier(tier.key, { multiplier: e.target.value })}
+                                  className="h-11 text-base md:text-sm"
+                                >
+                                  {multipliers.map((n) => (
+                                    <option key={n} value={String(n)}>
+                                      {n === 1 ? t.multiplierNone : fmt(t.multiplierOption, { n })}
+                                    </option>
+                                  ))}
+                                </Select>
+                              )}
+                            </Field>
+                            <div className="self-end">
+                              <InlineSwitch checked={tier.freeShipping} onChange={(next) => patchTier(tier.key, { freeShipping: next })} label={t.freeShipping} disabled={saving} />
+                            </div>
                           </div>
-                        </div>
 
-                        {threshold !== null && (
-                          <div className="mt-4">
-                            <ProgrammeExample>
-                              {draft.basis === "spent"
-                                ? fmt(t.summarySpent, { amount: formatMoney(threshold, currency), window: windowText, perks })
-                                : fmt(t.summaryOrders, { orders: countOf("order", threshold), window: windowText, perks })}
-                            </ProgrammeExample>
-                          </div>
-                        )}
-                      </AccordionSection>
-                    );
-                  })}
-                </AccordionGroup>
+                          {threshold !== null && (
+                            <div className="mt-4">
+                              <ProgrammeExample>
+                                {draft.basis === "spent"
+                                  ? fmt(t.summarySpent, { amount: formatMoney(threshold, currency), window: windowText, perks })
+                                  : fmt(t.summaryOrders, { orders: countOf("order", threshold), window: windowText, perks })}
+                              </ProgrammeExample>
+                            </div>
+                          )}
+                        </AccordionSection>
+                      );
+                    })}
+                  </AccordionGroup>
+                )}
+
+                {draft.tiers.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    {addButton}
+                    {full && <p className="text-[13px] leading-5 text-ink-soft">{fmt(t.tiersFull, { max: VIP_LIMITS.tiersMax })}</p>}
+                  </div>
+                )}
+              </section>
+
+              {multiplies && loyalty.data && !loyalty.data.active && (
+                <ProgrammeNote to={REWARDS_PATHS.loyalty} action={t.loyaltyOffAction}>
+                  {t.loyaltyOff}
+                </ProgrammeNote>
               )}
 
-              {draft.tiers.length > 0 && (
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  {addButton}
-                  {full && <p className="text-[13px] leading-5 text-ink-soft">{fmt(t.tiersFull, { max: VIP_LIMITS.tiersMax })}</p>}
-                </div>
-              )}
-            </section>
+              {failure && <Alert variant="danger">{failure}</Alert>}
 
-            {multiplies && loyalty.data && !loyalty.data.active && (
-              <ProgrammeNote to={REWARDS_PATHS.loyalty} action={t.loyaltyOffAction}>
-                {t.loyaltyOff}
-              </ProgrammeNote>
-            )}
-
-            {failure && <Alert variant="danger">{failure}</Alert>}
-
-            <SaveBar
-              dirty={dirty}
-              saving={saving}
-              saveLabel={t.save}
-              savingLabel={t.saving}
-              onDiscard={() => {
-                if (saved) setDraft(saved);
-                setWindowError(null);
-                setTierErrors({});
-                setFailure(null);
-              }}
-            />
-          </form>
+              <SaveBar
+                dirty={dirty}
+                saving={saving}
+                saveLabel={t.save}
+                savingLabel={t.saving}
+                onDiscard={() => {
+                  if (saved) setDraft(saved);
+                  setWindowError(null);
+                  setTierErrors({});
+                  setFailure(null);
+                }}
+              />
+            </form>
+          </ViewOnly>
         )}
       </DataState>
     </div>

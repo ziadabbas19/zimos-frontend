@@ -14,6 +14,7 @@ import { Modal } from "@/components/Modal";
 import { Select } from "@/components/Select";
 import { useToast } from "@/components/Toast";
 import { fmt, useCommon, useT, type Messages } from "@/i18n/LocaleContext";
+import { listAllProducts } from "@/lib/allProducts";
 import { apiClient } from "@/lib/apiClient";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useCachedAsync } from "@/lib/useCachedAsync";
@@ -144,22 +145,19 @@ export function LookEditor({
   const fileInput = useRef<HTMLInputElement>(null);
   const titleField = useRef<HTMLInputElement>(null);
   const urlField = useRef<HTMLInputElement>(null);
-  const form = useRef<HTMLFormElement>(null);
-
-  /**
-   * A point added or removed, a picture uploaded: none of them is typing, so the sheet would not know
-   * there is something to lose. An `input` event from the form tells it, the way a keystroke does.
-   */
-  function markEdited() {
-    form.current?.dispatchEvent(new Event("input", { bubbles: true }));
-  }
+  // What closing would lose, a point or a picture as much as typing.
+  const edited =
+    title !== (existing?.title ?? "") ||
+    imageUrl !== (existing?.imageUrl ?? "") ||
+    isActive !== (existing?.isActive ?? true) ||
+    JSON.stringify(points) !== JSON.stringify(existing?.hotspots ?? []);
 
   // The products to choose from: asked for once the sheet is first opened, then kept for the session.
   const [wanted, setWanted] = useState(open);
   if (open && !wanted) setWanted(true);
   const products = useCachedAsync(
     wanted ? `shoppable-products:${workspaceId}` : null,
-    async () => (wanted ? (await apiClient.listProducts(workspaceId, { limit: 200 })).products : []),
+    async () => (wanted ? (await listAllProducts(workspaceId)).products : []),
     [workspaceId, wanted]
   );
   const options = products.data ?? [];
@@ -189,7 +187,6 @@ export function LookEditor({
     try {
       const media = await apiClient.uploadMedia(workspaceId, file);
       setImageUrl(media.url);
-      markEdited();
     } catch (err) {
       setErrors((prev) => ({ ...prev, image: errorMessage(err) }));
     } finally {
@@ -210,7 +207,6 @@ export function LookEditor({
     const y = Math.min(100, Math.max(0, ((event.clientY - box.top) / box.height) * 100));
     const index = points.length;
     setPoints((prev) => [...prev, { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, productId: "" }]);
-    markEdited();
     // With a mouse the new point's product list takes the focus; under a finger that would open the picker over the picture.
     if (window.matchMedia?.("(pointer: fine)").matches) window.requestAnimationFrame(() => focusPoint(index));
   }
@@ -224,7 +220,6 @@ export function LookEditor({
   function removePoint(index: number) {
     setPoints((prev) => prev.filter((_, i) => i !== index));
     setNotice(null);
-    markEdited();
   }
 
   async function submit(event: FormEvent) {
@@ -271,6 +266,7 @@ export function LookEditor({
     <Modal
       open={open}
       onClose={busy ? () => {} : onClose}
+      dirty={edited && !busy}
       title={existing ? t.editTitle : t.createTitle}
       description={t.description}
       className="max-w-3xl"
@@ -285,7 +281,7 @@ export function LookEditor({
         </>
       }
     >
-      <form ref={form} id={FORM_ID} noValidate className="space-y-4" onSubmit={(event) => void submit(event)}>
+      <form id={FORM_ID} noValidate className="space-y-4" onSubmit={(event) => void submit(event)}>
         {formError && <Alert variant="danger">{formError}</Alert>}
 
         <Field label={t.name} required hint={t.nameHint} error={errors.title}>

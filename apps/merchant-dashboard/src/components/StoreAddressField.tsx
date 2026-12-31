@@ -1,5 +1,5 @@
 import { IconCheck, IconError } from "@/components/icons";
-import { Input, Label, cn, ZLoader } from "@store-builder/ui";
+import { Button, Input, Label, cn, ZLoader } from "@store-builder/ui";
 import type { SlugRejectionReason } from "@store-builder/api-client";
 import { ROOT_DOMAIN } from "@/lib/storeAddress";
 import type { SlugCheckState } from "@/lib/useSlugCheck";
@@ -17,6 +17,7 @@ const STRINGS = {
     available: "{address} is available",
     empty: "This is the web address your customers will visit.",
     taken: "That address is already taken. Try another.",
+    useFree: "Use {address}",
     reserved: "That address is reserved and can't be used.",
     too_short: "Addresses need at least 3 characters.",
     too_long: "Addresses can be at most 63 characters.",
@@ -29,6 +30,7 @@ const STRINGS = {
     available: "{address} متاح",
     empty: "هذا هو العنوان الذي سيزوره عملاؤك.",
     taken: "هذا العنوان مستخدم بالفعل. جرب عنوانًا آخر.",
+    useFree: "استخدم {address}",
     reserved: "هذا العنوان محجوز ولا يمكن استخدامه.",
     too_short: "يجب أن يتكون العنوان من 3 أحرف على الأقل.",
     too_long: "يمكن أن يتكون العنوان من 63 حرفًا على الأكثر.",
@@ -36,6 +38,8 @@ const STRINGS = {
     unusable: "لا يمكن استخدام هذا العنوان.",
   },
 } satisfies Messages;
+
+const addressOf = (slug: string) => `\u2066${slug}.${ROOT_DOMAIN}\u2069`;
 
 const rejection = (t: Record<keyof (typeof STRINGS)["en"], string>, reason: SlugRejectionReason | undefined) => (reason ? t[reason] : t.unusable);
 
@@ -122,7 +126,7 @@ export function StoreAddressField({
         {state.status === "available" && (
           <>
             <IconCheck className="size-3.5" aria-hidden />
-            {fmt(t.available, { address: `\u2066${value}.${ROOT_DOMAIN}\u2069` })}
+            {fmt(t.available, { address: addressOf(value) })}
           </>
         )}
         {state.status === "unavailable" && (
@@ -134,6 +138,11 @@ export function StoreAddressField({
         {state.status === "error" && state.message}
         {state.status === "empty" && t.empty}
       </p>
+      {state.status === "unavailable" && state.free && (
+        <Button type="button" variant="outline" size="sm" className="min-h-11" disabled={disabled} onClick={() => onChange(state.free!)}>
+          {fmt(t.useFree, { address: addressOf(state.free) })}
+        </Button>
+      )}
     </div>
   );
 }

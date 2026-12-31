@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { IconAlertCircle, IconArrowLeft, IconCheck, IconCheckCheck, IconClock, IconDelete, IconPlus, IconSearch, IconUserRound, IconWhatsApp } from "@/components/icons";
 import { Alert, Button, Input, cn, ZLoader } from "@store-builder/ui";
 import type {
@@ -8,7 +8,7 @@ import type {
   WhatsappMessage,
   WhatsappTemplatePayload,
 } from "@store-builder/api-client";
-import { inboxListConversations, type InboxConversation, type InboxCounts } from "@store-builder/api-client";
+import { inboxGetCustomerPanel, inboxListConversations, type InboxConversation, type InboxCounts } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -255,6 +255,39 @@ function InboxView() {
   const [composing, setComposing] = useState(false);
   const reqId = useRef(0);
   const loadedBeyondFirstPage = useRef(false);
+  // The last known version of the open conversation: closing one drops it out of the "open"
+  // list, and that must not yank the thread out from under the user.
+  const lastSelected = useRef<WhatsappConversation | null>(null);
+
+  // "Open conversation" on a customer's page names one here. It may be closed, or far down the
+  // list, so it is looked up by its own number, whatever its status.
+  const [params, setParams] = useSearchParams();
+  const asked = params.get("conversation");
+  useEffect(() => {
+    if (!asked) return;
+    let cancelled = false;
+    (async () => {
+      const { customer } = await inboxGetCustomerPanel(apiClient, workspaceId, asked);
+      const { conversations: found } = await inboxListConversations(apiClient, workspaceId, { search: customer?.phone, limit: 100 });
+      const wanted = found.find((c) => c.id === asked);
+      if (cancelled) return;
+      if (wanted) {
+        lastSelected.current = wanted;
+        setSelectedId(wanted.id);
+      }
+      setParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.delete("conversation");
+          return next;
+        },
+        { replace: true }
+      );
+    })().catch(() => undefined); // the list is there to pick from
+    return () => {
+      cancelled = true;
+    };
+  }, [asked, workspaceId, setParams]);
 
   useEffect(() => {
     const id = window.setTimeout(() => setSearch(searchInput.trim()), 300);
@@ -345,9 +378,6 @@ function InboxView() {
   }
 
   const selected = conversations.find((c) => c.id === selectedId) ?? null;
-  // Remember the last known version so closing a conversation (which drops it
-  // out of the "open" filter) does not yank the thread out from under the user.
-  const lastSelected = useRef<WhatsappConversation | null>(null);
   if (selected) lastSelected.current = selected;
   const threadConversation = selectedId
     ? (selected ?? (lastSelected.current?.id === selectedId ? lastSelected.current : null))

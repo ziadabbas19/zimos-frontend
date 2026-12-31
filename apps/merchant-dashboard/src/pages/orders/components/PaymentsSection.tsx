@@ -36,6 +36,7 @@ import {
   refundReasonText,
   useRefundDestination,
 } from "@/pages/storeCredit/RefundDestination";
+import { usePermission } from "@/lib/usePermission";
 
 const STRINGS = {
   en: {
@@ -193,6 +194,8 @@ export function PaymentsSection({ order, onChanged }: { order: Order; onChanged:
   const errorMessage = useErrorMessage();
 
   const timeline = useAsync(() => apiClient.getPaymentTimeline(workspaceId, order.id), [workspaceId, order.id, order.updatedAt]);
+  const canManage = usePermission("orders.manage");
+  const canRefund = usePermission("refunds.manage");
   const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dialog, setDialog] = useState<{ paymentId?: string; amount?: number } | null>(null);
@@ -230,10 +233,10 @@ export function PaymentsSection({ order, onChanged }: { order: Order; onChanged:
             {t.title}
           </h2>
           <div className="flex flex-wrap gap-2">
-            {hasGateway && (
+            {canManage && hasGateway && (
               <IconButton icon={IconRefresh} label={syncing ? t.syncing : t.sync} busy={syncing} variant="outline" disabled={syncing} onClick={sync} />
             )}
-            {data && data.refundable > 0 && (
+            {canRefund && data && data.refundable > 0 && (
               <Button variant="outline" className="min-h-11" onClick={() => setDialog({})}>
                 {t.refund}
               </Button>
@@ -257,7 +260,7 @@ export function PaymentsSection({ order, onChanged }: { order: Order; onChanged:
               <Alert key={alert} variant={alert === "test_payment" || alert === "paid_after_cod_switch" ? "default" : "danger"}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span>{t[`alert_${alert}` as keyof Strings] ?? labels.riskFlag(alert)}</span>
-                  {REFUND_ALERTS.has(alert) && lastRefundable && (
+                  {canRefund && REFUND_ALERTS.has(alert) && lastRefundable && (
                     <Button
                       className="min-h-11"
                       onClick={() => setDialog({ paymentId: lastRefundable.paymentId, amount: lastRefundable.refundable })}

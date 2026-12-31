@@ -39,6 +39,7 @@ import { rowKeyProps } from "@/pages/returns/rowkit/RowBits";
 import { useIsCompact, useIsPhone } from "@/pages/returns/rowkit/useScreen";
 import { STORE_CREDIT_KIND_KEY, STORE_CREDIT_STRINGS } from "./storeCreditStrings";
 import { numberFormat } from "@/lib/numbers";
+import { usePermission } from "@/lib/usePermission";
 
 /** The API lists at most this many holders (the biggest balances first). */
 const LIST_CAP = 500;
@@ -70,6 +71,7 @@ export function StoreCreditPage() {
   // A role that may not read that setting (website.edit) simply sees no hint.
   const accounts = useAsync(() => shopperAccountsGet(apiClient, workspaceId).catch(() => null), [workspaceId]);
 
+  const canManage = usePermission("discounts.manage");
   const [q, setQ] = useState("");
   const [switching, setSwitching] = useState(false);
   const [switchError, setSwitchError] = useState<string | null>(null);
@@ -240,6 +242,7 @@ export function StoreCreditPage() {
                 label={t.spendTitle}
                 hint={data.spendingEnabled ? t.spendHintOn : t.spendHintOff}
                 busy={switching}
+                disabled={!canManage}
               />
             </SettingsGroup>
             {switchError && <Alert variant="danger">{switchError}</Alert>}

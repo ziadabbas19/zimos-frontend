@@ -116,7 +116,8 @@ export function ProductEditPage() {
         actions={data && <StatusBadge value={data.status} text={labels.status(data.status)} />}
       />
 
-      <DataState loading={product.loading} error={product.error} onRetry={() => product.refresh()}>
+      {/* A refresh behind a save that fails leaves the page as it is: the other sections may hold unsaved edits. */}
+      <DataState loading={product.loading} error={data?.id === productId ? null : product.error} onRetry={() => product.refresh()}>
         {data && (
           // Two columns on a wide screen, as a customer's page: the product and how it sells, and beside it where it is listed and the small switches.
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">

@@ -5,6 +5,7 @@ import {
   parseMoney,
   type FunnelRuntimeMergedOrder,
   type Order,
+  type PaymentMethod,
   type StorefrontOrderBump,
   type StorefrontProduct,
 } from "@store-builder/api-client";
@@ -141,7 +142,11 @@ export interface OrderSnapshot {
   shippingAmount: number;
   /** The store had no price for the delivery: the confirmation call settles it. */
   shippingPending?: boolean;
+  /** The tax added to the prices; absent on older snapshots. */
+  taxAmount?: number;
   totalAmount: number;
+  /** How it is paid; absent on older snapshots. */
+  paymentMethod?: PaymentMethod;
   /** `combo`: the name of the combo the line was bought in (lib/combos); absent on other lines and older snapshots. */
   items: { name: string; options: string; quantity: number; lineTotal: number; combo?: string }[];
   /** The estimated delivery time the order was placed with, minutes (shipping snapshot). */
@@ -163,7 +168,9 @@ export function snapshotFromOrder(order: Order, phone: string): OrderSnapshot {
     discountAmount: parseMoney(order.discountAmount),
     shippingAmount: parseMoney(order.shippingAmount),
     shippingPending: (order as { shippingSnapshot?: { rule?: string } }).shippingSnapshot?.rule === "no_rate",
+    taxAmount: parseMoney(order.taxAmount),
     totalAmount: parseMoney(order.totalAmount),
+    paymentMethod: order.paymentMethod,
     etaMinutes: (order as { shippingSnapshot?: { etaMinutes?: number | null } }).shippingSnapshot?.etaMinutes ?? null,
     items: (order.items ?? []).map((item) => ({
       name: item.productNameSnapshot,
@@ -176,6 +183,16 @@ export function snapshotFromOrder(order: Order, phone: string): OrderSnapshot {
     })),
     productIds: (order.items ?? []).map((i) => i.productId).filter((id): id is string => !!id),
     contentIds: (order.items ?? []).map((i) => lineContentId(i)).filter((id): id is string => !!id),
+  };
+}
+
+/** The Purchase event of an order placed on this device (lib/track trackPurchaseOnce). */
+export function purchaseOf(snapshot: OrderSnapshot) {
+  return {
+    valueMinor: snapshot.totalAmount,
+    currency: snapshot.currency,
+    contentIds: snapshot.contentIds ?? snapshot.productIds,
+    numItems: snapshot.items.reduce((sum, item) => sum + item.quantity, 0),
   };
 }
 
@@ -194,6 +211,7 @@ export function mergeIntoOrderSnapshot(workspaceId: string, merged: FunnelRuntim
     subtotalAmount: parseMoney(merged.subtotalAmount),
     discountAmount: parseMoney(merged.discountAmount),
     shippingAmount: parseMoney(merged.shippingAmount),
+    taxAmount: parseMoney(merged.taxAmount),
     totalAmount: parseMoney(merged.totalAmount),
     items: merged.items.map((item) => ({
       name: item.productNameSnapshot,

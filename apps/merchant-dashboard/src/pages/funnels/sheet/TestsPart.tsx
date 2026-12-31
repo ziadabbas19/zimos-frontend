@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { Alert, Button, Input, Label, ZLoader } from "@store-builder/ui";
 import {
+  isApiErrorCode,
   splitTestsChooseWinner,
   splitTestsCreate,
   splitTestsDelete,
@@ -26,6 +27,7 @@ import { SheetBody } from "@/components/Sheet";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
 import { IconCaretRight, IconDelete, IconEdit, IconExperiment, IconPause, IconPlay, IconPlus, IconTrophy } from "@/components/icons";
+import { WholeNumberInput } from "@/components/WholeNumberInput";
 import { useFunnelErrorMessage, type UiStep } from "../funnelAdapter";
 import { FunnelStepPageEditor } from "../FunnelStepPageEditor";
 import { CONTROL_KEY, SharesBar, VersionSharesEditor, sharesTotal, toPayload, versionLabel, type VersionDraft } from "../SplitTestVersions";
@@ -194,14 +196,25 @@ export function TestsPart({
         onBack={() => setView({ kind: "detail", id: test.id })}
         onSave={(tree) =>
           void run(async () => {
-            await splitTestsUpdate(apiClient, workspaceId, test.id, {
+            const saving = splitTestsUpdate(apiClient, workspaceId, test.id, {
               // Every version but A sends its page back, the edited one with its changes.
               variants: test.variants.map((v) =>
                 v.key === CONTROL_KEY
                   ? { key: v.key, name: v.name, weight: v.weight }
                   : { key: v.key, name: v.name, weight: v.weight, builderData: v.key === key ? tree : v.builderData }
               ),
+              version: test.version,
             });
+            try {
+              await saving;
+            } catch (err) {
+              if (!isApiErrorCode(err, "CHANGED_ELSEWHERE")) throw err;
+              // Saved again, this page goes over the newer one; the other versions stay as they were saved there.
+              const { experiment } = await splitTestsGet(apiClient, workspaceId, test.id);
+              setView({ ...view, test: experiment });
+              toast.error(t.newerThere);
+              return;
+            }
             toast.success(fmt(t.savedPage, { key }));
             setView({ kind: "detail", id: test.id });
           })
@@ -444,6 +457,8 @@ function TestDetail({
     [detail.data]
   );
   const [draft, setDraft] = useState<VersionDraft[] | null>(null);
+  // The versions the draft was made from: what is read again meanwhile (a pause, a change elsewhere) is not them.
+  const [over, setOver] = useState<string | undefined>(undefined);
   const [foldOpen, setFoldOpen] = useState(false);
   const versionsDirty = draft !== null && versionsSignature(draft) !== versionsSignature(saved);
   useSheetDirty("funnel-test-versions", versionsDirty);
@@ -541,7 +556,10 @@ function TestDetail({
               open={foldOpen}
               onOpenChange={(next) => {
                 setFoldOpen(next);
-                if (next && draft === null) setDraft(saved);
+                if (next && draft === null) {
+                  setDraft(saved);
+                  setOver(detail.data?.experiment.version);
+                }
               }}
             >
               <VersionSharesEditor versions={draft ?? saved} onChange={setDraft} newPage={newPage} idPrefix={`${idPrefix}st`} />
@@ -592,7 +610,11 @@ function TestDetail({
             disabled={busy || sharesTotal(draft) !== 100}
             onClick={() =>
               void run(async () => {
-                await splitTestsUpdate(apiClient, workspaceId, test.id, { variants: toPayload(draft) });
+                await splitTestsUpdate(apiClient, workspaceId, test.id, { variants: toPayload(draft), version: over }).catch(async (err) => {
+                  // What is there now, for the next time the versions are opened.
+                  if (isApiErrorCode(err, "CHANGED_ELSEWHERE")) await detail.refresh({ silent: true });
+                  throw err;
+                });
                 toast.success(t.savedVersions);
               }).then((ok) => {
                 if (ok) {
@@ -771,16 +793,7 @@ function TestCreate({
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor={`${idPrefix}visits`}>{t.afterVisits}</Label>
-                  <Input
-                    id={`${idPrefix}visits`}
-                    type="number"
-                    inputMode="numeric"
-                    min={50}
-                    className="h-11"
-                    value={afterVisits}
-                    disabled={busy}
-                    onChange={(e) => setAfterVisits(Math.max(50, Math.round(Number(e.target.value) || 2000)))}
-                  />
+                  <WholeNumberInput id={`${idPrefix}visits`} min={50} className="h-11" value={afterVisits} disabled={busy} onChange={setAfterVisits} />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor={`${idPrefix}metric`}>{t.metric}</Label>

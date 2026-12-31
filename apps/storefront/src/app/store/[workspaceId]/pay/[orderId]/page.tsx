@@ -8,11 +8,16 @@ import { StoreLink, useStoreBasePath } from "@/components/StoreRoute";
 import { btnPrimary, btnSecondary, card, container } from "@/components/ui";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { otpChallengeOf } from "@/lib/checkoutOtp";
-import { getPaymentToken, paymentPageUrl, usePreviewToken } from "@/lib/payments";
+import { getOrderSnapshot, purchaseOf, saveOrderSnapshot } from "@/lib/commerce";
+import { forgetPlacedOrder } from "@/lib/funnelSession";
+import { toLatinDigits } from "@/lib/egypt";
+import { forgetUnpaidOrder, getPaymentReturn, getPaymentToken, paymentPageUrl, usePreviewToken } from "@/lib/payments";
 import { useIsClient } from "@/lib/useIsClient";
+import { usePageRestored } from "@/lib/usePageRestored";
 import { orderErrorMessage } from "@/lib/placeOrder";
 import { useStore } from "@/lib/StoreContext";
 import { storeHref } from "@/lib/storeHref";
+import { trackPurchaseOnce } from "@/lib/track";
 import { StorePageLoader } from "@/components/StoreLoader";
 
 // While the latest attempt is open, ask again this often, for this long. Each
@@ -63,6 +68,10 @@ function PaymentPage() {
   const [codChallenge, setCodChallenge] = useState<CheckoutOtpChallenge | null>(null);
   const [codCode, setCodCode] = useState("");
   const startedAt = useRef<number | null>(null);
+  // Answers so far, a failed one too: each schedules the next check.
+  const [checks, setChecks] = useState(0);
+  // Two minutes without an answer: the page stops asking, the shopper may ask again.
+  const [stalled, setStalled] = useState(false);
   const preview = usePreviewToken(workspaceId);
 
   const load = useCallback(
@@ -73,6 +82,8 @@ function PaymentPage() {
         setError(null);
       } catch (err) {
         setError(orderErrorMessage(err, t.form.errors));
+      } finally {
+        setChecks((n) => n + 1);
       }
     },
     [client, workspaceId, orderId, token, preview, t]
@@ -99,13 +110,54 @@ function PaymentPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
+  // Cancelled unpaid: the funnel it was placed in takes a new order.
+  const gone = status?.status === "expired" || status?.status === "cancelled";
+  useEffect(() => {
+    if (gone) forgetPlacedOrder(orderId);
+  }, [gone, orderId]);
+
   // Keep asking while the latest attempt is still open.
   const open = status?.status === "awaiting_payment" && status.attempt?.status === "initialized";
   useEffect(() => {
-    if (!open || startedAt.current === null || Date.now() - startedAt.current > POLL_FOR_MS) return;
-    const timer = window.setTimeout(() => void load(true), POLL_MS);
+    if (!open || stalled || startedAt.current === null) return;
+    const since = startedAt.current;
+    const timer = window.setTimeout(() => {
+      if (Date.now() - since > POLL_FOR_MS) setStalled(true);
+      else void load(true);
+    }, POLL_MS);
     return () => window.clearTimeout(timer);
-  }, [open, status, load]);
+  }, [open, stalled, status, checks, load]);
+
+  /** The shopper asks: one check now, and the page goes on asking from here. */
+  async function checkAgain() {
+    startedAt.current = Date.now();
+    setBusy("check");
+    await load(true);
+    setStalled(false);
+    setBusy(null);
+  }
+  // Back from the gateway: the buttons answer again, and the payment may have gone through meanwhile.
+  usePageRestored(() => void checkAgain());
+
+  // An order placed in a funnel goes on there once it is settled: its next offer and its thank-you
+  // page are the funnel's, and the funnel counts the sale (FunnelStep).
+  const settled = status?.status === "paid" || status?.status === "cod" ? status : null;
+  const over = Boolean(settled || gone);
+  useEffect(() => {
+    if (over) forgetUnpaidOrder(workspaceId, orderId);
+  }, [over, workspaceId, orderId]);
+  const back = isClient && over ? getPaymentReturn(workspaceId, orderId) : null;
+  useEffect(() => {
+    if (!settled) return;
+    const saved = getOrderSnapshot(workspaceId, orderId);
+    // Paid at the door after all: the saved copy says so too.
+    if (saved && settled.status === "cod") saveOrderSnapshot(workspaceId, { ...saved, paymentMethod: "cod" });
+    // Here as well as on the thank-you page, which not every shopper opens; it is sent once per order.
+    if (!settled.testMode) {
+      trackPurchaseOnce(orderId, saved ? purchaseOf(saved) : { valueMinor: settled.totalAmount, currency: settled.currency });
+    }
+    if (back) router.replace(storeHref(basePath, back));
+  }, [settled, back, workspaceId, orderId, basePath, router]);
 
   async function act(key: string, fn: () => Promise<ShopperPaymentStatus>) {
     setBusy(key);
@@ -189,15 +241,22 @@ function PaymentPage() {
           {token === null ? (
             <p className="text-sm text-ink-soft">{t.payment.noToken}</p>
           ) : !status ? (
-            <p className="text-sm text-ink-soft">{error ?? t.payment.checking}</p>
+            <div className="space-y-4">
+              <p className="text-sm text-ink-soft">{error ?? t.payment.checking}</p>
+              {error && (
+                <button type="button" disabled={busy !== null} aria-busy={busy === "check"} onClick={() => void checkAgain()} className={btnPrimary}>
+                  {busy === "check" ? t.payment.checking : t.payment.checkAgain}
+                </button>
+              )}
+            </div>
           ) : status.status === "paid" ? (
             <div className="space-y-4">
               <p className="flex items-center gap-2 text-lg font-semibold text-success">
                 <CheckIcon /> {t.payment.paid}
               </p>
               <p className="text-sm text-ink-soft">{t.payment.paidHint}</p>
-              <StoreLink href={`/orders/${orderId}?number=${encodeURIComponent(status.orderNumber)}`} className={btnPrimary}>
-                {t.payment.viewOrder}
+              <StoreLink href={back ?? `/orders/${orderId}?number=${encodeURIComponent(status.orderNumber)}`} className={btnPrimary}>
+                {back ? t.funnel.continue : t.payment.viewOrder}
               </StoreLink>
             </div>
           ) : status.status === "cod" ? (
@@ -206,8 +265,8 @@ function PaymentPage() {
                 <CheckIcon /> {t.payment.codDone}
               </p>
               <p className="text-sm text-ink-soft">{t.payment.codDoneHint}</p>
-              <a href={thankYou} className={btnPrimary}>
-                {t.payment.viewOrder}
+              <a href={back ? storeHref(basePath, back) : thankYou} className={btnPrimary}>
+                {back ? t.funnel.continue : t.payment.viewOrder}
               </a>
             </div>
           ) : status.status === "expired" || status.status === "cancelled" ? (
@@ -216,14 +275,14 @@ function PaymentPage() {
                 {status.status === "expired" ? t.payment.expired : t.payment.cancelled}
               </p>
               {status.status === "expired" && <p className="text-sm text-ink-soft">{t.payment.expiredHint}</p>}
-              <StoreLink href="/" className={btnSecondary}>
+              <StoreLink href={back ?? "/"} className={btnSecondary}>
                 {t.payment.backToStore}
               </StoreLink>
             </div>
           ) : (
             <div className="space-y-4">
               {status.attempt?.status === "initialized" ? (
-                <p className="text-sm text-ink">{t.payment.waiting}</p>
+                <p className="text-sm text-ink">{stalled ? t.payment.stillWaiting : t.payment.waiting}</p>
               ) : (
                 <div>
                   <p className="text-lg font-semibold text-danger">{t.payment.failed}</p>
@@ -235,6 +294,11 @@ function PaymentPage() {
               {expiresAt && <p className="text-xs text-ink-soft">{t.payment.expiresAt(expiresAt)}</p>}
 
               <div className="grid gap-3">
+                {open && stalled && (
+                  <button type="button" disabled={busy !== null} aria-busy={busy === "check"} onClick={() => void checkAgain()} className={btnSecondary}>
+                    {busy === "check" ? t.payment.checking : t.payment.checkAgain}
+                  </button>
+                )}
                 {status.attempt?.redirectUrl && (
                   <a href={status.attempt.redirectUrl} className={btnPrimary}>
                     {t.payment.resume}
@@ -271,7 +335,7 @@ function PaymentPage() {
                       <span className="text-ink-soft">{t.payment.codCodeLabel}</span>
                       <input
                         value={codCode}
-                        onChange={(e) => setCodCode(e.target.value.replace(/\D/g, "").slice(0, codChallenge.codeLength))}
+                        onChange={(e) => setCodCode(toLatinDigits(e.target.value).replace(/\D/g, "").slice(0, codChallenge.codeLength))}
                         inputMode="numeric"
                         autoComplete="one-time-code"
                         dir="ltr"

@@ -45,6 +45,21 @@ describe("the protection page", () => {
     expect(currentPath()).toBe("/fraud");
   });
 
+  it("keeps the flagged orders on screen when more of them could not be read, and lets any role that manages orders decide", async () => {
+    const flagged = { id: "o1", orderNumber: "ORD-9", totalAmount: "25000", currency: "EGP", riskFlags: ["velocity"], items: [], contactSnapshot: { fullName: "Mona Adel", phone: "01012345678" }, createdAt: "2026-12-20T10:00:00.000Z" };
+    api.request.mockImplementation(() => new Promise(() => undefined));
+    api.listFlaggedOrders.mockImplementation((async (_ws: string, params?: { before?: string }) => {
+      if (params?.before) throw new Error("down");
+      return { orders: [flagged], nextCursor: "c1" };
+    }) as never);
+    const shift = { currentWorkspace: { ...testWorkspace, role: "night_shift", permissions: ["orders.view", "orders.manage"] as const, settings: {} } };
+    const { user } = renderWithProviders(<FraudPage />, { route: "/fraud?tab=flagged", workspace: shift as never });
+    await user.click(await screen.findByRole("button", { name: "Load more" }));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.getAllByText(/ORD-9/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Block and cancel" })).toBeInTheDocument();
+  });
+
   it("blocks the kind being looked at, without asking for it again", async () => {
     const counts = { phone: 0, ip: 0, email: 2, device: 0, name_address: 0 };
     api.request.mockImplementation(async (path: string) =>

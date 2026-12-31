@@ -185,6 +185,21 @@ describe("on the way out", () => {
     expect(doc.sent).toEqual(["ab"]);
   });
 
+  it("sends what was changed during a save after it, also once the editor is closed", async () => {
+    const { doc, hook, type, pause } = setup();
+    let release: (stored: boolean) => void = () => undefined;
+    doc.answer = () => new Promise<boolean>((resolve) => (release = resolve));
+    type("ab");
+    await pause();
+    doc.answer = true;
+    type("abc");
+    hook.unmount();
+    expect(doc.sent).toEqual(["ab"]);
+    release(true);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(doc.sent).toEqual(["ab", "abc"]);
+  });
+
   it("sends what is left when the tab goes to the background", async () => {
     const { doc, type } = setup();
     type("ab");

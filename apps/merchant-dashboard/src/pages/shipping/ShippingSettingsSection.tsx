@@ -3,6 +3,7 @@ import { Alert, Button } from "@store-builder/ui";
 import type { ShippingSettingsResponse } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { useAsync } from "@/lib/useAsync";
 import { getFieldErrors } from "@/lib/errors";
 import { useErrorMessage } from "@/lib/errorMessages";
@@ -44,6 +45,10 @@ const STRINGS = {
     save: "Save shipping prices",
     saving: "Saving…",
     saved: "Shipping prices saved.",
+    whichPrice:
+      "The first of these that is set is the price: the offer's own shipping price, free shipping when every product ships free, free shipping from an amount, the governorate's price, its zone's rate, then the default price.",
+    whichPriceTiers:
+      "The first of these that is set is the price: the offer's own shipping price, free shipping when every product ships free, free shipping from an amount, the zone's price for the order's weight, then the default price.",
     productNote: "Individual products can also ship free or add an extra fee. Set it in each product's details.",
     areas: "Where you deliver",
     areasHint:
@@ -83,6 +88,10 @@ const STRINGS = {
     save: "حفظ أسعار الشحن",
     saving: "جارٍ الحفظ…",
     saved: "تم حفظ أسعار الشحن.",
+    whichPrice:
+      "يُطبَّق أول سعر محدد بهذا الترتيب: سعر الشحن الخاص بالعرض، ثم الشحن المجاني إذا كان شحن كل المنتجات مجانيًا، ثم الشحن المجاني ابتداءً من مبلغ، ثم سعر المحافظة، ثم سعر منطقتها، ثم السعر الافتراضي.",
+    whichPriceTiers:
+      "يُطبَّق أول سعر محدد بهذا الترتيب: سعر الشحن الخاص بالعرض، ثم الشحن المجاني إذا كان شحن كل المنتجات مجانيًا، ثم الشحن المجاني ابتداءً من مبلغ، ثم سعر المنطقة حسب وزن الطلب، ثم السعر الافتراضي.",
     productNote: "يمكن أيضًا جعل شحن منتج بعينه مجانيًا أو إضافة رسوم إضافية عليه، من بيانات كل منتج.",
     areas: "مناطق التوصيل",
     areasHint:
@@ -111,7 +120,7 @@ function parseAmount(input: string): number | null | "invalid" {
  * shipping threshold and the default courier. Saved through PATCH
  * /shipping/settings (shipping.manage), audited server-side.
  */
-export function ShippingSettingsSection({ onSaved }: { onSaved?: () => Promise<void> | void }) {
+export function ShippingSettingsSection({ currency, onSaved }: { currency: string; onSaved?: () => Promise<void> | void }) {
   const workspaceId = useWorkspaceId();
   const data = useAsync(() => apiClient.getShippingSettings(workspaceId), [workspaceId]);
 
@@ -123,6 +132,7 @@ export function ShippingSettingsSection({ onSaved }: { onSaved?: () => Promise<v
             // Re-seed the form from what the server saved.
             key={JSON.stringify(data.data.settings)}
             initial={data.data}
+            currency={currency}
             onSaved={async (settings) => {
               data.setData({ ...data.data!, settings });
               await onSaved?.();
@@ -136,9 +146,11 @@ export function ShippingSettingsSection({ onSaved }: { onSaved?: () => Promise<v
 
 function SettingsForm({
   initial,
+  currency,
   onSaved,
 }: {
   initial: ShippingSettingsResponse;
+  currency: string;
   onSaved: (settings: ShippingSettingsResponse["settings"]) => Promise<void>;
 }) {
   const workspaceId = useWorkspaceId();
@@ -164,6 +176,9 @@ function SettingsForm({
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const form = JSON.stringify([defaultRate, threshold, carrier, areasOnly, served, pickup, rates]);
+  const [savedForm, setSavedForm] = useState(form);
+  useReportDirty(form !== savedForm);
 
   function readPasted() {
     const { rates: read, unread } = parseRates(pasted ?? "", governorates);
@@ -203,6 +218,7 @@ function SettingsForm({
         storePickup: { ...pickup, address: pickup.address.trim(), phone: pickup.phone.trim(), note: pickup.note.trim() },
       });
       toast.success(t.saved);
+      setSavedForm(form);
       await onSaved(saved);
     } catch (err) {
       const fields = getFieldErrors(err);
@@ -220,6 +236,7 @@ function SettingsForm({
       <div className="grid gap-4 @md:grid-cols-2 @4xl:grid-cols-3">
         <MoneyInput
           label={t.defaultRate}
+          currency={currency}
           value={defaultRate}
           onChange={setDefaultRate}
           error={fieldErrors.defaultRateAmount}
@@ -227,6 +244,7 @@ function SettingsForm({
         />
         <MoneyInput
           label={t.threshold}
+          currency={currency}
           value={threshold}
           onChange={setThreshold}
           error={fieldErrors.freeShippingThresholdAmount}
@@ -256,7 +274,7 @@ function SettingsForm({
         {settings.pricingMode === "weight_tiers" && <Alert variant="info">{t.tierModeNote}</Alert>}
         {/* 27 boxes by hand is an afternoon: one price for all of them, or the list the merchant already has. */}
         <div className="flex flex-wrap items-end gap-2">
-          <MoneyInput label={t.fillAll} value={fillAll} onChange={setFillAll} className="w-40" />
+          <MoneyInput label={t.fillAll} currency={currency} value={fillAll} onChange={setFillAll} className="w-40" />
           <Button
             type="button"
             variant="outline"
@@ -292,6 +310,7 @@ function SettingsForm({
             <MoneyInput
               key={g.code}
               label={textIn(g, locale)}
+              currency={currency}
               value={rates[g.code] ?? ""}
               onChange={(value) => setRates((prev) => ({ ...prev, [g.code]: value }))}
               error={fieldErrors[`governorateRates.${g.code}`]}
@@ -383,6 +402,7 @@ function SettingsForm({
         )}
       </fieldset>
 
+      <p className="text-xs text-ink-soft">{settings.pricingMode === "weight_tiers" ? t.whichPriceTiers : t.whichPrice}</p>
       <p className="text-xs text-ink-soft">{t.productNote}</p>
 
       <div className="flex justify-end">

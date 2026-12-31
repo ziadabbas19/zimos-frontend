@@ -18,9 +18,8 @@ export type Written =
   | { kind: "maybe"; questions: HelpQuestion[]; others: { label: string; answer: AssistantAnswer }[] }
   | { kind: "unknown" };
 
-/** Who asks: their role and permissions hide the places they cannot open. */
+/** Who asks: their permissions hide the places they cannot open. */
 export interface Asker {
-  role?: string | null;
   permissions?: readonly string[] | null;
 }
 
@@ -46,7 +45,7 @@ export function clearReply(text: string, locale: Locale, openPage: string, found
 }
 
 export function writtenAnswer(text: string, locale: Locale, openPage: string, asker: Asker = {}): Written {
-  const places = matchPlaces(text, asker.role, asker.permissions);
+  const places = matchPlaces(text, asker.permissions);
   const place = (at: number): Written => ({ kind: "reply", answer: placeAnswer(places[at].entry, locale, openPage) });
   if (places.length > 0 && asksForPlace(text)) return place(0);
 

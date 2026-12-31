@@ -566,10 +566,37 @@
     margin-inline: auto;
   }
 
+  /*
+   * A store's name written out gives way to the icons: they are never pushed off
+   * the screen. One too long for its line is set smaller, on two.
+   */
+  .xs-header .xs-header__logo:has(> .xs-header__logo-name) {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .xs-header .xs-header__logo-name {
+    overflow: hidden;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+  }
+  .xs-header[data-xs-look] .xs-header__logo-name[data-long] {
+    display: -webkit-box;
+    font-size: 18px;
+    letter-spacing: 0;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
   /* 19 — the logo in the middle of the bar, the menu button at its end. */
   .xs-header[data-xs-look="19"] .xs-header__bar-inner {
     position: relative;
     justify-content: center;
+  }
+  .xs-header[data-xs-look="19"] .xs-header__logo:has(> .xs-header__logo-name) {
+    max-width: calc(100% - 96px);
   }
   .xs-header[data-xs-look="19"] .xs-header__icons {
     position: absolute;

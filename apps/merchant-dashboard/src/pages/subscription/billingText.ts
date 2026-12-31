@@ -4,13 +4,6 @@ import { fmt, type Messages } from "@/i18n/LocaleContext";
 
 /** The words and small helpers of the billing parts (billingParts.tsx), kept apart so that file holds components only. */
 
-/**
- * Role keys that hold billing.manage, which the /workspaces/:id/billing
- * endpoints need: the owner ('*') and the accountant (SYSTEM_ROLES in the
- * backend's core/security/permissions.js).
- */
-export const BILLING_ROLES: ReadonlySet<string> = new Set(["owner", "accountant"]);
-
 export const BILLING_STRINGS = {
   en: {
     title: "Plan and referral code",

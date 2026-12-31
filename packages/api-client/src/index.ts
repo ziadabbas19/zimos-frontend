@@ -1,4 +1,4 @@
-export { ApiClient, ApiError } from "./client";
+export { ApiClient, ApiError, randomKey } from "./client";
 export type { ApiClientOptions } from "./client";
 export { createLocalStorageTokenStorage, createMemoryTokenStorage } from "./tokenStorage";
 export type { TokenStorage, TokenPair } from "./tokenStorage";

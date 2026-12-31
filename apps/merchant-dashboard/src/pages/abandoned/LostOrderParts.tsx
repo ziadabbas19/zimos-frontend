@@ -214,6 +214,7 @@ export function LostOrderAction({ session, actions }: { session: LostOrder; acti
     );
   }
 
+  const chat = actions.whatsappHref(session);
   return (
     <div data-slot="contact-actions" className="flex items-center gap-2">
       <a
@@ -226,18 +227,20 @@ export function LostOrderAction({ session, actions }: { session: LostOrder; acti
         {/* A phone is not a direction: it is never mirrored. */}
         <IconPhone className="size-5" aria-hidden />
       </a>
-      <a
-        href={actions.whatsappHref(session)}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={fmt(t.whatsappName, { name })}
-        title={t.whatsapp}
-        data-slot="contact-whatsapp"
-        onClick={() => actions.whatsappOpened(session)}
-        className={cn(PILL, PILL_ICON, PILL_WHATSAPP)}
-      >
-        <IconWhatsApp className="size-5" aria-hidden />
-      </a>
+      {chat && (
+        <a
+          href={chat}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={fmt(t.whatsappName, { name })}
+          title={t.whatsapp}
+          data-slot="contact-whatsapp"
+          onClick={() => actions.whatsappOpened(session)}
+          className={cn(PILL, PILL_ICON, PILL_WHATSAPP)}
+        >
+          <IconWhatsApp className="size-5" aria-hidden />
+        </a>
+      )}
     </div>
   );
 }

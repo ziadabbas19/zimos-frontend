@@ -80,9 +80,12 @@ export function OrderSnapshotSummary({
         <Heading id={titleId} className="text-lg font-semibold text-ink">
           {t.thankYou.summary}
         </Heading>
-        <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
-          {t.thankYou.payOnDelivery}
-        </span>
+        {/* Only for an order the courier collects: a card or a transfer is not paid again at the door. */}
+        {snapshot.paymentMethod === "cod" && (
+          <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
+            {t.thankYou.payOnDelivery}
+          </span>
+        )}
       </div>
       <ul className="mt-4 space-y-3">
         {snapshot.items.map((item, i) => (
@@ -113,6 +116,12 @@ export function OrderSnapshotSummary({
           <dt className="text-ink-soft">{t.thankYou.shipping}</dt>
           <dd className="text-ink"><ShippingPaid amount={snapshot.shippingAmount} pending={snapshot.shippingPending} currency={currency} /></dd>
         </div>
+        {(snapshot.taxAmount ?? 0) > 0 && (
+          <div className="flex justify-between">
+            <dt className="text-ink-soft">{t.checkout.tax}</dt>
+            <dd className="text-ink">{money(snapshot.taxAmount ?? 0, currency)}</dd>
+          </div>
+        )}
         <div className="flex justify-between border-t border-line pt-3 text-base font-bold text-ink">
           <dt>{t.thankYou.total}</dt>
           <dd>{money(snapshot.totalAmount, currency)}</dd>

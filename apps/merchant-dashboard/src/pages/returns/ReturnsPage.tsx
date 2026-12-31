@@ -27,6 +27,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { useToast } from "@/components/Toast";
 import { ViewOrderButton } from "@/components/ViewOrderButton";
 import { SHOPPER_RETURNS_ENABLED } from "@/lib/features";
+import { usePermission } from "@/lib/usePermission";
 import { ReturnDecisionSheet } from "./ReturnDecisionSheet";
 import { ReturnPhotos, ReturnSourceBadge } from "./ReturnExtras";
 import { ReturnExchangeBadge, ReturnHandling } from "./ReturnHandling";
@@ -224,6 +225,7 @@ export function ReturnsPage() {
   const t = useT(STRINGS);
   // Requested first: this page is a decision queue before it is an archive.
   const [status, setStatus] = useState<StatusFilter>("requested");
+  const canManage = usePermission("orders.manage");
 
   const list = useAsync(
     () => apiClient.listReturns(workspaceId, { status: status || undefined }),
@@ -261,7 +263,7 @@ export function ReturnsPage() {
   return (
     <div className="max-w-6xl">
       {/* Whether customers may ask for a return themselves, behind one header button (lib/features). */}
-      <PageHeader title={t.title} description={t.description} actions={SHOPPER_RETURNS_ENABLED ? <ShopperReturnsButton /> : undefined} />
+      <PageHeader title={t.title} description={t.description} actions={SHOPPER_RETURNS_ENABLED && canManage ? <ShopperReturnsButton /> : undefined} />
 
       <div className="mb-4">
         <FilterTabs tabs={tabs} value={status} onChange={setStatus} label={t.filterLabel} />
@@ -370,6 +372,8 @@ function ReturnCard({
       onUpdated(updated);
     } catch (err) {
       setError(getErrorMessage(err));
+    } finally {
+      // The card stays, with the next step's button on it.
       setBusy(null);
     }
   }
@@ -386,9 +390,11 @@ function ReturnCard({
   // The backend moderates only a `requested` return and restocks only an
   // approved (or received) one that hasn't been restocked yet — so these
   // buttons are absent, not disabled, whenever the call could only 409.
-  const canModerate = ret.status === "requested";
+  const canManage = usePermission("orders.manage");
+  const canStock = usePermission("inventory.manage");
+  const canModerate = canManage && ret.status === "requested";
   const canRestock =
-    (ret.status === "approved" || ret.status === "received") && !ret.restockedAt;
+    canStock && (ret.status === "approved" || ret.status === "received") && !ret.restockedAt;
 
   return (
     <Card className="space-y-3 p-5">

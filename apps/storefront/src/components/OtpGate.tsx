@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ApiError, protectionResendCheckoutOtp, protectionVerifyCheckoutOtp } from "@store-builder/api-client";
 import { createStorefrontApiClient } from "@/lib/apiClient";
 import { registerOtpPrompt, type OtpPromptRequest } from "@/lib/checkoutOtp";
+import { toLatinDigits } from "@/lib/egypt";
 import { useCopy } from "@/lib/StoreContext";
 import { btnGhost, btnPrimaryLg, input } from "./ui";
 
@@ -165,7 +166,7 @@ export function OtpGate() {
               pattern="[0-9]*"
               maxLength={challenge.codeLength}
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, challenge.codeLength))}
+              onChange={(e) => setCode(toLatinDigits(e.target.value).replace(/\D/g, "").slice(0, challenge.codeLength))}
               aria-invalid={error ? true : undefined}
               className={`${input} text-center text-2xl tracking-[0.5em]`}
             />

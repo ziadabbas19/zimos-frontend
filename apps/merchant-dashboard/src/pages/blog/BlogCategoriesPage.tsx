@@ -4,6 +4,7 @@ import { blogCategoriesList, blogCategoryDelete, type BlogCategory, type BlogCat
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ContextMenu, type ContextMenuItem } from "@/components/ContextMenu";
 import { DataState } from "@/components/DataState";
+import { RefreshFailed } from "@/components/RefreshFailed";
 import { EmptyState } from "@/components/EmptyState";
 import { IconDelete, IconEdit, IconExternal, IconPlus, IconTree } from "@/components/icons";
 import { ListRowCard, ListSkeleton } from "@/components/list";
@@ -178,6 +179,7 @@ export function BlogCategoriesPage() {
         primaryAction={state.data && categories.length > 0 ? addButton : undefined}
       />
 
+      {categories.length > 0 && <RefreshFailed list={state} />}
       <DataState
         loading={state.loading}
         error={categories.length === 0 ? state.error : null}

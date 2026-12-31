@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { arrayMove } from "@dnd-kit/sortable";
 import { Button, cn } from "@store-builder/ui";
@@ -20,13 +20,17 @@ import { useToast } from "@/components/Toast";
 import { fmt, useLocale, useT, textIn } from "@/i18n/LocaleContext";
 // The store editor's shell (Phase 6): the same round tool button, the same breakpoint and the same leave guard.
 import { TOOL_BUTTON } from "../website/editor/shell/EditorToolbar";
+import { ChangedElsewhere } from "../website/editor/shell/ChangedElsewhere";
 import { useLeaveGuard } from "../website/editor/shell/useEditorGuards";
 import { WIDE_QUERY, useMediaQuery } from "../website/editor/shell/useEditorLayout";
 import {
   CARD_GAP_X,
+  draftOver,
   loadUiFunnel,
+  mergeFunnel,
   saveFunnelDiff,
   starterPlan,
+  StepChangedElsewhere,
   uniqueStepKey,
   useFunnelErrorMessage,
   type SaveProgress,
@@ -61,6 +65,14 @@ import { STEP_TONE, STEP_TYPE_ORDER, StepIcon, entryKeysOf, indexOffers, loadOff
 // are a side pane on a wide screen and a bottom sheet on a phone.
 export { STEP_TYPES, validateFunnel } from "./editor/funnelMeta";
 
+/** The funnel on screen, and what of it is known to be on the server. */
+interface EditedFunnel {
+  funnel: UiFunnel;
+  baseline: UiFunnel;
+}
+
+const isDirty = (now: EditedFunnel) => JSON.stringify(now.funnel) !== JSON.stringify(now.baseline);
+
 /** A sheet, dialog, menu or popover is open: Escape is its own. */
 const OVERLAY_OPEN = '[data-slot="sheet"]:not([data-peek]), [data-slot="popover"], [role="dialog"], [role="alertdialog"], [role="menu"]';
 
@@ -88,12 +100,28 @@ export function FunnelEditorPage() {
     setFunnel(loaded.data);
     setBaseline(loaded.data);
   }
+  // The two as they are NOW: an answer that comes back a second later goes under what was typed since,
+  // not over it, so every change is made to these and then shown.
+  const live = useRef<EditedFunnel | null>(null);
+  useLayoutEffect(() => {
+    live.current = seeded ? { funnel: seeded, baseline: seeded } : null;
+  }, [seeded]);
+  const put = useCallback((change: (now: EditedFunnel) => EditedFunnel) => {
+    if (!live.current) return;
+    live.current = change(live.current);
+    setFunnel(live.current.funnel);
+    setBaseline(live.current.baseline);
+  }, []);
+  /** New steps and paths whose request was never answered: the next save looks for them before making them again. */
+  const unanswered = useRef(new Set<string>());
 
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<UiStep | null>(null);
   const [saving, setSaving] = useState(false);
   const [progress, setProgress] = useState<SaveProgress | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  /** The step whose page has a newer version on the server: nothing is saved until the merchant chooses. */
+  const [changedStep, setChangedStep] = useState<string | null>(null);
   /** The 422 problem list from the last failed publish. Cleared by the next edit. */
   const [serverProblems, setServerProblems] = useState<FunnelProblem[]>([]);
   const [showProblems, setShowProblems] = useState(false);
@@ -151,10 +179,13 @@ export function FunnelEditorPage() {
   const allProblems = useMemo(() => mergeProblems(serverProblems, liveProblems), [serverProblems, liveProblems]);
   const grouped = useMemo(() => groupProblems(allProblems, funnel?.steps.map((s) => s.key) ?? []), [allProblems, funnel?.steps]);
 
-  const patch = useCallback((updater: (f: UiFunnel) => UiFunnel) => {
-    setFunnel((prev) => (prev ? updater(prev) : prev));
-    setServerProblems([]);
-  }, []);
+  const patch = useCallback(
+    (updater: (f: UiFunnel) => UiFunnel) => {
+      put((now) => ({ ...now, funnel: updater(now.funnel) }));
+      setServerProblems([]);
+    },
+    [put]
+  );
 
   /** Keys a new step must not reuse: keys are immutable server-side and deletes run last on save. */
   const takenKeys = useCallback((f: UiFunnel) => [...f.steps.map((s) => s.key), ...(baseline?.steps.map((s) => s.key) ?? [])], [baseline]);
@@ -170,17 +201,6 @@ export function FunnelEditorPage() {
       patch((f) => ({ ...f, steps: f.steps.map((s) => (s.key === key ? { ...s, ...changes } : s)) }));
     },
     [patch]
-  );
-
-  /** Replace draft + baseline with fresh server state. */
-  const adopt = useCallback(
-    (fresh: UiFunnel) => {
-      setSeeded(fresh);
-      setFunnel(fresh);
-      setBaseline(fresh);
-      loaded.setData(fresh);
-    },
-    [loaded]
   );
 
   /**
@@ -275,38 +295,118 @@ export function FunnelEditorPage() {
     [patch]
   );
 
-  async function reloadFromServer(): Promise<UiFunnel | null> {
+  /** The "Reload" beside a failed save: the server's funnel in place of what is on screen. */
+  async function reloadFromServer() {
     const fresh = await loadUiFunnel(workspaceId, funnelId);
-    if (fresh) adopt(fresh);
-    return fresh;
+    if (fresh) put(() => ({ funnel: fresh, baseline: fresh }));
   }
 
-  async function save(): Promise<UiFunnel | null> {
-    if (!funnel || !baseline) return null;
-    if (!dirty) return funnel;
+  /** After something changed on the server that is not an edit of this draft: what is unsaved here stays on top. */
+  async function refreshUnder() {
+    const base = live.current?.baseline;
+    const fresh = await loadUiFunnel(workspaceId, funnelId);
+    // A save finished meanwhile: its own answer is the newer one.
+    if (!fresh || !base || live.current?.baseline !== base) return;
+    put((now) => ({ baseline: fresh, funnel: mergeFunnel(base, now.funnel, fresh) }));
+  }
+
+  /**
+   * Saves what is on screen, and answers whether it was stored. What is typed
+   * while it is on its way stays on screen and unsaved; each request that
+   * finishes moves the baseline, so a save that stops half way goes on from
+   * there the next time. `chosen`: the merchant has just said which version to keep.
+   */
+  async function save(chosen = false): Promise<boolean> {
+    const start = live.current;
+    if (!start) return false;
+    if (!isDirty(start)) return true;
+    // The strip under the bar asks which version to keep first.
+    if (!chosen && (changedStep !== null || draft.changed)) return false;
+    let sent = start.funnel;
+    const stillOpen = () => live.current?.funnel.id === sent.id;
     setSaving(true);
     setSaveError(null);
     try {
-      await saveFunnelDiff(workspaceId, baseline, funnel, setProgress);
+      await saveFunnelDiff(
+        workspaceId,
+        start.baseline,
+        sent,
+        setProgress,
+        ({ saved, shown = (f) => f }) => {
+          sent = shown(sent);
+          if (stillOpen()) put((now) => ({ baseline: saved(now.baseline), funnel: shown(now.funnel) }));
+        },
+        unanswered.current
+      );
+      // Everything was answered: without the re-read, what was sent is what is stored.
+      const fresh = (await loadUiFunnel(workspaceId, sent.id).catch(() => null)) ?? sent;
+      if (!stillOpen()) return true;
+      put((now) => ({ baseline: fresh, funnel: mergeFunnel(sent, now.funnel, fresh) }));
+      toast.success(isDirty(live.current!) ? t.toastSavedOlder : t.toastSaved);
+      return true;
     } catch (err) {
+      if (err instanceof StepChangedElsewhere) {
+        setChangedStep(err.stepKey);
+        return false;
+      }
       const message = describeError(err);
       setSaveError(fmt(t.saveFailed, { message }));
       toast.error(message);
-      setSaving(false);
-      setProgress(null);
-      return null;
-    }
-    try {
-      const fresh = await reloadFromServer();
-      toast.success(t.toastSaved);
-      return fresh;
-    } catch (err) {
-      toast.error(describeError(err));
-      return null;
+      return false;
     } finally {
       setSaving(false);
       setProgress(null);
     }
+  }
+
+  /** Again while something was typed meanwhile, since what follows (a publish, leaving) takes the saved funnel. */
+  async function saveAll(): Promise<boolean> {
+    for (let turn = 0; turn < 5; turn++) {
+      if (!(await save())) return false;
+      if (live.current && !isDirty(live.current)) return true;
+    }
+    return true;
+  }
+
+  /** Puts back what was on screen before it was replaced, as edits over what is stored now. */
+  function offerBack(message: string, before: EditedFunnel) {
+    toast.undo(message, () =>
+      put((now) => {
+        const mine = mergeFunnel(before.baseline, before.funnel, now.baseline);
+        const versions = new Map(now.baseline.steps.map((s) => [s.key, s.draftVersion]));
+        return { ...now, funnel: { ...mine, steps: mine.steps.map((s) => ({ ...s, draftVersion: versions.get(s.key) })) } };
+      })
+    );
+  }
+
+  /** "Show the newer version" of what was changed in another tab. Throws when it can't be read: nothing moves then. */
+  async function takeNewer() {
+    const before = live.current;
+    const fresh = await loadUiFunnel(workspaceId, funnelId);
+    if (!fresh || !before) throw new Error("The funnel could not be read");
+    if (draft.changed) {
+      // Unfinished work left there, or, when it was saved for real, the funnel itself.
+      const ui = await draft.newer();
+      put(() => ({ baseline: fresh, funnel: ui ? draftOver(fresh, ui) : fresh }));
+    } else {
+      // Only that page: the rest of what is unsaved here stays.
+      put((now) => {
+        const saved = now.baseline.steps.find((s) => s.key === changedStep);
+        const without = saved ? { ...now.funnel, steps: now.funnel.steps.map((s) => (s.key === changedStep ? { ...s, tree: saved.tree } : s)) } : now.funnel;
+        return { baseline: fresh, funnel: mergeFunnel(now.baseline, without, fresh) };
+      });
+    }
+    setChangedStep(null);
+    offerBack(t.toastNewerShown, before);
+  }
+
+  /** "Keep mine": it goes over the newer one. */
+  async function keepMine(): Promise<boolean> {
+    if (!live.current) return false;
+    if (draft.changed) return draft.keep(live.current.funnel);
+    put((now) => ({ ...now, funnel: { ...now.funnel, steps: now.funnel.steps.map((s) => (s.key === changedStep ? { ...s, draftVersion: undefined } : s)) } }));
+    setChangedStep(null);
+    return save(true);
   }
 
   /** `asWritten`: the merchant has seen which pages still hold example text and publishes anyway. */
@@ -323,12 +423,14 @@ export function FunnelEditorPage() {
       return;
     }
     const firstTime = funnel.publishedRevisionNumber === null;
-    const saved = await save();
-    if (!saved) return;
+    if (!(await saveAll())) return;
     setStatusBusy(true);
     try {
-      await funnelsPublish(apiClient, workspaceId, saved.id);
-      await reloadFromServer();
+      const { revision } = await funnelsPublish(apiClient, workspaceId, funnel.id);
+      const nowLive = { status: "published" as const, publishedRevisionId: revision.id, publishedRevisionNumber: revision.revisionNumber };
+      put((now) => ({ funnel: { ...now.funnel, ...nowLive }, baseline: { ...now.baseline, ...nowLive } }));
+      // It is live whether or not this answers. A countdown got its date with the publish: it comes under what was typed since.
+      await refreshUnder().catch(() => undefined);
       setHistoryVersion((n) => n + 1);
       // The first time, the link is what the merchant came for: it is shown, not just announced.
       if (firstTime) setShowLink(true);
@@ -352,8 +454,7 @@ export function FunnelEditorPage() {
     setStatusBusy(true);
     try {
       const next = status === "paused" ? await funnelsPause(apiClient, workspaceId, funnel.id) : await funnelsResume(apiClient, workspaceId, funnel.id);
-      setFunnel((f) => (f ? { ...f, status: next.status } : f));
-      setBaseline((b) => (b ? { ...b, status: next.status } : b));
+      put((now) => ({ funnel: { ...now.funnel, status: next.status }, baseline: { ...now.baseline, status: next.status } }));
       toast.success(status === "paused" ? t.toastPaused : t.toastResumed);
     } catch (err) {
       toast.error(describeError(err));
@@ -401,7 +502,7 @@ export function FunnelEditorPage() {
 
   async function saveAndLeave() {
     const to = pendingLeave;
-    const saved = await save();
+    const saved = await saveAll();
     setPendingLeave(null);
     // A failed save stays on the page: the strip under the bar says what happened.
     if (saved && to) navigate(to);
@@ -578,8 +679,11 @@ export function FunnelEditorPage() {
         funnel={funnel}
         draftAt={draft.offered ? draft.offered.at : null}
         onLoadDraft={() => {
-          setFunnel(draft.offered!.ui);
+          const before = live.current!;
+          const { ui } = draft.offered!;
+          put((now) => ({ ...now, funnel: draftOver(now.baseline, ui) }));
           draft.dismiss();
+          if (isDirty(before)) offerBack(t.toastDraftLoaded, before);
         }}
         onDiscardDraft={draft.discard}
         editingName={editingName}
@@ -594,8 +698,7 @@ export function FunnelEditorPage() {
         onPreview={preview}
         onLinkChange={(subdomain) => {
           // Saved straight to the server (not part of the map's Save), so the baseline moves with it.
-          setFunnel((f) => (f ? { ...f, subdomain } : f));
-          setBaseline((b) => (b ? { ...b, subdomain } : b));
+          put((now) => ({ funnel: { ...now.funnel, subdomain }, baseline: { ...now.baseline, subdomain } }));
         }}
         onSave={() => void save()}
         onPublish={() => void publish()}
@@ -615,7 +718,7 @@ export function FunnelEditorPage() {
         onWriteStep={openPage}
         historyVersion={historyVersion}
         onRolledBack={() => {
-          void reloadFromServer().catch((err) => toast.error(describeError(err)));
+          void refreshUnder().catch((err) => toast.error(describeError(err)));
         }}
         pageStepName={!inFlow && pageStep ? pageStep.name : null}
         panels={
@@ -630,6 +733,18 @@ export function FunnelEditorPage() {
             : null
         }
         onNavigate={requestLeave}
+      />
+      <ChangedElsewhere
+        doc={{ changedPage: changedStep !== null || draft.changed, changedLook: false, changedCode: false, takeNewer, keepMine }}
+        words={{
+          changedPage:
+            changedStep !== null && !draft.changed
+              ? fmt(t.changedStep, { name: funnel.steps.find((s) => s.key === changedStep)?.name ?? changedStep })
+              : t.changedFunnel,
+          // These say so themselves: the newer version with the way back, a kept page with the save.
+          changedTaken: "",
+          changedKept: draft.changed ? t.keptDraft : "",
+        }}
       />
 
       {/* One step's page: the page editor takes the map's place under the same bar. */}

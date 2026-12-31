@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { IconButton } from "@/components/IconButton";
 import { Link, useLocation } from "react-router-dom";
 import type { Order } from "@store-builder/api-client";
@@ -40,6 +40,7 @@ import { useSelectMatching } from "./list/useSelectMatching";
 import { useOrderLabels } from "./orderLabels";
 import { OrderStatusDialog } from "./components/StatusChanger";
 import { LockedOrdersBanner } from "@/components/OrdersLock";
+import { usePermission } from "@/lib/usePermission";
 
 const STRINGS = {
   en: {
@@ -121,6 +122,7 @@ export function OrdersListPage() {
   const navigate = useViewNavigate();
   const { currentWorkspace } = useWorkspace();
   const desktop = useIsDesktop();
+  const canCreate = usePermission("orders.manage");
 
   const query = useOrdersQuery();
   const data = useOrdersData(query);
@@ -139,6 +141,20 @@ export function OrdersListPage() {
   useEffect(() => {
     setSelected(new Set());
   }, [query.selectionKey]);
+  // An order that left the list (it moved to another stage) loses its tick too: a bulk action
+  // must not reach one that is no longer on screen. Those "select all" took beyond the page stay,
+  // and so do the last ones when new orders at the top only pushed them to the next page.
+  const shownBefore = useRef(shownIds);
+  useEffect(() => {
+    const now = new Set(shownIds);
+    const before = shownBefore.current;
+    shownBefore.current = shownIds;
+    const came = shownIds.findIndex((id) => before.includes(id));
+    const pushed = data.hasMore && came > 0 ? before.slice(-came) : [];
+    const left = before.filter((id) => !now.has(id) && !pushed.includes(id));
+    if (left.length === 0) return;
+    setSelected((prev) => (left.some((id) => prev.has(id)) ? new Set([...prev].filter((id) => !left.includes(id))) : prev));
+  }, [shownIds, data.hasMore]);
   const toggleSelected = (id: string) =>
     setSelected((prev) => {
       const next = new Set(prev);
@@ -276,9 +292,11 @@ export function OrdersListPage() {
               {t.emptyShare}
             </Button>
           ) : (
-            <Button asChild className={pill}>
-              <Link to="/orders/new">{t.emptyCreate}</Link>
-            </Button>
+            canCreate && (
+              <Button asChild className={pill}>
+                <Link to="/orders/new">{t.emptyCreate}</Link>
+              </Button>
+            )
           )
         }
       />
@@ -378,7 +396,7 @@ export function OrdersListPage() {
           />
         }
         // The page's one creation action: in the header from md up, in the bar above the dock on a phone.
-        primaryAction={newOrder}
+        primaryAction={canCreate ? newOrder : undefined}
       />
       {/* Orders whose customer details are hidden; paying their fees reloads the list. */}
       <LockedOrdersBanner onChanged={data.afterChange} />

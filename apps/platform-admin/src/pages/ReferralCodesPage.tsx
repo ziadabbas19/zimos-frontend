@@ -22,6 +22,7 @@ import { audienceLabels, describeCodeDiscount, describeGrant, stateLabels, usesL
 import { P, isCreator } from "@/lib/permissions";
 import { neverApproved, newCodeReviewHint } from "@/lib/referrals";
 import { REFERRAL_STRINGS, isolate, rangeArrow, referralStrings } from "@/lib/referralStrings";
+import { Pager } from "@/pages/BlocklistPage";
 
 /**
  * Agents → Referral codes (migration 725): every code, with or without an
@@ -62,6 +63,11 @@ export function ReferralCodesPage() {
   const [audience, setAudience] = useState<"" | ReferralAudience>("");
   const [approval, setApproval] = useState<ApprovalFilter>("all");
   const [creating, setCreating] = useState(false);
+  // The page belongs to the filters it was chosen under: any change starts from the first.
+  const filterKey = [q, state, agentId, audience, approval].join("|");
+  const [page, setPage] = useState({ key: filterKey, offset: 0 });
+  const offset = page.key === filterKey ? page.offset : 0;
+  const [requestsOffset, setRequestsOffset] = useState(0);
 
   const list = useAsync(
     () =>
@@ -71,12 +77,13 @@ export function ReferralCodesPage() {
         agentId: agentId || undefined,
         audience: audience || undefined,
         approval: approval === "all" ? undefined : approval,
+        offset,
       }),
-    [q, state, agentId, audience, approval]
+    [q, state, agentId, audience, approval, offset]
   );
   const agents = useAsync(() => adminApi.listAgents(), []);
   const plans = useAsync(() => (can(P.PLANS_VIEW) ? adminApi.listPlans() : Promise.resolve([])), []);
-  const linkRequests = useAsync(() => adminApi.listAgentLinkRequests(), []);
+  const linkRequests = useAsync(() => adminApi.listAgentLinkRequests({ offset: requestsOffset }), [requestsOffset]);
   const v2 = list.data?.v2Enabled ?? false;
   const codes = list.data?.codes ?? [];
   const pendingReview = list.data?.pendingReview ?? 0;
@@ -106,9 +113,12 @@ export function ReferralCodesPage() {
         <Alert className="mb-4">{t.listV2Off}</Alert>
       )}
 
-      {(linkRequests.data?.requests.length ?? 0) > 0 && (
+      {linkRequests.data && linkRequests.data.total > 0 && (
         <div className="mb-4">
-          <AgentLinkRequests showStore requests={linkRequests.data?.requests ?? []} onChanged={() => void linkRequests.refresh({ silent: true })} />
+          {linkRequests.data.requests.length > 0 && (
+            <AgentLinkRequests showStore requests={linkRequests.data.requests} onChanged={() => void linkRequests.refresh({ silent: true })} />
+          )}
+          <Pager total={linkRequests.data.total} limit={linkRequests.data.limit} offset={requestsOffset} onOffset={setRequestsOffset} />
         </div>
       )}
 
@@ -160,6 +170,7 @@ export function ReferralCodesPage() {
             </Table>
           </Panel>
         )}
+        {list.data && <Pager total={list.data.total} limit={list.data.limit} offset={offset} onOffset={(next) => setPage({ key: filterKey, offset: next })} />}
       </DataState>
 
       {creating && (

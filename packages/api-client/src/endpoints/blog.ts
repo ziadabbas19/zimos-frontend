@@ -106,6 +106,8 @@ export interface BlogPost extends BlogPostSummary {
   blocks: BlogBlock[];
   seo: BlogSeo | null;
   updatedAt: string;
+  /** Which post this is: goes back with the next save of it. */
+  version?: string;
 }
 
 export interface BlogPostInput {
@@ -122,6 +124,8 @@ export interface BlogPostInput {
   publishedAt?: string | null;
   seo?: BlogSeo;
   blocks?: BlogBlock[];
+  /** The version the change was made over: 409 CHANGED_ELSEWHERE when a newer one is stored. */
+  version?: string;
 }
 
 export interface BlogPostListParams {

@@ -5,7 +5,6 @@ import { Alert, Button, Input } from "@store-builder/ui";
 import type {
   CreateOfferPayload,
   Offer,
-  OfferPricingMode,
   UpdateOfferPayload,
   Variant,
 } from "@store-builder/api-client";
@@ -14,7 +13,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { getFieldErrors } from "@/lib/errors";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { majorToMinor, minorToMajorInput, variantLabel } from "@/lib/format";
-import { TextField, Field } from "@/components/Field";
+import { TextField } from "@/components/Field";
 import { MoneyInput } from "@/components/MoneyInput";
 import { Select } from "@/components/Select";
 import { useT, type Messages } from "@/i18n/LocaleContext";
@@ -22,14 +21,12 @@ import { useT, type Messages } from "@/i18n/LocaleContext";
 const STRINGS = {
   en: {
     linesRequired: "Add at least one variant to the bundle.",
-    priceRequired: "A fixed-price offer needs a valid price.",
+    quantityRequired: "Enter how many of each, 1 or more.",
+    priceRequired: "An offer needs a valid price.",
     needsVariant: "Add an active variant to this product before creating an offer.",
     close: "Close",
     name: "Offer name",
     namePlaceholder: "e.g. 3-pack bundle",
-    pricingMode: "Pricing mode",
-    fixed: "Fixed price",
-    computed: "Computed from variants",
     bundlePrice: "Bundle price",
     badge: "Badge",
     badgeHint: "Optional, e.g. “Best value”.",
@@ -47,14 +44,12 @@ const STRINGS = {
   },
   ar: {
     linesRequired: "أضف متغيرًا واحدًا على الأقل إلى الباقة.",
-    priceRequired: "العرض بسعر ثابت يحتاج إلى سعر صحيح.",
+    quantityRequired: "اكتب الكمية من كل نوع: 1 أو أكثر.",
+    priceRequired: "يحتاج العرض إلى سعر صحيح.",
     needsVariant: "أضف متغيرًا نشطًا لهذا المنتج قبل إنشاء عرض.",
     close: "إغلاق",
     name: "اسم العرض",
     namePlaceholder: "مثلًا: باقة 3 قطع",
-    pricingMode: "طريقة التسعير",
-    fixed: "سعر ثابت",
-    computed: "محسوب من المتغيرات",
     bundlePrice: "سعر الباقة",
     badge: "الشارة",
     badgeHint: "اختياري، مثل “الأوفر”.",
@@ -95,7 +90,6 @@ export function OfferForm({ productId, variants, offer, onDone, onCancel }: Prop
   const sellable = variants.filter((v) => v.status === "active");
 
   const [name, setName] = useState(offer?.name ?? "");
-  const [pricingMode, setPricingMode] = useState<OfferPricingMode>(offer?.pricingMode ?? "fixed");
   const [price, setPrice] = useState(minorToMajorInput(offer?.priceAmount));
   const [badge, setBadge] = useState(offer?.badge ?? "");
   // A one-click offer's real countdown (offers.countdown_minutes); the Offer type does not name it yet.
@@ -121,21 +115,21 @@ export function OfferForm({ productId, variants, offer, onDone, onCancel }: Prop
     setFormError(null);
     setFieldErrors({});
 
-    const cleanLines = lines
-      .filter((l) => l.variantId)
-      .map((l) => ({ variantId: l.variantId, quantity: Math.max(1, Math.floor(Number(l.quantity) || 0)) }));
+    const cleanLines = lines.filter((l) => l.variantId).map((l) => ({ variantId: l.variantId, quantity: Number(l.quantity) }));
     if (cleanLines.length === 0) {
       setFieldErrors({ lines: t.linesRequired });
       return;
     }
+    // A blank one is a number still to be written, not one piece.
+    if (cleanLines.some((l) => !Number.isInteger(l.quantity) || l.quantity < 1)) {
+      setFieldErrors({ lines: t.quantityRequired });
+      return;
+    }
 
-    let priceMinor: number | undefined;
-    if (pricingMode === "fixed") {
-      priceMinor = majorToMinor(price);
-      if (!Number.isFinite(priceMinor) || priceMinor < 0) {
-        setFieldErrors({ priceAmount: t.priceRequired });
-        return;
-      }
+    const priceMinor = majorToMinor(price);
+    if (!Number.isFinite(priceMinor) || priceMinor < 0) {
+      setFieldErrors({ priceAmount: t.priceRequired });
+      return;
     }
 
     const countdownValue = Number(countdown);
@@ -146,8 +140,9 @@ export function OfferForm({ productId, variants, offer, onDone, onCancel }: Prop
       if (isEdit && offer) {
         const payload: UpdateOfferPayload = {
           name: name.trim(),
-          pricingMode,
-          priceAmount: pricingMode === "fixed" ? priceMinor : null,
+          // An offer saved before as "computed" gets the price written here: nothing works out another.
+          pricingMode: "fixed",
+          priceAmount: priceMinor,
           badge: badge.trim() || null,
           isDefault,
           lines: cleanLines,
@@ -158,7 +153,7 @@ export function OfferForm({ productId, variants, offer, onDone, onCancel }: Prop
       } else {
         const payload: CreateOfferPayload = {
           name: name.trim(),
-          pricingMode,
+          pricingMode: "fixed",
           priceAmount: priceMinor,
           badge: badge.trim() || null,
           isDefault,
@@ -202,29 +197,7 @@ export function OfferForm({ productId, variants, offer, onDone, onCancel }: Prop
         placeholder={t.namePlaceholder}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label={t.pricingMode} error={fieldErrors.pricingMode}>
-          {({ id }) => (
-            <Select
-              id={id}
-              value={pricingMode}
-              onChange={(e) => setPricingMode(e.target.value as OfferPricingMode)}
-            >
-              <option value="fixed">{t.fixed}</option>
-              <option value="computed">{t.computed}</option>
-            </Select>
-          )}
-        </Field>
-        {pricingMode === "fixed" && (
-          <MoneyInput
-            label={t.bundlePrice}
-            required
-            value={price}
-            onChange={setPrice}
-            error={fieldErrors.priceAmount}
-          />
-        )}
-      </div>
+      <MoneyInput label={t.bundlePrice} required value={price} onChange={setPrice} error={fieldErrors.priceAmount} />
 
       <TextField
         label={t.badge}

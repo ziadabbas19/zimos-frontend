@@ -101,6 +101,34 @@ describe("SubscriptionPage", () => {
     await waitFor(() => expect(api.changeSubscriptionPlan).toHaveBeenCalledWith("ws_1", { planId: "plan_pro", billingCycle: "yearly" }));
   });
 
+  it("stays on screen when reading it again fails, and says so", async () => {
+    api.changeSubscriptionPlan.mockResolvedValue({ changed: true, plans: view() });
+    const { user } = setup();
+    const pro = await screen.findByRole("article", { name: "Pro" });
+    api.getWorkspaceBilling.mockRejectedValue(new Error("offline"));
+    api.getSubscriptionPlans.mockRejectedValue(new Error("offline"));
+    await user.click(within(pro).getByRole("button", { name: "Choose this plan" }));
+
+    expect(await screen.findByText("Couldn't refresh this page, so this is what was loaded last.")).toBeInTheDocument();
+    expect(screen.getByRole("article", { name: "Pro" })).toBeInTheDocument();
+
+    api.getWorkspaceBilling.mockResolvedValue(billing());
+    api.getSubscriptionPlans.mockResolvedValue(view());
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(screen.queryByText(/Couldn't refresh this page/)).not.toBeInTheDocument());
+  });
+
+  it("shows a paid plan's new price as soon as its billing cycle is changed", async () => {
+    const paid = billing({ subscription: { ...billing().subscription, status: "active" } });
+    api.setWorkspaceBillingCycle.mockResolvedValue(billing({ subscription: { ...paid.subscription, billingCycle: "yearly" } }));
+    const { user } = setup({ bill: paid, plans: view({ planChange: "support" }) });
+    const pro = await screen.findByRole("article", { name: "Pro" });
+    expect(pro).toHaveTextContent(/800/);
+    expect(pro).not.toHaveTextContent(/8,000/);
+    await user.click(await screen.findByRole("radio", { name: /^Annual/ }));
+    await waitFor(() => expect(screen.getByRole("article", { name: "Pro" })).toHaveTextContent(/8,000/));
+  });
+
   it("leads from the current plan to paying while its charge is due", async () => {
     setup({ bill: billing({ nextCharge: { grossAmount: 30000, discountAmount: 0, amount: 30000, currency: "EGP" } }) });
     const basic = await screen.findByRole("article", { name: "Basic" });

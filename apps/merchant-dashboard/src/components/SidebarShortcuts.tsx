@@ -91,7 +91,7 @@ export function SidebarShortcuts({ onNavigate, variant = "rail" }: SidebarShortc
   const workspaceId = currentWorkspace?.id;
   const permissions = currentWorkspace?.permissions;
   const { shortcuts } = useSyncExternalStore(subscribe, snapshot);
-  const counts = useWorkCounts(workspaceId);
+  const counts = useWorkCounts(workspaceId, permissions);
   const apps = useInstalledApps();
   const sheet = variant === "sheet";
 

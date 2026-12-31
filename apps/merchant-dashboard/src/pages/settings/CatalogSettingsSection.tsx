@@ -16,15 +16,10 @@ import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { useWorkspace } from "@/context/WorkspaceContext";
+import { hasPermission } from "@/lib/permissions";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Select } from "@/components/Select";
 import { useToast } from "@/components/Toast";
-
-/**
- * Role keys that can change it: the PATCH needs website.edit — the same
- * roles the checkout-fields card lets edit (see CheckoutSettingsSection).
- */
-const EDITOR_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager", "editor"]);
 
 const SORTS: readonly CatalogDefaultSort[] = ["newest", "price_asc", "price_desc", "name", "position", "best_selling"];
 
@@ -166,7 +161,7 @@ export function CatalogSettingsSection() {
     if (extra.length > 0) setRows([...rows, ...extra]);
   }
 
-  const editable = EDITOR_ROLES.has(currentWorkspace?.role ?? "") && !forbidden;
+  const editable = hasPermission(currentWorkspace?.permissions, "website.edit") && !forbidden;
   const draft: StorefrontCatalogSettings = {
     sidebar_enabled: sidebar,
     default_sort: sort,

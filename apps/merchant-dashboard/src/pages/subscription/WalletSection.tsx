@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Alert, Button, Input, Label, cn } from "@store-builder/ui";
 import type { BillingPaymentMethod, BillingPaymentProof, OnlinePayment, WalletLedgerEntry, WalletSummary } from "@store-builder/api-client";
@@ -43,6 +43,15 @@ export function WalletSection() {
     () => (returned ? apiClient.getOnlinePayment(workspaceId, returned).catch(() => null) : Promise.resolve(null)),
     [workspaceId, returned]
   );
+  // Asking is what credits a card payment that just went through: the balance and its history, asked with it, may be from before.
+  const credited = cardResult.data?.payment.status === "paid";
+  const { refresh: refreshSummary } = summary;
+  const { refresh: refreshLedger } = ledger;
+  useEffect(() => {
+    if (!credited) return;
+    void refreshSummary({ silent: true });
+    void refreshLedger({ silent: true });
+  }, [credited, refreshSummary, refreshLedger]);
   const w = summary.data;
   if (!w || !w.enabled) return null;
   // Only a store on the pay-per-order plan, or one that has a balance from

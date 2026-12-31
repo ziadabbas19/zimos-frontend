@@ -97,8 +97,9 @@ export function ProfitPage() {
   const money = (value: number) => <bdi dir="ltr">{formatMoney(value, currency)}</bdi>;
 
   const profit = current?.profit;
+  // Not one delivered unit has a cost: the margin is not known, and 100% would be a claim.
   const margin =
-    profit && profit.deliveredItemsRevenue > 0
+    profit && profit.costCoverage && profit.deliveredItemsRevenue > 0
       ? profit.grossProfit / profit.deliveredItemsRevenue
       : null;
   const hasDelivered = Boolean(current && current.orders.delivered > 0);

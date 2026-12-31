@@ -110,12 +110,12 @@ describe("SettingsPage team invitations", () => {
 
   it("tells the inviter that an unconfirmed account must confirm its email first", async () => {
     await invite("en");
-    expect(await screen.findByText(/hasn't confirmed its email yet\. Ask them to confirm it, then invite them again\./)).toBeInTheDocument();
+    expect(await screen.findByText(/hasn't confirmed its email yet\. Ask them to confirm it .*, then invite them again\./)).toBeInTheDocument();
   });
 
   it("says it in Arabic on an Arabic dashboard", async () => {
     await invite("ar");
-    expect(await screen.findByText("لم يؤكد صاحب هذا الحساب بريده الإلكتروني بعد. اطلب منه تأكيده، ثم أرسل الدعوة مرة أخرى.")).toBeInTheDocument();
+    expect(await screen.findByText("لم يؤكد صاحب هذا الحساب بريده الإلكتروني بعد. اطلب منه تأكيده (إعادة تعيين كلمة المرور عبر البريد تؤكده أيضًا)، ثم أرسل الدعوة مرة أخرى.")).toBeInTheDocument();
   });
 
   it("asks for an upgrade, naming the feature, when the plan has no staff accounts", async () => {

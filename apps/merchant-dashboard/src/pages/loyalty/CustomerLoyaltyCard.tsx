@@ -17,6 +17,7 @@ import { Field } from "@/components/Field";
 import { Textarea } from "@/components/Textarea";
 import { useToast } from "@/components/Toast";
 import { BalanceHistory, type BalanceHistoryRow } from "@/pages/customers/BalanceHistory";
+import { usePermission } from "@/lib/usePermission";
 import { LOYALTY_KIND_KEY, LOYALTY_STRINGS, parseWhole } from "./loyaltyStrings";
 
 /**
@@ -36,6 +37,7 @@ export function CustomerLoyaltyCard({ customerId, frame }: { customerId: string;
   const errorMessage = useErrorMessage();
   const account = useAsync(() => loyaltyCustomerGet(apiClient, workspaceId, customerId), [workspaceId, customerId]);
   const [adjusting, setAdjusting] = useState(false);
+  const canManage = usePermission("customers.manage");
 
   const data = account.data;
   // No role for it: the page's other cards still stand, this one stays out.
@@ -88,10 +90,12 @@ export function CustomerLoyaltyCard({ customerId, frame }: { customerId: string;
       summary={[points(data.balance), data.worth !== null ? fmt(t.worth, { amount: formatMoney(data.worth, data.currency) }) : null].filter(Boolean).join(" · ")}
       flush
       actions={
-        <Button type="button" variant="outline" className="min-h-11" onClick={() => setAdjusting(true)}>
-          <IconScale className="size-4" aria-hidden />
-          {t.adjust}
-        </Button>
+        canManage && (
+          <Button type="button" variant="outline" className="min-h-11" onClick={() => setAdjusting(true)}>
+            <IconScale className="size-4" aria-hidden />
+            {t.adjust}
+          </Button>
+        )
       }
     >
       <div className="px-4 pb-4">

@@ -66,6 +66,9 @@ describe("what the page works out about a site", () => {
     expect(siteStateOf(site("b", "Live", "published"), facts)).toBe("changes");
     expect(siteStateOf(site("a", "Draft", "draft"), facts)).toBe("draft");
     expect(siteStateOf(site("b", "Live", "published"), { ...facts, changedPages: 0 })).toBe("published");
+    // A look waiting for the next publish is something shoppers do not see yet either.
+    const waiting = siteFactsOf(fake<WebsiteDetail>({ website: { lookDraft: { look: {}, base: {} } }, pages: [page("home", same, same)] }));
+    expect(siteStateOf(site("b", "Live", "published"), waiting)).toBe("changes");
     // Until the one extra call answers, a published site just says it is published.
     expect(siteStateOf(site("b", "Live", "published"), null)).toBe("published");
   });

@@ -9,9 +9,9 @@ import { formatMinorMoney, formatMoney } from "@/lib/format";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useToast } from "@/components/Toast";
 import { LOW_ORDERS, ordersCovered, useWorkspaceAccess } from "@/lib/workspaceAccess";
-import { canManageOrderFulfilment } from "@/lib/fulfilmentAccess";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { countOf } from "@/lib/plural";
+import { hasPermission } from "@/lib/permissions";
 
 /**
  * Locked orders (ORDERS_LOCK_ENABLED on the API; nothing here draws while it
@@ -90,8 +90,6 @@ const STRINGS = {
 export const TOP_UP_PATH = "/subscription?tab=usage&wallet=topup";
 export const RENEW_PATH = "/subscription?tab=plans";
 
-const BILLING_ROLES = ["owner", "accountant"];
-
 /** A field the API sent hidden ("••••"). */
 export const isHidden = (value: unknown): boolean => value === LOCKED_MASK;
 
@@ -124,7 +122,7 @@ export function BalanceWidget({ className }: { className?: string }) {
       : tone === "low"
         ? fmt(t.lowTitle, { count: LOW_ORDERS })
         : fmt(t.okTitle, { fee: formatMinorMoney(wallet.fee, wallet.currency) });
-  const canTopUp = BILLING_ROLES.includes(currentWorkspace?.role ?? "");
+  const canTopUp = hasPermission(currentWorkspace?.permissions, "billing.manage");
   const label = `${t.balanceLabel}: ${formatMinorMoney(wallet.balance, wallet.currency)} · ${coverText}`;
   const pill = cn(
     "flex h-9 shrink-0 items-center gap-1.5 rounded-full border ps-2.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-primary",
@@ -214,9 +212,9 @@ export function LockedOrdersBanner({ className, onChanged }: { className?: strin
   const subscription = summary.reason === "subscription";
   const main = summary.totals[0];
   const amount = summary.totals.map((x) => formatMoney(x.amount, x.currency)).join(" + ") || formatMoney(0, main?.currency);
-  const canAct = BILLING_ROLES.includes(currentWorkspace?.role ?? "");
+  const canAct = hasPermission(currentWorkspace?.permissions, "billing.manage");
   // Settling confirms orders: POST /orders/locked/settle needs orders.manage, which the accountant lacks.
-  const canSettle = canManageOrderFulfilment(currentWorkspace?.role) && !subscription && summary.due > 0 && summary.canPay;
+  const canSettle = hasPermission(currentWorkspace?.permissions, "orders.manage") && !subscription && summary.due > 0 && summary.canPay;
 
   async function settle() {
     if (!workspaceId) return;
@@ -299,7 +297,7 @@ export function LockedOrderNotice({ order, className }: { order: Pick<Order, "co
   const { currentWorkspace } = useWorkspace();
   if (!isLockedOrder(order)) return null;
   const subscription = order.lockReason === "subscription";
-  const canAct = BILLING_ROLES.includes(currentWorkspace?.role ?? "");
+  const canAct = hasPermission(currentWorkspace?.permissions, "billing.manage");
   return (
     <div
       role="note"

@@ -162,7 +162,12 @@ export function stepProblems(step: AutomationStep): string[] {
     case "wait":
       return bad({ amount: !Number.isInteger(step.amount) || step.amount < 1 || step.amount > 720 });
     case "whatsapp_template":
-      return bad({ template: !/^[a-z0-9_]{1,512}$/.test(step.template), language: !/^[a-z]{2,3}(_[A-Z]{2})?$/.test(step.language) });
+      return bad({
+        template: !/^[a-z0-9_]{1,512}$/.test(step.template),
+        language: !/^[a-z]{2,3}(_[A-Z]{2})?$/.test(step.language),
+        // Each box fills the placeholder of its own number: an empty one can't be left out.
+        params: step.params.some((param) => param.trim() === ""),
+      });
     case "sms":
       return bad({ body: step.body.trim() === "" });
     case "email":

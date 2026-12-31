@@ -19,6 +19,7 @@ import { IconCard, IconCash, IconClose, IconMinus, IconPlus, IconSearch } from "
 import { apiClient } from "@/lib/apiClient";
 import { useAsync } from "@/lib/useAsync";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { useReportDirty, useUnsavedGuard } from "@/lib/useUnsavedGuard";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { hasPermission } from "@/lib/permissions";
 import { formatMoney, formatOptions, majorToMinor } from "@/lib/format";
@@ -55,6 +56,7 @@ export function PosPage() {
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [sale, setSale] = useState<PosSale | null>(null);
+  const { confirmLeave } = useUnsavedGuard();
   // The one picked here, else the one this device remembers (or the only one).
   const location = locations.find((l) => l.id === chosenId) ?? (list.data ? rememberedLocation(workspaceId, locations) : null);
 
@@ -73,6 +75,8 @@ export function PosPage() {
     );
   }
 
+  // Another location starts another sale: the one half rung up is asked about first.
+  const changeLocation = () => void confirmLeave().then((leave) => leave && setChoosing(true));
   const picking = choosing || !location;
   return (
     <div className="pb-28 lg:pb-0">
@@ -82,7 +86,7 @@ export function PosPage() {
         detail={location && !picking ? fmt(t.sellingFrom, { name: location.name }) : undefined}
         actions={
           location && !picking && locations.length > 1 ? (
-            <Button type="button" variant="outline" className="min-h-11" onClick={() => setChoosing(true)}>
+            <Button type="button" variant="outline" className="min-h-11" onClick={changeLocation}>
               {t.changeLocation}
             </Button>
           ) : undefined
@@ -184,6 +188,7 @@ function PosTill({ location, onSold }: { location: PosLocation; onSold: (sale: P
 
   // ---------------------------------------------------------------- the sale
   const [cart, setCart] = useState<CartLine[]>([]);
+  useReportDirty(cart.length > 0);
   const [phone, setPhone] = useState("");
   const [fullName, setFullName] = useState("");
   const [discountCode, setDiscountCode] = useState("");

@@ -33,6 +33,8 @@ export interface SiteFacts {
   editedAt: string | null;
   /** Pages whose draft is not what was last published (a page never published counts). */
   changedPages: number;
+  /** The store look was changed in the editor and goes live with the next publish. */
+  lookWaits: boolean;
   /** The home page as it is being edited, else as published; null when it has nothing to draw. */
   home: PageTree | null;
 }
@@ -75,6 +77,7 @@ export function siteFactsOf(detail: Pick<WebsiteDetail, "pages"> & { website?: W
     pages: rows,
     editedAt: saves.reduce<string | null>((last, at) => (!last || Date.parse(at) > Date.parse(last) ? at : last), null),
     changedPages: rows.filter((row) => row.state !== "published").length,
+    lookWaits: Boolean(detail.website?.lookDraft),
     home: drawable(home?.draftData) ?? drawable(home?.publishedData),
   };
 }
@@ -87,6 +90,6 @@ export async function loadSiteFacts(workspaceId: string, websiteId: string): Pro
 export type SiteState = Website["status"] | "changes";
 
 export function siteStateOf(site: Pick<Website, "status">, facts: SiteFacts | null): SiteState {
-  if (site.status === "published" && facts && facts.changedPages > 0) return "changes";
+  if (site.status === "published" && facts && (facts.changedPages > 0 || facts.lookWaits)) return "changes";
   return site.status;
 }

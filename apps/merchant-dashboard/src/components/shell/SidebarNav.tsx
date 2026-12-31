@@ -155,9 +155,9 @@ export function SidebarNav({ shortcuts, fold }: { shortcuts?: ReactNode; fold?: 
   const t = useT(STRINGS);
   const navLabels = useT(NAV_LABELS);
   const groupLabels = useT(NAV_GROUP_LABELS);
-  const counts = useWorkCounts(currentWorkspace?.id);
-  const storeName = currentWorkspace?.name;
   const permissions = currentWorkspace?.permissions;
+  const counts = useWorkCounts(currentWorkspace?.id, permissions);
+  const storeName = currentWorkspace?.name;
   const plan = usePlanFeatures();
   const apps = useInstalledApps();
   const canSee = (item: NavItem) => isNavItemVisible(item, permissions) && !(item.plan && plan.gated(item.plan)) && !apps.hides(item.to);

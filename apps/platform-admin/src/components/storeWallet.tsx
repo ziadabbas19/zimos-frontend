@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Table, TableBody, TableHeader, TableRow, cn } from "@store-builder/ui";
-import type { WalletLedgerEntry, WalletRefundBreakdown } from "@store-builder/api-client";
+import type { WalletConsoleEntryResult, WalletLedgerEntry, WalletRefundBreakdown } from "@store-builder/api-client";
 import { Panel, Td, Th } from "@/components/Panel";
 import { DataState } from "@/components/DataState";
 import { Status } from "@/components/StatusBadge";
@@ -12,6 +12,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useAsync } from "@/lib/useAsync";
 import * as adminApi from "@/lib/adminApi";
 import { getErrorMessage } from "@/lib/errors";
+import { requestIdFor, settleRequest } from "@/lib/requestId";
 import { P } from "@/lib/permissions";
 import { formatDateTime, formatMinorMoneyExact } from "@/lib/format";
 
@@ -50,12 +51,13 @@ const PHASE: Record<string, { value: string; label: string }> = {
  * A store's prepaid balance (pay-per-order) and its ledger. The balance moves
  * through orders, approved top-ups (Transfer proofs) and, with a reason, the
  * console: free orders granted (subscriptions.manage) and a correction by
- * hand (payments.record), each written once per dialog.
+ * hand (payments.record), each written once however often it is sent.
  */
-export function StoreWalletPanel({ workspaceId }: { workspaceId: string }) {
+export function StoreWalletPanel({ workspaceId, onChanged }: { workspaceId: string; onChanged?: () => void }) {
   const { can } = useAuth();
   const [page, setPage] = useState(1);
   const [dialog, setDialog] = useState<"grant" | "adjust" | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const { data, loading, error, refresh } = useAsync(() => adminApi.getWorkspaceWallet(workspaceId, { page, pageSize: PAGE_SIZE }), [workspaceId, page]);
   const w = data?.wallet;
   const entries = data?.ledger.entries ?? [];
@@ -84,6 +86,11 @@ export function StoreWalletPanel({ workspaceId }: { workspaceId: string }) {
         ) : undefined
       }
     >
+      {notice && (
+        <Alert role="status" className="mx-4 mb-3">
+          {notice}
+        </Alert>
+      )}
       <DataState loading={loading && !data} error={error} onRetry={() => void refresh()}>
         {w && (
           <>
@@ -207,9 +214,11 @@ export function StoreWalletPanel({ workspaceId }: { workspaceId: string }) {
         workspaceId={workspaceId}
         currency={w?.currency ?? "EGP"}
         onClose={() => setDialog(null)}
-        onDone={() => {
+        onDone={(said) => {
           setDialog(null);
+          setNotice(said);
           void refresh();
+          onChanged?.();
         }}
       />
     </Panel>
@@ -288,9 +297,10 @@ function toMinorSigned(text: string): number | null {
 }
 
 /**
- * Grant free orders, or correct the balance, with a reason. The dialog keeps
- * one requestId while it's open, so a double click or a retry after a
- * network error writes nothing twice.
+ * Grant free orders, or correct the balance, with a reason. A credit keeps its
+ * requestId until its answer arrives (lib/requestId), so a double click or a
+ * retry after a slow answer writes nothing twice, in this window or the next
+ * one. The window stays open while it is saving.
  */
 function WalletEntryDialog({
   kind,
@@ -303,12 +313,14 @@ function WalletEntryDialog({
   workspaceId: string;
   currency: string;
   onClose: () => void;
-  onDone: () => void;
+  /** With what to say when an earlier send had already written it. */
+  onDone: (notice: string | null) => void;
 }) {
+  const [busy, setBusy] = useState(false);
   return (
     <Modal
       open={kind !== null}
-      onClose={onClose}
+      onClose={() => !busy && onClose()}
       title={kind === "grant" ? "Grant free orders" : "Add credit or correct the balance"}
       description={
         kind === "grant"
@@ -316,7 +328,7 @@ function WalletEntryDialog({
           : "A gift only adds; a correction adds or takes (a minus sign takes). Neither is a top-up, so neither can be refunded. Audited with the reason."
       }
     >
-      {kind && <WalletEntryForm key={kind} kind={kind} workspaceId={workspaceId} currency={currency} onClose={onClose} onDone={onDone} />}
+      {kind && <WalletEntryForm key={kind} kind={kind} workspaceId={workspaceId} currency={currency} busy={busy} setBusy={setBusy} onClose={onClose} onDone={onDone} />}
     </Modal>
   );
 }
@@ -325,23 +337,39 @@ function WalletEntryForm({
   kind,
   workspaceId,
   currency,
+  busy,
+  setBusy,
   onClose,
   onDone,
 }: {
   kind: "grant" | "adjust";
   workspaceId: string;
   currency: string;
+  busy: boolean;
+  setBusy: (busy: boolean) => void;
   onClose: () => void;
-  onDone: () => void;
+  /** With what to say when an earlier send had already written it. */
+  onDone: (notice: string | null) => void;
 }) {
   const toast = useToast();
-  const [requestId] = useState(() => crypto.randomUUID());
   const [value, setValue] = useState("");
   const [reason, setReason] = useState("");
   const [creditKind, setCreditKind] = useState<"gift" | "correction">("gift");
   const [notify, setNotify] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+
+  /** Sends one credit under its own id. The reason is not part of the id: a retry typed again may word it differently. */
+  async function send(credit: string, write: (requestId: string) => Promise<WalletConsoleEntryResult>, message: string) {
+    const request = `wallet:${workspaceId}:${credit}`;
+    const { entry, replayed } = await write(requestIdFor(request));
+    settleRequest(request);
+    if (!replayed) toast.success(message);
+    onDone(
+      replayed
+        ? `This was already written on ${formatDateTime(entry.createdAt)}, with the reason “${entry.note ?? ""}”. Nothing was added twice. If you meant another one, enter it again.`
+        : null
+    );
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -356,11 +384,13 @@ function WalletEntryForm({
         const count = /^\d+$/.test(value.trim()) ? Number(value.trim()) : 0;
         if (count < 1 || count > 1000) {
           setError("Enter a whole number of orders, 1 to 1,000.");
-          setBusy(false);
           return;
         }
-        await adminApi.grantWalletFreeOrders(workspaceId, { count, reason: reason.trim(), requestId });
-        toast.success(`${count} free orders granted.`);
+        await send(
+          `grant:${count}`,
+          (requestId) => adminApi.grantWalletFreeOrders(workspaceId, { count, reason: reason.trim(), requestId }),
+          `${count} free orders granted.`
+        );
       } else {
         const amount = toMinorSigned(value);
         if (amount === null || amount === 0 || Math.abs(amount) > 2000000 || (creditKind === "gift" && amount < 0)) {
@@ -369,15 +399,17 @@ function WalletEntryForm({
               ? `Enter the gift in ${currency}, more than 0, at most 20,000.`
               : `Enter an amount in ${currency}, not 0, at most 20,000 either way.`
           );
-          setBusy(false);
           return;
         }
-        await adminApi.adjustWallet(workspaceId, { amount, reason: reason.trim(), requestId, kind: creditKind, notifyMerchant: notify });
-        toast.success(creditKind === "gift" ? "The gift was added." : "The balance was corrected.");
+        await send(
+          `${creditKind}:${amount}`,
+          (requestId) => adminApi.adjustWallet(workspaceId, { amount, reason: reason.trim(), requestId, kind: creditKind, notifyMerchant: notify }),
+          creditKind === "gift" ? "The gift was added." : "The balance was corrected."
+        );
       }
-      onDone();
     } catch (err) {
       setError(getErrorMessage(err));
+    } finally {
       setBusy(false);
     }
   }

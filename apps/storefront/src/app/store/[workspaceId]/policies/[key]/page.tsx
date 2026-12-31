@@ -15,13 +15,14 @@ type Params = Promise<{ workspaceId: string; key: string }>;
 /** `/policies/refund-policy` in the address, `refund_policy` in the API. */
 const keyOf = (segment: string) => segment.replace(/-/g, "_");
 
-/** Deduped so generateMetadata and the page share one API call; null → 404. */
+/** Deduped so generateMetadata and the page share one API call; null → 404. Any other failure is the error page's (error.tsx), which offers another try. */
 const getPolicy = cache(async (workspaceId: string, key: string) => {
   const client = await createServerStorefrontApiClient();
   try {
     return await storefrontPolicy(client, workspaceId, key);
   } catch (err) {
-    if (err instanceof ApiError) return null;
+    // 422: an address that could not be a policy's.
+    if (err instanceof ApiError && (err.status === 404 || err.status === 422)) return null;
     throw err;
   }
 });

@@ -3,8 +3,10 @@ import { Alert, Button } from "@store-builder/ui";
 import { ApiError } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useWorkspace } from "@/context/WorkspaceContext";
+import { hasPermission } from "@/lib/permissions";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { Textarea } from "@/components/Textarea";
 import { useToast } from "@/components/Toast";
@@ -16,14 +18,6 @@ import {
   fillWhatsAppTemplate,
   type WhatsAppPlaceholder,
 } from "@/lib/whatsapp";
-
-/**
- * Role keys that can change the message: PATCH /workspaces/:id needs
- * website.edit, and this key orders.manage on top — only the owner and a
- * workspace manager hold both (SYSTEM_ROLES in the backend). Anyone else sees
- * it read-only; a 403 on save turns the card read-only too.
- */
-const EDITOR_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager"]);
 
 const STRINGS = {
   en: {
@@ -95,9 +89,10 @@ export function WhatsAppMessageSection() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const editable = EDITOR_ROLES.has(currentWorkspace?.role ?? "") && !forbidden;
+  const editable = hasPermission(currentWorkspace?.permissions, "website.edit") && hasPermission(currentWorkspace?.permissions, "orders.manage") && !forbidden;
   const current = saved ?? DEFAULT_WHATSAPP_TEMPLATE;
   const dirty = draft.trim() !== current.trim();
+  useReportDirty(editable && dirty);
   // One direction for the whole message: a line that is only "{items}" does not jump to the other side.
   const language = /[\u0600-\u06FF]/.test(draft) ? "ar" : "en";
   const dir = language === "ar" ? "rtl" : "ltr";

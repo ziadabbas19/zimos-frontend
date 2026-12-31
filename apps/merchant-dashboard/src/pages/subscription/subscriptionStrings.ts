@@ -4,6 +4,7 @@ import type { Messages } from "@/i18n/LocaleContext";
 export const SUBSCRIPTION_STRINGS = {
   en: {
     title: "My Plan",
+    refreshFailed: "Couldn't refresh this page, so this is what was loaded last.",
     tabsLabel: "My Plan sections",
     plansTab: "Plans",
     usageTab: "Usage",
@@ -104,6 +105,7 @@ export const SUBSCRIPTION_STRINGS = {
   },
   ar: {
     title: "خطتي",
+    refreshFailed: "تعذّر تحديث الصفحة، وهذا آخر ما تم تحميله.",
     tabsLabel: "أقسام خطتي",
     plansTab: "الخطط",
     usageTab: "الاستخدام",

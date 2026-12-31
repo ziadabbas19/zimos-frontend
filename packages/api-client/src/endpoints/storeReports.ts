@@ -124,7 +124,8 @@ export interface StoreReportSlowVariant {
 export interface StoreReportSlowStock {
   days: StoreReportSlowDays;
   currency: string;
-  totals: { variants: number; units: number; valueTiedUp: string; neverSold: number; withoutCost: number };
+  /** The cost figures are null for a member who may not read costs. */
+  totals: { variants: number; units: number; valueTiedUp: string | null; neverSold: number; withoutCost: number | null };
   /** Most money tied up first. */
   variants: StoreReportSlowVariant[];
 }

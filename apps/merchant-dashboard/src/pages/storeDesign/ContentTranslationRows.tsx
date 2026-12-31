@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@store-builder/ui";
 import { contentTranslationsList, contentTranslationsSave, type ContentEntity, type ContentTranslationItem, type StoreLocale } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { useReportDirty } from "@/lib/useUnsavedGuard";
+import { useReportDirty, useUnsavedGuard } from "@/lib/useUnsavedGuard";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { DataState } from "@/components/DataState";
 import { Textarea } from "@/components/Textarea";
@@ -38,16 +38,28 @@ const STRINGS = {
   },
 } satisfies Messages;
 
+/** Reads the list again when `version` moves (texts were filled in for the merchant), under what is being typed. */
+export function useReread(refresh: (opts: { silent: boolean }) => Promise<void>, version: number) {
+  const seen = useRef(version);
+  useEffect(() => {
+    if (seen.current === version) return;
+    seen.current = version;
+    void refresh({ silent: true });
+  }, [refresh, version]);
+}
+
 /**
  * The text of the live pages or funnels, or of the header and footer, one
  * card each: every sentence a shopper reads, with a box for it in the chosen
  * language. An empty box keeps the original.
  */
-export function ContentTranslationRows({ locale, kind, onSaved }: { locale: StoreLocale; kind: ContentEntity; onSaved: () => void }) {
+export function ContentTranslationRows({ locale, kind, version, onSaved }: { locale: StoreLocale; kind: ContentEntity; version: number; onSaved: () => void }) {
   const t = useT(STRINGS);
   const workspaceId = useWorkspaceId();
   const items = useAsync(() => contentTranslationsList(apiClient, workspaceId, kind, locale), [workspaceId, kind, locale]);
   const [open, setOpen] = useState<string | null>(null);
+  const { confirmLeave } = useUnsavedGuard();
+  useReread(items.refresh, version);
 
   return (
     <DataState
@@ -75,7 +87,7 @@ export function ContentTranslationRows({ locale, kind, onSaved }: { locale: Stor
                   </p>
                   <p className="text-xs text-ink-soft">{fmt(t.progress, { done, total: item.texts.length })}</p>
                 </div>
-                <Button size="sm" variant="outline" onClick={() => setOpen(isOpen ? null : item.entityId)} aria-expanded={isOpen}>
+                <Button size="sm" variant="outline" onClick={() => void confirmLeave().then((leave) => leave && setOpen(isOpen ? null : item.entityId))} aria-expanded={isOpen}>
                   {isOpen ? t.hide : t.show}
                 </Button>
               </div>

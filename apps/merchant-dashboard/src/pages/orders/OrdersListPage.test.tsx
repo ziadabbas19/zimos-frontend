@@ -1,10 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { screen, waitFor, within } from "@testing-library/react";
-import type { Order, OrderPipeline } from "@store-builder/api-client";
+import { act, screen, waitFor, within } from "@testing-library/react";
+import type { Order, OrderListResponse, OrderPipeline } from "@store-builder/api-client";
 import { api, authMock, fake, testUser, testWorkspace, workspaceMock } from "@/test/mocks";
 import { callsTo, fakeBackend } from "@/test/fakeBackend";
 import { renderWithProviders } from "@/test/renderWithProviders";
 import { OrdersListPage } from "./OrdersListPage";
+
+/** What the page runs on a live order event. */
+const live = vi.hoisted(() => ({ changed: () => undefined as unknown }));
+vi.mock("@/lib/liveUpdates", async (original) => ({
+  ...(await original<typeof import("@/lib/liveUpdates")>()),
+  useLiveEvents: (_id: unknown, _events: unknown, onEvent: () => unknown) => void (live.changed = onEvent),
+}));
 
 /**
  * The orders list: one toolbar, the stages as chips with their counts, rows
@@ -91,6 +98,24 @@ describe("OrdersListPage", () => {
 
     await screen.findByText("Customer p1");
     expect(screen.getByText("Pickup from the store")).toBeInTheDocument();
+  });
+
+  it("keeps the tick of an order a new one only pushed to the next page, and drops one that left the stage", async () => {
+    serve([]);
+    const page = (ids: string[]) => fake<OrderListResponse>({ orders: ids.map((id) => order(id)), nextCursor: "more" });
+    api.listOrders.mockResolvedValue(page(["a1", "a2", "a3"]));
+    const { user } = renderWithProviders(<OrdersListPage />);
+    for (const id of ["a2", "a3"]) await user.click(await screen.findByRole("checkbox", { name: `Select order ORD-${id}` }));
+
+    api.listOrders.mockResolvedValue(page(["a0", "a1", "a2"]));
+    act(() => live.changed());
+    expect(await screen.findByText("Customer a0")).toBeInTheDocument();
+    expect(within(bar()).getByText("2 orders selected")).toBeInTheDocument();
+
+    api.listOrders.mockResolvedValue(page(["a0", "a1", "b1"]));
+    act(() => live.changed());
+    expect(await screen.findByText("Customer b1")).toBeInTheDocument();
+    expect(within(bar()).getByText("1 order selected")).toBeInTheDocument();
   });
 
   it("changes the status of the ticked orders with the store's own courier, and sends nothing the API does not take", async () => {
@@ -215,6 +240,38 @@ describe("OrdersListPage", () => {
     const dialog = await screen.findByRole("dialog", { name: "Update tracking from a file" });
     expect(within(dialog).getByText(/Upload the CSV file your courier sent/)).toBeInTheDocument();
     expect(dialog.querySelector('input[type="file"]')).toHaveAttribute("accept", ".csv,text/csv");
+  });
+
+  it("keeps the orders loaded by Load more when the list is read again", async () => {
+    const pages: Record<string, unknown> = {
+      "": { orders: [order("a1"), order("a2")], nextCursor: "c1" },
+      c1: { orders: [order("a3"), order("a4")], nextCursor: "c2" },
+    };
+    serve([]);
+    api.listOrders.mockImplementation((async (_ws: string, params: { cursor?: string }) => pages[params.cursor ?? ""]) as never);
+    const { user } = renderWithProviders(<OrdersListPage />);
+    await screen.findByText("Customer a1");
+    await user.click(screen.getByRole("button", { name: "Load more" }));
+    await screen.findByText("Customer a4");
+
+    pages[""] = { orders: [order("a0"), order("a1")], nextCursor: "c1" };
+    pages.c1 = { orders: [order("a2"), order("a3")], nextCursor: "c2" };
+    await user.click(screen.getByRole("button", { name: "Tools" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Refresh" }));
+    expect(await screen.findByText("Customer a0")).toBeInTheDocument();
+    expect(screen.getByText("Customer a3")).toBeInTheDocument();
+  });
+
+  it("offers a role that only reads orders the papers, and nothing that changes them", async () => {
+    Object.assign(workspaceMock, { currentWorkspace: { ...testWorkspace, role: "stock_keeper", permissions: ["orders.view"], slug: "nile", settings: {} } });
+    serve([order("a1")]);
+    const { user } = renderWithProviders(<OrdersListPage />);
+    await screen.findByText("Customer a1");
+    expect(screen.queryByRole("link", { name: /new order|create order/i })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox", { name: /a1/ }));
+    const text = bar().textContent ?? "";
+    expect(text).not.toMatch(/status|ship|archive|tag/i);
+    expect(within(bar()).getAllByRole("button").length).toBeGreaterThan(0);
   });
 
   it("guides a store with no orders at all, and speaks formal Arabic", async () => {

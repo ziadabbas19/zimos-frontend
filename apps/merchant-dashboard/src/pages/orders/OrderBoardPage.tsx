@@ -28,6 +28,7 @@ import { markViewSource, useViewNavigate } from "@/lib/viewTransition";
 import { refreshWorkCounts } from "@/lib/workCounts";
 import { useNow } from "@/pages/confirmation/confirmationRoles";
 import { OrderQuickLook, orderTelHref } from "@/pages/home/today/OrderQuickLook";
+import { usePermission } from "@/lib/usePermission";
 import { moveNeedsDialog, movesBackQuietly } from "./detail/orderMoves";
 import { OrderFlag, copyText, orderRowElement, useOrderRowViews, type OrderRowView } from "./list/orderRow";
 import { useIsDesktop } from "./list/useIsDesktop";
@@ -228,7 +229,10 @@ export function OrderBoardPage() {
   const navigate = useViewNavigate();
   const desktop = useIsDesktop();
   // Dragging is the mouse's way; under a finger a long press is the card's menu, so the card is not draggable there.
-  const canDrag = useSyncExternalStore(subscribeFinePointer, hasFinePointer, () => true);
+  const finePointer = useSyncExternalStore(subscribeFinePointer, hasFinePointer, () => true);
+  // Moving a card changes its order's status: whoever may only read orders sees the board as it stands.
+  const canMove = usePermission("orders.manage");
+  const canDrag = finePointer && canMove;
   const now = useNow(60_000);
 
   const counts = useAsync<OrderPipeline>(() => apiClient.getOrderPipeline(workspaceId), [workspaceId]);
@@ -426,6 +430,7 @@ export function OrderBoardPage() {
       separatorBefore: !phone,
       onSelect: () => void copy(order.orderNumber, t.copiedOrder),
     });
+    if (!canMove) return items;
     items.push({
       id: "move",
       label: t.menuMove,
@@ -555,7 +560,7 @@ export function OrderBoardPage() {
             title={counts.data?.total === 0 ? t.emptyNoneTitle : t.emptyTitle}
             description={counts.data?.total === 0 ? undefined : t.emptyBody}
             action={
-              counts.data?.total === 0 ? (
+              counts.data?.total === 0 && canMove ? (
                 <Button asChild className={pill}>
                   <Link to="/orders/new">
                     <IconPlus className="size-4" aria-hidden />
@@ -599,6 +604,7 @@ export function OrderBoardPage() {
                   arrived={arrived}
                   dragging={dragging}
                   canDrag={canDrag}
+                  canMove={canMove}
                   now={now}
                   t={t}
                   menuFor={menuFor}
@@ -644,6 +650,7 @@ function BoardColumn({
   arrived,
   dragging,
   canDrag,
+  canMove,
   now,
   t,
   menuFor,
@@ -663,6 +670,7 @@ function BoardColumn({
   arrived: string | null;
   dragging: string | null;
   canDrag: boolean;
+  canMove: boolean;
   now: number;
   t: Strings;
   menuFor: (view: OrderRowView) => ContextMenuItem[];
@@ -808,24 +816,26 @@ function BoardColumn({
                         }
                         // The one action of a card on a board: move it.
                         action={
-                          <Button
-                            type="button"
-                            variant="outline"
-                            data-tone="quiet"
-                            aria-haspopup="dialog"
-                            aria-label={fmt(t.moveOrder, { number: order.orderNumber })}
-                            aria-busy={busy || undefined}
-                            disabled={busy}
-                            onClick={() => onAskMove(order)}
-                            title={t.move}
-                            className="zimos-row-action size-11 rounded-full p-0 pointer-fine:size-8"
-                          >
-                            {busy ? (
-                              <ZLoader size="sm" aria-hidden />
-                            ) : (
-                              <IconSwap className="size-4" aria-hidden />
-                            )}
-                          </Button>
+                          canMove && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              data-tone="quiet"
+                              aria-haspopup="dialog"
+                              aria-label={fmt(t.moveOrder, { number: order.orderNumber })}
+                              aria-busy={busy || undefined}
+                              disabled={busy}
+                              onClick={() => onAskMove(order)}
+                              title={t.move}
+                              className="zimos-row-action size-11 rounded-full p-0 pointer-fine:size-8"
+                            >
+                              {busy ? (
+                                <ZLoader size="sm" aria-hidden />
+                              ) : (
+                                <IconSwap className="size-4" aria-hidden />
+                              )}
+                            </Button>
+                          )
                         }
                         footer={view.flags.length > 0 ? view.flags.slice(0, 2).map((flag) => <OrderFlag key={flag.id} flag={flag} />) : undefined}
                         onOpen={() => onPeek(view)}

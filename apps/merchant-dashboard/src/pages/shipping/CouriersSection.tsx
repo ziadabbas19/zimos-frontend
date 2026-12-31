@@ -10,9 +10,11 @@ import {
   couriersList,
   type Courier,
 } from "@store-builder/api-client";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { HelpMark } from "@/components/HelpMark";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
@@ -40,6 +42,8 @@ const STRINGS = {
     save: "Save",
     cancel: "Cancel",
     remove: "Delete",
+    removeTitle: "Delete “{name}”?",
+    removeBody: "They leave the list, and can no longer be picked for an order.",
     removed: "Courier deleted.",
     legacyTitle: "Names already typed on orders",
     legacyHint: "Add one as a courier to link its earlier orders.",
@@ -63,6 +67,8 @@ const STRINGS = {
     save: "حفظ",
     cancel: "إلغاء",
     remove: "حذف",
+    removeTitle: "حذف «{name}»؟",
+    removeBody: "يخرج من القائمة، ولا يمكن اختياره للطلبات بعد ذلك.",
     removed: "تم حذف المندوب.",
     legacyTitle: "أسماء مكتوبة على طلبات سابقة",
     legacyHint: "أضف الاسم كمندوب لربط طلباته السابقة به.",
@@ -89,6 +95,9 @@ export function CouriersSection() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<{ id: string; name: string; phone: string } | null>(null);
+  const [removing, setRemoving] = useState<Courier | null>(null);
+  const edited = editing && data.data?.couriers.find((c) => c.id === editing.id);
+  useReportDirty(Boolean(name.trim() || phone.trim() || (edited && (editing.name !== edited.name || editing.phone !== (edited.phone ?? "")))));
 
   async function run(action: () => Promise<string | null>) {
     if (busy) return;
@@ -164,7 +173,7 @@ export function CouriersSection() {
           >
             {c.active ? t.switchOff : t.switchOn}
           </Button>
-          <IconButton icon={IconDelete} label={t.remove} variant="outline" disabled={busy} onClick={() => run(async () => (await courierDelete(apiClient, workspaceId, c.id), t.removed))} />
+          <IconButton icon={IconDelete} label={t.remove} variant="outline" disabled={busy} onClick={() => setRemoving(c)} />
         </div>
       </li>
     );
@@ -211,6 +220,19 @@ export function CouriersSection() {
           </>
         )}
       </DataState>
+      <ConfirmDialog
+        open={removing !== null}
+        title={fmt(t.removeTitle, { name: removing?.name ?? "" })}
+        description={t.removeBody}
+        confirmLabel={t.remove}
+        cancelLabel={t.cancel}
+        destructive
+        onCancel={() => setRemoving(null)}
+        onConfirm={async () => {
+          if (removing) await run(async () => (await courierDelete(apiClient, workspaceId, removing.id), t.removed));
+          setRemoving(null);
+        }}
+      />
     </section>
   );
 }

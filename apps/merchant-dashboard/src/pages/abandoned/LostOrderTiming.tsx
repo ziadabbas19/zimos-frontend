@@ -16,9 +16,8 @@ import { IconLock } from "@/components/icons";
 import { Sheet } from "@/components/Sheet";
 import { useToast } from "@/components/Toast";
 import { useWorkspace } from "@/context/WorkspaceContext";
+import { hasPermission } from "@/lib/permissions";
 
-/** System roles carrying workspace.manage, which the setting needs (fraud_rules, workspaceService.js). */
-const EDITOR_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager"]);
 const PRESETS = [15, 30, 60, 180] as const;
 const { min: MIN, max: MAX } = LOST_ORDER_ABANDON_MINUTES_RANGE;
 
@@ -92,7 +91,7 @@ export function LostOrderTimingSheet({
   const formId = useId();
   const { currentWorkspace, refresh } = useWorkspace();
   const [forbidden, setForbidden] = useState(false);
-  const editable = EDITOR_ROLES.has(currentWorkspace?.role ?? "") && !forbidden;
+  const editable = hasPermission(currentWorkspace?.permissions, "website.edit") && hasPermission(currentWorkspace?.permissions, "workspace.manage") && !forbidden;
   const inForce = minutes ?? LOST_ORDER_DEFAULT_ABANDON_MINUTES;
 
   const [value, setValue] = useState(String(inForce));

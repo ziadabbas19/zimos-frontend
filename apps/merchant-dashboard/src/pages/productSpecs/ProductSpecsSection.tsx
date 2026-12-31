@@ -15,7 +15,7 @@ import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
-import { canManageProducts, canViewProducts } from "@/lib/productAccess";
+import { hasPermission } from "@/lib/permissions";
 import { useT } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { SectionSaveBar } from "@/pages/catalog/product/saveQueue";
@@ -34,7 +34,7 @@ import { SPEC_STRINGS, specKeyName } from "./specStrings";
 export function ProductSpecsSection({ productId }: { productId: string }) {
   const workspaceId = useWorkspaceId();
   const { currentWorkspace } = useWorkspace();
-  const canView = canViewProducts(currentWorkspace?.role);
+  const canView = hasPermission(currentWorkspace?.permissions, "products.view");
   const loaded = useAsync(async () => {
     if (!canView) return null;
     try {
@@ -54,7 +54,7 @@ export function ProductSpecsSection({ productId }: { productId: string }) {
       productId={productId}
       keys={loaded.data.keys}
       initial={loaded.data.values}
-      canManage={canManageProducts(currentWorkspace?.role)}
+      canManage={hasPermission(currentWorkspace?.permissions, "products.manage")}
       onReload={() => loaded.refresh({ silent: true })}
     />
   );

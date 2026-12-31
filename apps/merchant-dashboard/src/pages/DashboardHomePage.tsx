@@ -6,13 +6,11 @@ import { useWorkspace } from "@/context/WorkspaceContext";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useAsync } from "@/lib/useAsync";
 import { apiClient } from "@/lib/apiClient";
-import { fetchOrderStats } from "@/lib/orderStats";
 import { isPermissionError } from "@/lib/errors";
 import { HELP_CHAT_ENABLED } from "@/lib/features";
-import { formatMoney } from "@/lib/format";
 import { rangeWindows } from "@/lib/analytics";
 import { warm } from "@/lib/requestCache";
-import { canViewAnalytics } from "@/lib/analyticsAccess";
+import { hasAnyPermission, hasPermission } from "@/lib/permissions";
 import { AssistantsCard, useAssistantsCard } from "@/pages/home/AssistantsCard";
 import { HomeNumbers } from "@/pages/home/HomeNumbers";
 import { LiveHead } from "@/pages/home/LiveHead";
@@ -24,7 +22,7 @@ import { ZimosBanner } from "@/pages/home/ZimosBanner";
 import { HelpHome } from "@/components/help/HelpHome";
 import { LockedOrdersBanner } from "@/components/OrdersLock";
 import { PushPrompt } from "@/components/push/PushPrompt";
-import { fmt, useCommon, useT, type Messages } from "@/i18n/LocaleContext";
+import { useCommon, useT, type Messages } from "@/i18n/LocaleContext";
 
 const STRINGS = {
   en: {
@@ -32,20 +30,16 @@ const STRINGS = {
     loadError: "Couldn't load your store stats right now.",
     empty: "No orders yet.",
     totalOrders: "Total orders",
-    totalRevenue: "Total revenue",
     awaitingConfirmation: "Awaiting confirmation",
-    unfulfilled: "Unfulfilled",
-    basedOnRecent: "Based on the most recent {count} orders",
+    readyToShip: "Ready to ship",
   },
   ar: {
     home: "الرئيسية",
     loadError: "تعذّر تحميل إحصائيات متجرك الآن.",
     empty: "لا توجد طلبات بعد.",
     totalOrders: "إجمالي الطلبات",
-    totalRevenue: "إجمالي الإيرادات",
     awaitingConfirmation: "بانتظار التأكيد",
-    unfulfilled: "غير مُنفّذة",
-    basedOnRecent: "بناءً على أحدث {count} طلب",
+    readyToShip: "جاهزة للشحن",
   },
 } satisfies Messages;
 
@@ -74,15 +68,15 @@ function readFirstPeriod(workspaceId: string): Promise<InsightsOverview | null> 
  * (SoldOutSellers). Under them Zimos's own word to the merchant (ZimosBanner)
  * and the help assistant, open on the page (HelpHome). Every list and table is Analytics' to show, and the work
  * that waits is on the menu's badges. Without it — a role that can't read
- * analytics, or a custom role the server refuses — the order roll-up this page
- * always showed, with the confirmation queue's own count.
+ * analytics, or a custom role the server refuses — how many orders there are
+ * and how many wait, as the Orders page counts them, and no money.
  */
 export function DashboardHomePage() {
   const { currentWorkspace } = useWorkspace();
   const workspaceId = useWorkspaceId();
   const t = useT(STRINGS);
   const common = useCommon();
-  const analyticsAllowed = canViewAnalytics(currentWorkspace?.role);
+  const analyticsAllowed = hasPermission(currentWorkspace?.permissions, "analytics.view");
 
   // The page's own numbers, on its first period: whether this member may read analytics, and whether the store has
   // orders yet, are in that one answer. Null: analytics are not available to this role, so the fallback shows.
@@ -98,21 +92,21 @@ export function DashboardHomePage() {
 
   // Both only once analytics are known to be unavailable. Awaiting = not finished yet: waiting for a call, or someone on it.
   const rollUp = !summary.loading && !withAnalytics;
+  const mayConfirm = hasAnyPermission(currentWorkspace?.permissions, ["orders.confirm", "orders.manage"]);
   const queue = useAsync(
     () =>
-      rollUp
+      rollUp && mayConfirm
         ? apiClient
             .getConfirmationQueueCounts(workspaceId)
             .then((counts) => counts.pending + counts.inProgress)
             .catch(() => null)
         : Promise.resolve(null),
-    [workspaceId, rollUp]
+    [workspaceId, rollUp, mayConfirm]
   );
-
-  // This walks the order list.
-  const legacy = useAsync(
-    () => (rollUp ? fetchOrderStats(workspaceId) : Promise.resolve(null)),
-    [workspaceId, rollUp]
+  const mayReadOrders = hasPermission(currentWorkspace?.permissions, "orders.view");
+  const orders = useAsync(
+    () => (rollUp && mayReadOrders ? apiClient.getOrderPipeline(workspaceId) : Promise.resolve(null)),
+    [workspaceId, rollUp, mayReadOrders]
   );
 
   // What the page's parts (SetupGuideCard, StoreHealth, the funnel filter)
@@ -126,8 +120,8 @@ export function DashboardHomePage() {
     });
   }, [workspaceId, analyticsAllowed]);
 
-  const loading = summary.loading || (!withAnalytics && legacy.loading);
-  const error = summary.error ?? (!withAnalytics ? legacy.error : null);
+  const loading = summary.loading || (!withAnalytics && orders.loading);
+  const error = summary.error ?? (!withAnalytics ? orders.error : null);
   // The chart's place is kept while it loads, so the work under it does not jump.
   const status = loading ? (
     <div className={cn("flex items-center justify-center text-ink-soft", analyticsAllowed ? "min-h-[22rem]" : "min-h-[7rem]")}>
@@ -142,7 +136,7 @@ export function DashboardHomePage() {
         onClick={() => {
           void summary.refresh();
           void queue.refresh();
-          if (!withAnalytics) void legacy.refresh();
+          if (!withAnalytics) void orders.refresh();
         }}
       >
         {common.retry}
@@ -169,22 +163,16 @@ export function DashboardHomePage() {
         <div className="mt-6">
           {!analyticsAllowed && status ? (
             status
-          ) : legacy.data && legacy.data.totalOrders === 0 ? (
+          ) : orders.data?.total === 0 ? (
             <div className="rounded-[var(--radius-card)] border border-dashed border-line px-6 py-10 text-center text-sm text-ink-soft">
               {t.empty}
             </div>
-          ) : legacy.data ? (
-            <>
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                <LegacyStatCard label={t.totalOrders} value={legacy.data.totalOrders} />
-                <LegacyStatCard label={t.totalRevenue} value={formatMoney(legacy.data.totalRevenue, legacy.data.currency)} />
-                <LegacyStatCard label={t.awaitingConfirmation} value={queue.data ?? "—"} to="/confirmation-queue" />
-                <LegacyStatCard label={t.unfulfilled} value={legacy.data.unfulfilledCount} to="/orders" />
-              </div>
-              {legacy.data.reachedCap && (
-                <p className="mt-2 text-xs text-ink-soft">{fmt(t.basedOnRecent, { count: legacy.data.cap })}</p>
-              )}
-            </>
+          ) : orders.data ? (
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+              <LegacyStatCard label={t.totalOrders} value={orders.data.total} to="/orders" />
+              {mayConfirm && <LegacyStatCard label={t.awaitingConfirmation} value={queue.data ?? "—"} to="/confirmation-queue" />}
+              <LegacyStatCard label={t.readyToShip} value={orders.data.stages.ready_to_ship} to="/orders?stage=ready_to_ship" />
+            </div>
           ) : null}
         </div>
       )}

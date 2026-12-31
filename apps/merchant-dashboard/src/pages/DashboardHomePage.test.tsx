@@ -151,9 +151,9 @@ describe("DashboardHomePage", () => {
     expect(api.getWebAnalyticsStats).not.toHaveBeenCalled();
   });
 
-  it("falls back to the order roll-up for a role without analytics, and asks for no analytics", async () => {
+  it("shows a role without analytics how many orders wait, with no money and without reading the orders", async () => {
     api.getConfirmationQueueCounts.mockResolvedValue(queue);
-    api.listOrders.mockResolvedValue({ orders: [order], nextCursor: null });
+    api.getOrderPipeline.mockResolvedValue(fake({ stages: { ready_to_ship: 4 }, total: 1250 }));
 
     renderWithProviders(<DashboardHomePage />, {
       route: "/",
@@ -162,15 +162,19 @@ describe("DashboardHomePage", () => {
 
     expect(await screen.findByText("Total orders")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Awaiting confirmation/ })).toHaveTextContent("5");
+    expect(screen.getByRole("link", { name: /Total orders/ })).toHaveTextContent("1250");
+    expect(screen.getByRole("link", { name: /Ready to ship/ })).toHaveTextContent("4");
+    expect(screen.queryByText(/revenue/i)).not.toBeInTheDocument();
+    expect(api.listOrders).not.toHaveBeenCalled();
     expect(api.getAnalyticsSummary).not.toHaveBeenCalled();
     expect(api.getFunnelAnalytics).not.toHaveBeenCalled();
     // Nor what the overview's parts would read.
     expect(api.request).not.toHaveBeenCalledWith(expect.stringMatching(/\/setup-guide$|\/funnels$|\/analytics\/overview\?/));
   });
 
-  it("falls back to the order roll-up when the server refuses this member the analytics", async () => {
+  it("falls back to the orders' counts when the server refuses this member the analytics", async () => {
     api.getConfirmationQueueCounts.mockResolvedValue(queue);
-    api.listOrders.mockResolvedValue({ orders: [order], nextCursor: null });
+    api.getOrderPipeline.mockResolvedValue(fake({ stages: { ready_to_ship: 4 }, total: 12 }));
     serveRequests(() => Promise.reject(new ApiError("Forbidden", 403, "FORBIDDEN", {})));
 
     renderWithProviders(<DashboardHomePage />, { route: "/" });

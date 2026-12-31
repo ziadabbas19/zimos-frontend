@@ -4,6 +4,7 @@ import type { StoreHoursPeriod, StoreHoursSettings } from "@store-builder/api-cl
 import { hoursProblem, MAX_PERIODS, periodsOf, toSavedDay } from "./storeHoursPeriods";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { useAsync } from "@/lib/useAsync";
 import { useErrorMessage } from "@/lib/errorMessages";
 import { useT, type Messages } from "@/i18n/LocaleContext";
@@ -128,6 +129,9 @@ function HoursForm({ initialHours, initialEta, onSaved }: { initialHours: StoreH
   const [eta, setEta] = useState(initialEta ? String(initialEta) : "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const form = JSON.stringify([hours, eta]);
+  const [savedForm, setSavedForm] = useState(form);
+  useReportDirty(form !== savedForm);
 
   const setDay = (index: number, patch: Partial<StoreHoursSettings["days"][number]>) =>
     setHours((prev) => ({ ...prev, days: prev.days.map((d, i) => (i === index ? { ...d, ...patch } : d)) }));
@@ -157,6 +161,7 @@ function HoursForm({ initialHours, initialEta, onSaved }: { initialHours: StoreH
         deliveryEtaMinutes: minutes,
       });
       toast.success(t.saved);
+      setSavedForm(form);
       await onSaved();
     } catch (err) {
       setError(errorMessage(err));

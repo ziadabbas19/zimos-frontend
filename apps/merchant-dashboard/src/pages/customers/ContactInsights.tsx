@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { IconAccount, IconClose } from "@/components/icons";
-import { Button } from "@store-builder/ui";
+import { Button, cn } from "@store-builder/ui";
 import { contactsGet, contactsSetTags } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { BrandMark } from "@/components/BrandMark";
@@ -15,6 +15,7 @@ import { Section } from "@/components/Section";
 import { StatusBadge } from "@/components/StatusBadge";
 import { TextField } from "@/components/Field";
 import { useToast } from "@/components/Toast";
+import { usePermission } from "@/lib/usePermission";
 import { CONTACT_STRINGS, parseTagInput } from "./contactStrings";
 import { DeliveryRateBar } from "./DeliveryRateBar";
 
@@ -72,6 +73,8 @@ export function ContactInsights({ customerId }: { customerId: string }) {
   const detail = useAsync(() => contactsGet(apiClient, workspaceId, customerId), [workspaceId, customerId]);
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
+  const canManage = usePermission("customers.manage");
+  const canOpenInbox = usePermission("orders.confirm");
 
   // The page around this section already shows loading and errors.
   if (!detail.data) return null;
@@ -133,34 +136,38 @@ export function ContactInsights({ customerId }: { customerId: string }) {
         <div className="mt-2 flex flex-wrap gap-1.5">
           {contact.tags.length === 0 && <span className="text-sm text-ink-soft">{t.noTags}</span>}
           {contact.tags.map((tag) => (
-            <span key={tag} className="inline-flex items-center gap-1 rounded-full border border-line bg-paper py-0.5 ps-2.5 pe-1 text-sm text-ink">
+            <span key={tag} className={cn("inline-flex items-center gap-1 rounded-full border border-line bg-paper py-0.5 ps-2.5 text-sm text-ink", canManage ? "pe-1" : "pe-2.5")}>
               <bdi>{tag}</bdi>
-              <button
-                type="button"
-                disabled={saving}
-                aria-label={t.removeTag.replace("{tag}", tag)}
-                onClick={() => void saveTags(contact.tags.filter((other) => other !== tag))}
-                className="flex size-5 cursor-pointer items-center justify-center rounded-full text-ink-soft hover:bg-line hover:text-ink"
-              >
-                <IconClose className="size-3" aria-hidden />
-              </button>
+              {canManage && (
+                <button
+                  type="button"
+                  disabled={saving}
+                  aria-label={t.removeTag.replace("{tag}", tag)}
+                  onClick={() => void saveTags(contact.tags.filter((other) => other !== tag))}
+                  className="flex size-5 cursor-pointer items-center justify-center rounded-full text-ink-soft hover:bg-line hover:text-ink"
+                >
+                  <IconClose className="size-3" aria-hidden />
+                </button>
+              )}
             </span>
           ))}
         </div>
-        <form onSubmit={addTags} className="mt-3 flex max-w-md items-end gap-2">
-          <TextField
-            className="flex-1"
-            label={t.addTag}
-            labelHidden
-            placeholder={t.addTagPlaceholder}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            maxLength={200}
-          />
-          <Button type="submit" variant="outline" disabled={saving || !draft.trim()}>
-            {t.add}
-          </Button>
-        </form>
+        {canManage && (
+          <form onSubmit={addTags} className="mt-3 flex max-w-md items-end gap-2">
+            <TextField
+              className="flex-1"
+              label={t.addTag}
+              labelHidden
+              placeholder={t.addTagPlaceholder}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              maxLength={200}
+            />
+            <Button type="submit" variant="outline" disabled={saving || !draft.trim()}>
+              {t.add}
+            </Button>
+          </form>
+        )}
       </div>
 
       {submissions.length > 0 && (
@@ -187,7 +194,7 @@ export function ContactInsights({ customerId }: { customerId: string }) {
         </div>
       )}
 
-      {conversationId && (
+      {canOpenInbox && conversationId && (
         <div className="mt-5 border-t border-line pt-4">
           <Link to={`/inbox?conversation=${conversationId}`} className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
             <BrandMark code="whatsapp" className="size-4" />

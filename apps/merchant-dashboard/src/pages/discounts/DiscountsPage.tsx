@@ -12,6 +12,7 @@ import { fmt, useT } from "@/i18n/LocaleContext";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import type { ContextMenuItem } from "@/components/ContextMenu";
 import { DataState } from "@/components/DataState";
+import { RefreshFailed } from "@/components/RefreshFailed";
 import { EmptyState } from "@/components/EmptyState";
 import { useToast } from "@/components/Toast";
 import { ChipRow, ListSheet, ListSkeleton, ListToolbar, type ChipItem } from "@/components/list";
@@ -300,6 +301,7 @@ export function DiscountsPage() {
         {withTools && (
           <ChipRow items={chipItems} value={status} onChange={(next) => setParam("status", next === "all" ? null : next)} label={t.statusLabel} countsLoading={list.loading} />
         )}
+        <RefreshFailed list={list} />
         {/* The search and its rows in one card, as on every list. */}
         {withTools ? (
           <ListSheet

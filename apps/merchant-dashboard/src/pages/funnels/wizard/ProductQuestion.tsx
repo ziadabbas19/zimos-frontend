@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Button } from "@store-builder/ui";
 import type { Offer, Product } from "@store-builder/api-client";
-import { apiClient } from "@/lib/apiClient";
+import { listAllProducts } from "@/lib/allProducts";
 import { formatMoney } from "@/lib/format";
 import { fmt } from "@/i18n/LocaleContext";
 import { IconArrowRight, IconFunnels, IconKey, IconProductAdd, IconWarning } from "@/components/icons";
@@ -14,25 +14,13 @@ import type { WizardStrings } from "./wizardStrings";
 
 /** How many products the list draws at once; typing a name narrows it to the rest. */
 const SHOWN = 40;
-const PAGES = 3;
 
 /**
- * The store's active products for the first question: the call the wizard
- * always made (active, a hundred at a time), followed for a few pages so the
- * search below — which filters in the browser, as the offers screens do —
- * reaches a bigger catalogue.
+ * The store's active products for the first question: the search below filters
+ * them in the browser, as the offers screens do.
  */
-export async function loadWizardProducts(workspaceId: string): Promise<Product[]> {
-  const products: Product[] = [];
-  let cursor: string | undefined;
-  for (let page = 0; page < PAGES; page++) {
-    const res = await apiClient.listProducts(workspaceId, { status: "active", limit: 100, cursor });
-    products.push(...res.products);
-    if (!res.nextCursor) break;
-    cursor = res.nextCursor;
-  }
-  return products;
-}
+export const loadWizardProducts = (workspaceId: string): Promise<Product[]> =>
+  listAllProducts(workspaceId, { status: "active" }).then((all) => all.products);
 
 /** The product's active offers, main one first (what the order form sells with). */
 export function activeOffersOf(product: Product | null): Offer[] {

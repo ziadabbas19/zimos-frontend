@@ -14,6 +14,7 @@ import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { getFieldErrors } from "@/lib/errors";
 import { useErrorMessage } from "@/lib/errorMessages";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { majorToMinor, minorToMajorInput } from "@/lib/format";
 import { AI_ENABLED } from "@/lib/features";
 import { AiDescriptionButton } from "./AiDescriptionButton";
@@ -224,6 +225,13 @@ export function ProductDetailsForm({ mode, product, onCreated, onSaved }: Props)
       tagList(tags).join() !== tagList(saved.tags).join() ||
       shippingMode !== saved.shippingMode ||
       (shippingMode === "extra_fee" && extraFee.trim() !== saved.extraFee));
+
+  // An edit is reported by the page's save bar (saveQueue); a product being made has no bar yet.
+  useReportDirty(
+    isCreate &&
+      !saving &&
+      ([name, description, tags, price, compareAt, sku, stock, weight].some((text) => text.trim() !== "") || media.length > 0 || imagesUploading > 0)
+  );
 
   function discard() {
     setName(saved.name);

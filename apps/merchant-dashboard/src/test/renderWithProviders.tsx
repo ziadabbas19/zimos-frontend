@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { LocaleProvider, type Locale } from "@/i18n/LocaleContext";
 import { ToastProvider } from "@/components/Toast";
 import { LocationProbe } from "./LocationProbe";
+import { SYSTEM_ROLE_PERMISSIONS } from "./systemRoles";
 import { authMock, workspaceMock, type AuthMock, type WorkspaceMock } from "./mocks";
 
 export interface RenderOptions {
@@ -29,6 +30,11 @@ export function renderWithProviders(
   localStorage.setItem("zimos.locale", locale);
   if (auth) Object.assign(authMock, auth);
   if (workspace) Object.assign(workspaceMock, workspace);
+  // A store given with a system role gets what the store list sends for that role.
+  const store = workspaceMock.currentWorkspace;
+  if (store?.role && !store.permissions && SYSTEM_ROLE_PERMISSIONS[store.role]) {
+    workspaceMock.currentWorkspace = { ...store, permissions: [...SYSTEM_ROLE_PERMISSIONS[store.role]] };
+  }
 
   const user = userEvent.setup();
   const content = path ? (

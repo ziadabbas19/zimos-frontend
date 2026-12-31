@@ -23,14 +23,14 @@ const TAKE_ME = /^(?:(?:عايز|عاوز|ممكن|لو سمحت|please|can you|
 export const asksForPlace = (typed: string) => TAKE_ME.test(foldText(typed));
 
 /** The places a message names, closest first: only those this member's role opens. */
-export function matchPlaces(typed: string, role: string | null | undefined, permissions: readonly string[] | null | undefined, limit = 3): SearchHit[] {
+export function matchPlaces(typed: string, permissions: readonly string[] | null | undefined, limit = 3): SearchHit[] {
   const words = foldText(typed)
     .split(" ")
     .filter((word) => word.length > 1 && !AROUND.has(word))
     // The letters Arabic joins to a name: للدومين, بالشحن.
     .map((word) => word.replace(/^(?:لل|بال|وال)(?=.{3})/, ""));
   if (words.length === 0) return [];
-  const open = SEARCH_INDEX.filter((entry) => isEntryShown(entry, role, permissions));
+  const open = SEARCH_INDEX.filter((entry) => isEntryShown(entry, permissions));
   // Named by its title or its other names; a word met only in a description is no match.
   const named = (asked: string[]) => searchEntries(asked.join(" "), open).filter((hit) => hit.score >= 70);
   const hits = named(words);

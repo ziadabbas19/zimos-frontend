@@ -19,11 +19,12 @@ import { Alert, Button, Input } from "@store-builder/ui";
 import type { Customer, CustomerAddress, Order } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
+import { useReportDirty } from "@/lib/useUnsavedGuard";
 import { useAsync } from "@/lib/useAsync";
 import { getErrorMessage, getFieldErrors } from "@/lib/errors";
 import { PageHeader } from "@/components/PageHeader";
 import { DataState } from "@/components/DataState";
-import { Modal } from "@/components/Modal";
+import { FormModal } from "@/components/FormModal";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { TextField, Field } from "@/components/Field";
 import { ToneIcon } from "@/components/IconTile";
@@ -36,6 +37,8 @@ import { ContactInsights } from "./ContactInsights";
 import { formValue } from "@/components/OrdersLock";
 import { IconContacts, IconOrders, IconPlace, IconUserBlocked } from "@/components/icons";
 import { hasConfirmation } from "@/pages/orders/orderLabels";
+import { usePermission } from "@/lib/usePermission";
+import { ViewOnly } from "@/components/ViewOnly";
 
 const STRINGS = {
   en: {
@@ -177,6 +180,7 @@ export function CustomerDetailPage() {
   );
   const customer = detail.data;
   const reload = () => detail.refresh({ silent: true });
+  const canManage = usePermission("customers.manage");
 
   return (
     <div className="max-w-6xl space-y-6">
@@ -206,7 +210,9 @@ export function CustomerDetailPage() {
                   {t.lockedNote}
                 </p>
               ) : (
-                <ContactForm customer={customer} onSaved={reload} />
+                <ViewOnly may={canManage}>
+                  <ContactForm customer={customer} onSaved={reload} />
+                </ViewOnly>
               )}
               <OrderHistorySection customer={customer} />
               <AddressesSection customer={customer} onChanged={reload} />
@@ -219,7 +225,7 @@ export function CustomerDetailPage() {
               {CUSTOMER_REFERRALS_ENABLED && <CustomerInvitesCard customerId={customer.id} />}
               {/* The customer's RFM group: how recently, how often and how much they buy (lib/features). */}
               {STORE_REPORTS_ENABLED && <CustomerRfmCard customerId={customer.id} />}
-              {customer.contactLocked !== true && <BlacklistSection customer={customer} onChanged={reload} />}
+              {canManage && customer.contactLocked !== true && <BlacklistSection customer={customer} onChanged={reload} />}
             </div>
           </div>
         )}
@@ -328,6 +334,9 @@ function ContactForm({ customer, onSaved }: { customer: Customer; onSaved: () =>
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const form = JSON.stringify([fullName.trim(), email.trim(), alternatePhone.trim(), marketingConsent]);
+  const [savedForm, setSavedForm] = useState(form);
+  useReportDirty(form !== savedForm);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -341,6 +350,7 @@ function ContactForm({ customer, onSaved }: { customer: Customer; onSaved: () =>
         alternatePhone: alternatePhone.trim() || null,
         marketingConsent,
       });
+      setSavedForm(form);
       toast.success(t.customerUpdated);
       onSaved();
     } catch (err) {
@@ -522,7 +532,7 @@ function AddressesSection({
   const [target, setTarget] = useState<CustomerAddress | "new" | null>(null);
   const addresses = customer.addresses ?? [];
   // A hidden customer's addresses show hidden and are not edited (the API refuses it too).
-  const editable = customer.contactLocked !== true;
+  const editable = usePermission("customers.manage") && customer.contactLocked !== true;
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line p-5">
@@ -566,7 +576,7 @@ function AddressesSection({
         </ul>
       )}
 
-      <Modal
+      <FormModal
         open={target !== null}
         onClose={() => setTarget(null)}
         title={target === "new" ? t.addAddress : t.editAddress}
@@ -583,7 +593,7 @@ function AddressesSection({
             }}
           />
         )}
-      </Modal>
+      </FormModal>
     </section>
   );
 }

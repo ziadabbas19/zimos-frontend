@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useId, useState, type FormEvent } from "react";
-import type { ShopperManualPayment, StorefrontManualMethod } from "@store-builder/api-client";
+import { ApiError, type ShopperManualPayment, type StorefrontManualMethod } from "@store-builder/api-client";
 import { CheckIcon, CopyIcon } from "@/components/Icons";
 import { btnPrimary, btnSecondary, card, input, label } from "@/components/ui";
+import { getOrderSnapshot } from "@/lib/commerce";
+import { toLatinDigits } from "@/lib/egypt";
 import { useCopy, useStore } from "@/lib/StoreContext";
 import { getPaymentToken } from "@/lib/payments";
 import { createStorefrontApiClient } from "@/lib/apiClient";
@@ -30,6 +32,8 @@ const TEXT = {
     badFile: "اختر صورة JPG أو PNG أو WebP أقل من ١٥ ميجابايت.",
     needFile: "اختر صورة التحويل.",
     failed: "تعذّر إرسال الإثبات. حاول مرة أخرى.",
+    loadFailed: "تعذّر تحميل بيانات الدفع.",
+    retry: "حاول مرة أخرى",
     statusTitle: "الدفع",
     awaiting_proof: "في انتظار صورة التحويل.",
     submitted: "استلمنا إثبات الدفع، وستتم مراجعته قريبًا.",
@@ -59,6 +63,8 @@ const TEXT = {
     badFile: "Choose a JPG, PNG or WebP image under 15 MB.",
     needFile: "Choose the payment screenshot.",
     failed: "We couldn't send the proof. Try again.",
+    loadFailed: "The payment details didn't load.",
+    retry: "Try again",
     statusTitle: "Payment",
     awaiting_proof: "Waiting for your payment screenshot.",
     submitted: "We received your payment proof. It will be reviewed shortly.",
@@ -88,6 +94,8 @@ const TEXT = {
     badFile: "Choisissez une image JPG, PNG ou WebP de moins de 15 Mo.",
     needFile: "Choisissez la capture du paiement.",
     failed: "Impossible d'envoyer la preuve. Veuillez réessayer.",
+    loadFailed: "Les informations de paiement ne se sont pas chargées.",
+    retry: "Réessayer",
     statusTitle: "Paiement",
     awaiting_proof: "En attente de la capture de votre paiement.",
     submitted: "Nous avons reçu votre preuve de paiement. Elle sera vérifiée sous peu.",
@@ -181,7 +189,7 @@ export function ProofFields({
           maxLength={60}
           className={input}
           value={value.payerNumber}
-          onChange={(e) => onChange({ ...value, payerNumber: e.target.value })}
+          onChange={(e) => onChange({ ...value, payerNumber: toLatinDigits(e.target.value) })}
           aria-invalid={errors?.payerNumber ? true : undefined}
           aria-describedby={`${idPrefix}-payer-hint`}
         />
@@ -236,6 +244,8 @@ export function ManualPaymentStatus({ workspaceId, orderId }: { workspaceId: str
   const [errors, setErrors] = useState<{ payerNumber?: string; file?: string }>({});
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [tries, setTries] = useState(0);
   const token = typeof window === "undefined" ? null : getPaymentToken(workspaceId, orderId);
 
   useEffect(() => {
@@ -244,14 +254,37 @@ export function ManualPaymentStatus({ workspaceId, orderId }: { workspaceId: str
     client
       .getShopperManualPayment(workspaceId, orderId, token)
       .then((p) => live && setPayment(p))
-      .catch(() => {
-        /* not a manual order, or not this browser's */
+      .catch((err) => {
+        // Not a manual order, or not this browser's.
+        if (!live || (err instanceof ApiError && err.status === 404)) return;
+        // An order this phone knows was paid another way has nothing to show here.
+        const paidBy = getOrderSnapshot(workspaceId, orderId)?.paymentMethod;
+        if (!paidBy || paidBy === "bank_transfer") setLoadFailed(true);
       });
     return () => {
       live = false;
     };
-  }, [client, workspaceId, orderId, token]);
+  }, [client, workspaceId, orderId, token, tries]);
 
+  if (!payment && loadFailed) {
+    return (
+      <section className={`${card} mt-6 space-y-3 p-5`}>
+        <p role="alert" className="text-sm text-ink">
+          {text.loadFailed}
+        </p>
+        <button
+          type="button"
+          className={btnSecondary}
+          onClick={() => {
+            setLoadFailed(false);
+            setTries((n) => n + 1);
+          }}
+        >
+          {text.retry}
+        </button>
+      </section>
+    );
+  }
   if (!payment || !token) return null;
 
   async function send(e: FormEvent) {

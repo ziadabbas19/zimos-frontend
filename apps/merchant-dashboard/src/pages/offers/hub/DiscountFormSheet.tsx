@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type FormEvent, type SyntheticEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Alert, Button, Input, Label } from "@store-builder/ui";
 import type { CreateDiscountPayload, Discount, DiscountType, UpdateDiscountPayload } from "@store-builder/api-client";
 import { IconArchive, IconLink, IconMagic, IconPause, IconPlay, IconReports } from "@/components/icons";
@@ -21,7 +21,7 @@ import { CouponLinkDialog } from "@/pages/discounts/CouponLinkDialog";
 import { DiscountResultsPanel, type DiscountResults } from "@/pages/discounts/DiscountResults";
 import { DiscountPreview } from "./DiscountPreview";
 import { DISCOUNT_STRINGS, DISCOUNT_TYPES, STATUS_LABEL, TYPE_LABEL, displayStatus, generateCode } from "./discountModel";
-import { asciiDigits, joinStamp, parsePhones, readControls, scheduleOf, splitStamp } from "./couponControls";
+import { asciiDigits, endsBeforeStart, joinStamp, parsePhones, readControls, scheduleOf, splitStamp } from "./couponControls";
 import {
   AudienceFields,
   CONTROL_STRINGS,
@@ -43,9 +43,6 @@ import { DiscountSentence, type SentenceInput } from "./DiscountSentence";
 import { BuyXGetYFields, useBuyXGetY, useBuyXGetYWords } from "./BuyXGetYFields";
 
 export type DiscountFormTarget = Discount | "new" | null;
-
-/** A choice made in a sheet opened from this one is not an edit of this form. */
-const notAnEdit = (event: SyntheticEvent) => event.stopPropagation();
 
 const ACTION =
   "zimos-offer-action inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full bg-paper-raised px-3.5 text-[13px] font-medium text-ink ring-1 ring-line transition-[scale,background-color] duration-[var(--dur-fade)] ease-[var(--ease-out)] hover:bg-paper-sunken focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
@@ -102,6 +99,7 @@ export function DiscountFormSheet({
   const t = useT(DISCOUNT_STRINGS);
   const formId = useId();
   const [saving, setSaving] = useState(false);
+  const [edited, setEdited] = useState(false);
   // While the sheet leaves, it keeps showing what it was opened for.
   const last = useRef<Exclude<DiscountFormTarget, null>>("new");
   if (target !== null) last.current = target;
@@ -112,6 +110,7 @@ export function DiscountFormSheet({
     <Modal
       open={target !== null}
       onClose={onClose}
+      dirty={edited}
       title={editing ? t.editTitle : t.newTitle}
       className="sm:max-w-[46rem] md:max-w-[52rem]"
       footer={
@@ -131,6 +130,7 @@ export function DiscountFormSheet({
         discount={editing}
         results={results}
         onSavingChange={setSaving}
+        onEditedChange={setEdited}
         onDone={onSaved}
         onToggle={onToggle}
         onArchive={onArchive}
@@ -145,6 +145,7 @@ function DiscountFormBody({
   discount,
   results,
   onSavingChange,
+  onEditedChange,
   onDone,
   onToggle,
   onArchive,
@@ -154,6 +155,7 @@ function DiscountFormBody({
   discount?: Discount;
   results: DiscountResults;
   onSavingChange: (saving: boolean) => void;
+  onEditedChange: (edited: boolean) => void;
   onDone: () => void;
   onToggle: (discount: Discount) => void;
   onArchive: (discount: Discount) => Promise<void>;
@@ -165,6 +167,7 @@ function DiscountFormBody({
   const toast = useToast();
   const { currentWorkspace } = useWorkspace();
   const currency = currentWorkspace?.defaultCurrency ?? "EGP";
+  const timeZone = currentWorkspace?.timezone ?? "UTC";
   const isEdit = Boolean(discount);
   // Without the plan's advanced_coupons the controls and the report are not offered;
   // their values are still sent as loaded, so the server sees them unchanged.
@@ -180,8 +183,8 @@ function DiscountFormBody({
   });
   const [minimumSubtotal, setMinimumSubtotal] = useState(minorToMajorInput(discount?.minimumSubtotal));
   // A date, and a time only when one was chosen: a coupon saved from a date alone opens as a date alone.
-  const [start, setStart] = useState(() => splitStamp(discount?.startsAt));
-  const [end, setEnd] = useState(() => splitStamp(discount?.endsAt));
+  const [start, setStart] = useState(() => splitStamp(discount?.startsAt, "start", timeZone));
+  const [end, setEnd] = useState(() => splitStamp(discount?.endsAt, "end", timeZone));
   // A new coupon's switch; an existing one turns on and off with its own call (onToggle).
   const [active, setActive] = useState(true);
   const [usageLimit, setUsageLimit] = useState(discount?.usageLimit != null ? String(discount.usageLimit) : "");
@@ -202,6 +205,29 @@ function DiscountFormBody({
 
   const needsValue = type === "percentage" || type === "fixed";
   const buyXGetY = useBuyXGetY(discount);
+  // Everything the form holds, against what it opened with: closing asks only when something is lost.
+  const held = JSON.stringify([
+    code,
+    type,
+    value,
+    minimumSubtotal,
+    start,
+    end,
+    active,
+    usageLimit,
+    perCustomerLimit,
+    productScope,
+    productIds,
+    collectionIds,
+    controls.draft,
+    [buyXGetY.buy, buyXGetY.get, buyXGetY.percent],
+  ]);
+  const [opened] = useState(held);
+  const edited = held !== opened;
+  useEffect(() => {
+    onEditedChange(edited);
+    return () => onEditedChange(false);
+  }, [edited, onEditedChange]);
   const buyXGetYWords = useBuyXGetYWords();
 
   async function submit(e: FormEvent) {
@@ -232,7 +258,7 @@ function DiscountFormBody({
     const endsAt = joinStamp(end.date, end.time);
     if (start.time && !start.date) errors.startsAt = tc.timeNeedsDate;
     if (end.time && !end.date) errors.endsAt = tc.timeNeedsDate;
-    if (startsAt && endsAt && new Date(endsAt).getTime() < new Date(startsAt).getTime()) errors.endsAt = tc.endBeforeStart;
+    if (startsAt && endsAt && endsBeforeStart(startsAt, endsAt)) errors.endsAt = tc.endBeforeStart;
 
     if (productScope === "products" && productIds.length === 0) errors.productRestrictions = t.productsRequired;
     if (productScope === "collections" && collectionIds.length === 0) errors.collectionRestrictions = tc.collectionsRequired;
@@ -371,7 +397,7 @@ function DiscountFormBody({
       <div className="min-w-0 space-y-4 md:order-1">
         {discount && status && (
           // What this discount is doing, and everything a row can do — none of it an edit of the form.
-          <div className="space-y-3" onInput={notAnEdit} onChange={notAnEdit}>
+          <div className="space-y-3">
             <div role="group" aria-label={t.thisDiscount} className="flex flex-wrap items-center gap-2">
               <StatusBadge value={status} text={t[STATUS_LABEL[status]]} />
               {discount.code && <CopyButton value={discount.code} label={t.copyCode} className={ACTION} />}
@@ -499,9 +525,7 @@ function DiscountFormBody({
             {discount ? (
               discount.status !== "archived" && (
                 // Its own call at once, like the button above: not an edit of the form.
-                <div onInput={notAnEdit} onChange={notAnEdit}>
-                  <SwitchRow checked={discount.status === "active"} onChange={() => onToggle(discount)} label={tc.active} hint={tc.activeHintEdit} />
-                </div>
+                <SwitchRow checked={discount.status === "active"} onChange={() => onToggle(discount)} label={tc.active} hint={tc.activeHintEdit} />
               )
             ) : (
               <SwitchRow checked={active} onChange={setActive} label={tc.active} hint={tc.activeHintNew} />

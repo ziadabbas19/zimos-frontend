@@ -51,7 +51,7 @@ export interface ReportRange {
   /** ISO instants sent to the API; `to` is exclusive. */
   from: string;
   to: string;
-  /** The picked days as "YYYY-MM-DD" (local), for the date inputs. */
+  /** The picked days as "YYYY-MM-DD", for the date inputs. */
   fromDay: string;
   toDay: string;
   /** The picked days of a custom comparison; null for the others. */
@@ -66,7 +66,7 @@ export function reportQuery(range: ReportRange): ReportsCompareParams {
   const last = parseDay(range.compareToDay);
   if (range.compare !== "custom" || !first || !last) return query;
   // Exclusive, as `to`: the day after the last one picked.
-  return { ...query, compareFrom: first.toISOString(), compareTo: addDays(last, 1).toISOString() };
+  return { ...query, compareFrom: startOfStoreDay(first).toISOString(), compareTo: startOfStoreDay(addDays(last, 1)).toISOString() };
 }
 
 /** What a report reloads on. */
@@ -76,6 +76,19 @@ export const rangeKey = (range: ReportRange) => JSON.stringify(reportQuery(range
 export const addDays = (d: Date, days: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const pad = (n: number) => String(n).padStart(2, "0");
+/** The open store's time zone, kept by context/WorkspaceContext; undefined until a store is open. */
+let storeZone: string | undefined;
+export const getStoreZone = () => storeZone;
+export function setStoreZone(timeZone: string | undefined): void {
+  if (timeZone === storeZone) return;
+  try {
+    dateFormat({ timeZone });
+    storeZone = timeZone;
+  } catch {
+    storeZone = undefined; // a zone this browser doesn't know
+  }
+}
+
 export const dayString = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 export function parseDay(text: string | null): Date | null {
@@ -90,8 +103,7 @@ export function parseDay(text: string | null): Date | null {
  * midnight on this device, for what the server counts by the store's days; the
  * device's own day when the zone is not known.
  */
-export function storeToday(timeZone: string | undefined): Date {
-  const now = new Date();
+export function storeToday(timeZone: string | undefined = storeZone, now = new Date()): Date {
   try {
     const parts = dateFormat({ timeZone, year: "numeric", month: "2-digit", day: "2-digit" }, "en-CA").formatToParts(now);
     const pick = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
@@ -101,13 +113,32 @@ export function storeToday(timeZone: string | undefined): Date {
   }
 }
 
+/**
+ * The moment a calendar day begins in the store, wherever this device is: the
+ * server counts a day by the store's clock, so a report asked for from this
+ * device's midnight would lose or borrow hours at both ends.
+ */
+export function startOfStoreDay(day: Date): Date {
+  if (!storeZone) return startOfDay(day);
+  const wall = Date.UTC(day.getFullYear(), day.getMonth(), day.getDate());
+  const parts = dateFormat({ timeZone: storeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }, "en-CA");
+  const clock = (at: number) => {
+    const read = Object.fromEntries(parts.formatToParts(new Date(at)).map((part) => [part.type, Number(part.value)]));
+    return Date.UTC(read.year, read.month - 1, read.day, read.hour, read.minute);
+  };
+  const first = wall - (clock(wall) - wall);
+  const second = wall - (clock(first) - first);
+  // The two differ when the clocks change near that midnight: the earlier one that is in the day already.
+  return new Date(Math.min(...[first, second].filter((at) => clock(at) >= wall)));
+}
+
 /** The Friday after November's fourth Thursday; the season's sale runs from it to the Monday. */
 function whiteFriday(year: number): Date {
   const first = new Date(year, 10, 1);
   return new Date(year, 10, 1 + ((4 - first.getDay() + 7) % 7) + 21 + 1);
 }
 
-/** First and last day (both inclusive, local) of a preset. */
+/** First and last day (both inclusive) of a preset; `now` on the calendar they are counted by (storeToday). */
 export function presetDays(preset: ReportPreset, now: Date): [Date, Date] {
   const today = startOfDay(now);
   const back = (days: number) => addDays(today, -days);
@@ -171,14 +202,14 @@ export function resolveReportRange(params: URLSearchParams, now = new Date()): R
     [first, last] = [customFrom, customTo];
   } else {
     if (preset === "custom") preset = DEFAULT_PRESET;
-    [first, last] = presetDays(preset, now);
+    [first, last] = presetDays(preset, storeToday(undefined, now));
   }
   // The API's `to` is exclusive: the day after the last picked day, never past now.
-  const end = new Date(Math.min(addDays(last, 1).getTime(), now.getTime()));
+  const end = new Date(Math.min(startOfStoreDay(addDays(last, 1)).getTime(), now.getTime()));
   return {
     preset,
     compare,
-    from: first.toISOString(),
+    from: startOfStoreDay(first).toISOString(),
     to: end.toISOString(),
     fromDay: dayString(first),
     toDay: dayString(last),

@@ -130,7 +130,9 @@ describe("a code entered with a plan change", () => {
     // The schedule: the discounted payment and the first one back at the full price.
     expect(within(dialog).getByRole("columnheader", { name: "You pay" })).toBeInTheDocument();
 
-    await user.click(within(dialog).getByRole("button", { name: /Switch and pay/ }));
+    // The amount due and the button say the price after the code, not the plan's.
+    expect(within(dialog).getByText("Due now").nextElementSibling).toHaveTextContent(/300/);
+    await user.click(within(dialog).getByRole("button", { name: /Switch and pay .*300/ }));
     await waitFor(() =>
       expect(api.startPlanSwitch).toHaveBeenCalledWith("ws_1", expect.objectContaining({ planId: "plan_pro", referralCode: "UPGRADE50", expectedAmount: 30000 }))
     );

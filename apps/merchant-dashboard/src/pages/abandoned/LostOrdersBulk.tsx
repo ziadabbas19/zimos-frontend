@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { lostOrdersBulkDelete, type LostOrder } from "@store-builder/api-client";
+import { listAllProducts } from "@/lib/allProducts";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { useCachedAsync } from "@/lib/useCachedAsync";
@@ -215,7 +216,7 @@ export interface LostOrderProductOption {
 }
 
 /**
- * The products the list can be narrowed to (active and draft, the first 200).
+ * The products the list can be narrowed to (active and draft).
  * Read only once the filter sheet has been opened, and remembered for the
  * session; if it cannot be read the filter simply offers "any product".
  */
@@ -225,7 +226,7 @@ export function useLostOrderProducts(enabled: boolean): LostOrderProductOption[]
     enabled ? `lost-orders:products:${workspaceId}` : null,
     async () => {
       if (!enabled) return [];
-      const page = await apiClient.listProducts(workspaceId, { status: ["active", "draft"], limit: 200 });
+      const page = await listAllProducts(workspaceId, { status: ["active", "draft"] });
       return page.products.map((product) => ({ id: product.id, name: product.name }));
     },
     [workspaceId, enabled]

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { IconClipboard, IconClose, IconCourier, IconLineChart, IconOrders, IconPlace, IconTable, IconWallet } from "@/components/icons";
 import { Button } from "@store-builder/ui";
@@ -27,6 +27,7 @@ import { apiClient } from "@/lib/apiClient";
 import { formatCount, formatWindow } from "@/lib/analytics";
 import { formatDateTime, formatMoney, placeName } from "@/lib/format";
 import { formatBucket, formatCompactMoney, rangeKey, reportQuery, useReport, useReportRange } from "@/lib/reportRange";
+import { useCursorList } from "@/lib/useCursorList";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { STAGE_TONE, useOrderLabels } from "@/pages/orders/orderLabels";
@@ -134,6 +135,7 @@ const KPIS: OrdersReportKpiKey[] = ["orders", "revenue", "averageOrderValue", "c
 const RATE_KPIS = new Set<OrdersReportKpiKey>(["cancellationRate", "returnRate", "deliveryRate"]);
 const MONEY_KPIS = new Set<OrdersReportKpiKey>(["revenue", "averageOrderValue"]);
 type TrendMetric = "orders" | "revenue";
+const NO_ROWS: OrdersReportOrder[] = [];
 
 /** What the table is narrowed to: one breakdown row. `""` = the "none" row. */
 type Filter =
@@ -165,30 +167,12 @@ export function OrdersReportPage() {
   const data = report.data;
 
   // The table: its own pages, from the first again when the range or the filter changes.
-  const [rows, setRows] = useState<OrdersReportOrder[]>([]);
-  const [cursor, setCursor] = useState<string | null>(null);
-  const [tableLoading, setTableLoading] = useState(true);
-  const [tableError, setTableError] = useState<unknown>(null);
-  const loadPage = useCallback(
-    async (next: string | null) => {
-      setTableLoading(true);
-      setTableError(null);
-      try {
-        const page = await ordersReportOrders(apiClient, workspaceId, { from: range.from, to: range.to, ...filterParams(filter), cursor: next ?? undefined });
-        setRows((prev) => (next ? [...prev, ...page.orders] : page.orders));
-        setCursor(page.nextCursor);
-      } catch (err) {
-        setTableError(err);
-      } finally {
-        setTableLoading(false);
-      }
-    },
-    [workspaceId, range.from, range.to, filter]
-  );
-  useEffect(() => {
-    setRows([]);
-    void loadPage(null);
-  }, [loadPage]);
+  const table = useCursorList<OrdersReportOrder>(async (cursor) => {
+    const page = await ordersReportOrders(apiClient, workspaceId, { from: range.from, to: range.to, ...filterParams(filter), cursor });
+    return { items: page.orders, nextCursor: page.nextCursor };
+  }, [workspaceId, range.from, range.to, filter]);
+  // The rows of another period or filter are not shown while the new ones load.
+  const rows = table.loading ? NO_ROWS : table.items;
 
   const money = useCallback((minor: number | null | undefined) => formatMoney(minor ?? 0, data?.currency ?? "EGP"), [data?.currency]);
   const display = useCallback(
@@ -413,8 +397,8 @@ export function OrdersReportPage() {
               }
             >
               <div className="px-4 pb-4">
-                {tableError ? (
-                  <DataState loading={false} error={tableError} onRetry={() => void loadPage(null)}>
+                {table.error ? (
+                  <DataState loading={false} error={table.error} onRetry={table.reload}>
                     {null}
                   </DataState>
                 ) : (
@@ -424,11 +408,11 @@ export function OrdersReportPage() {
                       rows={rows}
                       rowKey={(o) => o.id}
                       onRowClick={(o) => navigate(`/orders/${o.id}`)}
-                      loading={tableLoading}
+                      loading={table.loading}
                       minWidth="56rem"
                       empty={<p className="py-6 text-center text-sm text-ink-soft">{t.noRows}</p>}
                     />
-                    <LoadMore hasMore={Boolean(cursor)} loading={tableLoading} onClick={() => void loadPage(cursor)} />
+                    <LoadMore hasMore={!table.loading && table.hasMore} loading={table.loadingMore} onClick={table.loadMore} />
                   </>
                 )}
               </div>

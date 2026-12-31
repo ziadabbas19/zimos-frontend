@@ -57,6 +57,26 @@ async function create(name = "Nile Shop") {
   await waitFor(() => expect(workspaceMock.createWorkspace).toHaveBeenCalled());
 }
 
+describe("a store address somebody has", () => {
+  it("offers a free one like it, taken with one press", async () => {
+    setUp();
+    api.checkWorkspaceSlug.mockImplementation(async (slug) => (slug === "nile" || slug === "nile-2" ? { available: false, reason: "taken" } : { available: true }));
+    fireEvent.change(await screen.findByLabelText("Store address"), { target: { value: "nile" } });
+    expect(await screen.findByText("That address is already taken. Try another.")).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: /Use .*nile-3\./ }));
+    expect(screen.getByLabelText("Store address")).toHaveValue("nile-3");
+    expect(await screen.findByText(/nile-3\..* is available/)).toBeInTheDocument();
+  });
+
+  it("offers none for an address that is not allowed", async () => {
+    setUp();
+    api.checkWorkspaceSlug.mockResolvedValue({ available: false, reason: "reserved" });
+    fireEvent.change(await screen.findByLabelText("Store address"), { target: { value: "admin" } });
+    expect(await screen.findByText("That address is reserved and can't be used.")).toBeInTheDocument();
+    expect(api.checkWorkspaceSlug).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("the store setup", () => {
   it("has no referral code, in either language", async () => {
     setUp();

@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from "react";
 import { IconClose, IconTag } from "@/components/icons";
-import { Button, Input } from "@store-builder/ui";
+import { Button, Input, cn } from "@store-builder/ui";
 import { ordersListTags, ordersMeta, ordersUpdateMeta, type Order } from "@store-builder/api-client";
 import { apiClient } from "@/lib/apiClient";
 import { useWorkspaceId } from "@/lib/useWorkspaceId";
@@ -8,6 +8,7 @@ import { useAsync } from "@/lib/useAsync";
 import { fmt, useT, type Messages } from "@/i18n/LocaleContext";
 import { useToast } from "@/components/Toast";
 import { Section } from "@/components/Section";
+import { usePermission } from "@/lib/usePermission";
 import { useOrderErrorMessage } from "../orderErrors";
 
 const STRINGS = {
@@ -42,7 +43,9 @@ export function OrderTagsCard({ order, onChanged }: { order: Order; onChanged: (
   const { tags } = ordersMeta(order);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
-  const known = useAsync(() => ordersListTags(apiClient, workspaceId), [workspaceId]);
+  const canManage = usePermission("orders.manage");
+  // The store's tags are offered to whoever may add one.
+  const known = useAsync(() => (canManage ? ordersListTags(apiClient, workspaceId) : Promise.resolve([])), [workspaceId, canManage]);
 
   const have = new Set(tags.map((tag) => tag.toLowerCase()));
   const suggestions = (known.data ?? []).filter((k) => !have.has(k.tag.toLowerCase())).slice(0, 8);
@@ -76,41 +79,45 @@ export function OrderTagsCard({ order, onChanged }: { order: Order; onChanged: (
           {tags.map((tag) => (
             <li
               key={tag}
-              className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary-soft py-0.5 ps-2.5 pe-1 text-sm text-primary-dark dark:text-primary"
+              className={cn("inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary-soft py-0.5 ps-2.5 text-sm text-primary-dark dark:text-primary", canManage ? "pe-1" : "pe-2.5")}
             >
               {tag}
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => change({ removeTags: [tag] })}
-                aria-label={fmt(t.remove, { tag })}
-                className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full hover:bg-paper-raised focus-visible:outline-2 focus-visible:outline-primary"
-              >
-                <IconClose className="size-3.5" aria-hidden />
-              </button>
+              {canManage && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => change({ removeTags: [tag] })}
+                  aria-label={fmt(t.remove, { tag })}
+                  className="inline-flex size-6 cursor-pointer items-center justify-center rounded-full hover:bg-paper-raised focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  <IconClose className="size-3.5" aria-hidden />
+                </button>
+              )}
             </li>
           ))}
         </ul>
       )}
 
-      <form onSubmit={submit} className="mt-3 flex gap-2">
-        <label htmlFor={inputId} className="sr-only">
-          {t.label}
-        </label>
-        <Input
-          id={inputId}
-          value={draft}
-          maxLength={40}
-          placeholder={t.placeholder}
-          onChange={(e) => setDraft(e.target.value)}
-          className="h-11"
-        />
-        <Button type="submit" variant="outline" className="min-h-11" disabled={busy || !draft.trim()}>
-          {t.add}
-        </Button>
-      </form>
+      {canManage && (
+        <form onSubmit={submit} className="mt-3 flex gap-2">
+          <label htmlFor={inputId} className="sr-only">
+            {t.label}
+          </label>
+          <Input
+            id={inputId}
+            value={draft}
+            maxLength={40}
+            placeholder={t.placeholder}
+            onChange={(e) => setDraft(e.target.value)}
+            className="h-11"
+          />
+          <Button type="submit" variant="outline" className="min-h-11" disabled={busy || !draft.trim()}>
+            {t.add}
+          </Button>
+        </form>
+      )}
 
-      {suggestions.length > 0 && (
+      {canManage && suggestions.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <span className="text-xs text-ink-soft">{t.suggestions}:</span>
           {suggestions.map((s) => (

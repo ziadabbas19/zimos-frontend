@@ -4,14 +4,6 @@ import type { Messages } from "@/i18n/LocaleContext";
 import { APPS_ENABLED } from "@/lib/features";
 
 /**
- * Role keys that manage payments: the backend gates every /payments call on
- * workspace.manage, which only the owner ("*") and the workspace manager hold
- * among the system roles. A custom role reads as view-only here, and a 403
- * flips the page to view-only.
- */
-export const PAYMENT_ROLES: ReadonlySet<string> = new Set(["owner", "workspace_manager"]);
-
-/**
  * The sections of Payments (/payments?tab=<id>): what the page lists and what
  * the dashboard's search finds (lib/search/siteIndex.ts) — one list for both.
  */

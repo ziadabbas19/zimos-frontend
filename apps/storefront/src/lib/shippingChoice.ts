@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { ShippingQuote } from "@store-builder/api-client";
-import type { ShippingLine, ShippingQuoteState } from "./useShippingQuote";
+import { useShippingQuote, type ShippingLine, type ShippingQuoteState } from "./useShippingQuote";
 
 /** One shipping option as the quote lists it (backend: shipping/shippingOptions.js). */
 export interface ShippingOptionChoice {
@@ -29,13 +29,15 @@ export function quoteOptionsOf(quote: ShippingQuote | null | undefined): Shippin
  * already built on `shipping.amount` / `shipping.line` follows the choice,
  * plus what the checkout payload needs.
  */
-export function useShippingChoice(quote: ShippingQuoteState) {
+function useShippingChoice(quote: ShippingQuoteState) {
   const options = quote.options ?? [];
   const [key, setKey] = useState(STANDARD);
   const chosen = options.find((o) => o.key === key) ?? null;
   const custom = chosen && chosen.key !== STANDARD ? chosen : null;
-  const line: ShippingLine = custom ? (custom.amount > 0 ? { kind: "amount", amount: custom.amount } : { kind: "free" }) : quote.line;
-  const state: ShippingQuoteState = custom ? { ...quote, line, amount: custom.amount } : quote;
+  // While a reward is weighed again, the option's price may be about to change with the rest.
+  const waiting = quote.line.kind === "calculating";
+  const line: ShippingLine = custom && !waiting ? (custom.amount > 0 ? { kind: "amount", amount: custom.amount } : { kind: "free" }) : quote.line;
+  const state: ShippingQuoteState = custom && !waiting ? { ...quote, line, amount: custom.amount } : quote;
   return {
     options,
     value: chosen ? chosen.key : STANDARD,
@@ -43,6 +45,20 @@ export function useShippingChoice(quote: ShippingQuoteState) {
     state,
     payload: custom ? { shippingOption: custom.key } : {},
   };
+}
+
+/**
+ * The quote and the shopper's pick together, for a form that totals an order:
+ * the option just picked goes with the next quote, which prices the tax (and
+ * weighs a cart reward) with it.
+ */
+export function useQuotedShippingChoice(args: Parameters<typeof useShippingQuote>[0]) {
+  const [quotedOption, setQuotedOption] = useState<string | null>(null);
+  const choice = useShippingChoice(useShippingQuote({ ...args, choices: { ...args.choices, shippingOption: quotedOption } }));
+  const chosenOption = choice.value === STANDARD ? null : choice.value;
+  // Adjusted while rendering, not in an effect.
+  if (quotedOption !== chosenOption) setQuotedOption(chosenOption);
+  return choice;
 }
 
 export type ShippingChoice = ReturnType<typeof useShippingChoice>;

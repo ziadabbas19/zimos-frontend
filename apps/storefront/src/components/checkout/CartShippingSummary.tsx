@@ -15,8 +15,11 @@ import { cartTotal } from "@/lib/cartRewards";
 import { roundingOff } from "@/lib/roundTotal";
 import { input } from "@/components/ui";
 import { AutomaticDiscountRow, RewardDiscountRow, RoundingRow } from "@/components/cart/RewardRows";
-import { FreeShippingHint, ShippingFee } from "./ShippingFee";
+import { FreeShippingHint, ShippingFee, TaxRow } from "./ShippingFee";
 import { arOrEn } from "@/lib/i18n";
+
+/** The list the cart offers is Egypt's: a store selling elsewhere asks for the region on the checkout form. */
+const listsRegions = (country: string) => country === "EG";
 
 /** The cart's quote: the governorate picked here and what the server says these lines cost. */
 export function useCartQuote({ workspaceId, cart, enabled = true }: { workspaceId: string; cart: Cart; enabled?: boolean }) {
@@ -26,7 +29,7 @@ export function useCartQuote({ workspaceId, cart, enabled = true }: { workspaceI
   const shipping = useShippingQuote({
     client,
     workspaceId,
-    governorate: shipTo,
+    governorate: listsRegions(country) ? shipTo : "",
     country,
     // A combo line is quoted as its combo, not its first product (lib/combos).
     lines: cartQuoteLines(cart.items),
@@ -69,13 +72,13 @@ export function CartShippingSummary({
   const selectId = useId();
 
   const unpriced = shipping.line.kind === "on_confirmation";
+  const asksRegion = listsRegions(useStoreCountry());
+  const pickText = asksRegion ? undefined : t.cart.shippingAtCheckout;
   const known = shipping.line.kind === "amount" || shipping.line.kind === "free";
   const currency = cart.currency;
   const rewards = CART_REWARDS_ENABLED ? shipping.rewards : null;
   const automaticOff = CART_REWARDS_ENABLED ? (shipping.extras.automaticDiscount?.amount ?? 0) : 0;
-  const exact = CART_REWARDS_ENABLED
-    ? cartTotal({ subtotal: Number(cart.subtotal), shipping: shipping.amount, automaticOff, rewards })
-    : Number(cart.subtotal) + shipping.amount;
+  const exact = cartTotal({ subtotal: Number(cart.subtotal), shipping: shipping.amount, automaticOff, tax: shipping.tax?.amount, rewards });
   const rounding = roundingOff(exact, store);
   const total = exact - rounding;
   const shownSubtotal = useTweenedNumber(Number(cart.subtotal));
@@ -85,7 +88,7 @@ export function CartShippingSummary({
 
   return (
     <div className="space-y-3">
-      {!unpriced && (
+      {!unpriced && asksRegion && (
         <div className="flex items-center gap-2">
           <label htmlFor={selectId} className="shrink-0 text-sm text-ink-soft">
             {t.cart.shipTo}
@@ -118,9 +121,10 @@ export function CartShippingSummary({
           <dt className="text-ink-soft">{t.checkout.shippingFee}</dt>
           <dd className="text-end text-ink-soft">
             {waivedFee > 0 && <s className="me-1.5 tabular-nums text-ink-soft/80">{money(waivedFee, currency)}</s>}
-            {unpriced ? t.cart.shippingAtCheckout : <ShippingFee line={shipping.line} currency={currency} />}
+            {unpriced ? t.cart.shippingAtCheckout : <ShippingFee line={shipping.line} currency={currency} pickText={pickText} />}
           </dd>
         </div>
+        <TaxRow tax={shipping.tax} currency={currency} pickText={pickText} />
         {known && <RoundingRow amount={rounding} currency={currency} />}
         {known && (
           <div className="flex justify-between gap-3 border-t border-line pt-2 text-base font-bold text-ink">
